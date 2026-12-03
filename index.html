@@ -14,10 +14,10 @@ function updateHud(){$('energy').textContent=energy;$('life').textContent=life;$
 function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;toastTimer=100}
 function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
 function difficultyAt(x){
- if(x<2500)return {tier:0,hp:2,plasmaShots:4,speed:.75,body:'#667c43',armor:'#354c2c',helmet:'#40572e',visor:null,name:'Patrulha'};
- if(x<5500)return {tier:1,hp:3,plasmaShots:7,speed:1.05,body:'#a58a54',armor:'#665637',helmet:'#78633c',visor:null,name:'Tropa do deserto'};
- if(x<9000)return {tier:2,hp:4,plasmaShots:10,speed:1.35,body:'#45677d',armor:'#263e55',helmet:'#29485f',visor:'#83d8ee',name:'Unidade urbana'};
- return {tier:3,hp:6,plasmaShots:13,speed:1.7,body:'#493c48',armor:'#25232e',helmet:'#302b3b',visor:'#ff6262',name:'Comando de elite'};
+ if(x<2500)return {tier:0,hp:2,plasmaShots:2,speed:.75,body:'#667c43',armor:'#354c2c',helmet:'#40572e',visor:null,name:'Patrulha'};
+ if(x<5500)return {tier:1,hp:3,plasmaShots:5,speed:1.05,body:'#a58a54',armor:'#665637',helmet:'#78633c',visor:null,name:'Tropa do deserto'};
+ if(x<9000)return {tier:2,hp:4,plasmaShots:8,speed:1.35,body:'#45677d',armor:'#263e55',helmet:'#29485f',visor:'#83d8ee',name:'Unidade urbana'};
+ return {tier:3,hp:6,plasmaShots:11,speed:1.7,body:'#493c48',armor:'#25232e',helmet:'#302b3b',visor:'#ff6262',name:'Comando de elite'};
 }
 function spawnAhead(){
  const start=Math.floor((player.x+950)/500)*500;
@@ -30,7 +30,7 @@ function spawnAhead(){
   }
  }
 }
-function reset(){energy=100;life=3;ammo=maxAmmo;reloadTimer=0;invuln=0;attack=0;plasmaCooldown=0;plasmaShots=[];enemyShots=[];cameraX=0;distance=0;lastSpawn=0;player.x=105;player.y=ground;player.vy=0;player.onGround=true;player.face=1;crystals=[{x:230,y:365},{x:390,y:355},{x:560,y:365},{x:700,y:355}];soldiers=[{x:330,y:ground,dx:1,hp:2,alive:true,plasmaHits:0,plasmaShotsRequired:4,tier:0,skin:difficultyAt(0)},{x:590,y:ground,dx:-.8,hp:2,alive:true,plasmaHits:0,plasmaShotsRequired:4,tier:0,skin:difficultyAt(0)}];trees=[];for(let i=0;i<9;i++)trees.push({x:i*112+25,h:150+(i%3)*35});updateHud();$('end').style.display='none'}
+function reset(){energy=100;life=3;ammo=maxAmmo;reloadTimer=0;invuln=0;attack=0;plasmaCooldown=0;plasmaShots=[];enemyShots=[];cameraX=0;distance=0;lastSpawn=0;player.x=105;player.y=ground;player.vy=0;player.onGround=true;player.face=1;crystals=[{x:230,y:365},{x:390,y:355},{x:560,y:365},{x:700,y:355}];soldiers=[{x:330,y:ground,dx:1,hp:2,alive:true,plasmaHits:0,plasmaShotsRequired:2,tier:0,skin:difficultyAt(0)},{x:590,y:ground,dx:-.8,hp:2,alive:true,plasmaHits:0,plasmaShotsRequired:4,tier:0,skin:difficultyAt(0)}];trees=[];for(let i=0;i<9;i++)trees.push({x:i*112+25,h:150+(i%3)*35});updateHud();$('end').style.display='none'}
 function draw(){
  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#b8e9a0');sky.addColorStop(.65,'#e6e79a');sky.addColorStop(1,'#8cc65c');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
  ctx.fillStyle='#79b85e';ctx.beginPath();ctx.moveTo(0,280);for(let x=0;x<=W;x+=130)ctx.lineTo(x,190+Math.sin((x+cameraX*.12)/95)*65);ctx.lineTo(W,420);ctx.lineTo(0,420);ctx.fill();
