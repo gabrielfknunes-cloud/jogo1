@@ -33,14 +33,14 @@
 <div class="shop-item"><b>❤️ Recuperação rápida</b><p>Recupera 30% da vida máxima.</p><button id="buyHeal">Comprar · 250</button></div>
 <div class="shop-item"><b>🛡️ Escudo temporal</b><p>Protege contra danos durante 15 segundos.</p><button id="buyShield">Comprar · 450</button></div>
 <div class="shop-item"><b>💖 Núcleo de Vitalidade</b><p>Aumenta permanentemente a vida máxima em 1 coração e recupera esse coração adicional.</p><button id="buyMaxLife">Comprar · 600</button></div>
-<div class="shop-item"><b>🔫 Pistola de Pulso</b><p>Arma básica de disparo rápido com 12 cargas. Disponível desde o início, sem requisito de nível.</p><button data-weapon="pulse">Comprar · 300</button></div>
-<div class="shop-item"><b>🌟 Emissor Nova</b><p>Dispara 5 projéteis de energia concentrada. Disponível desde o início, sem requisito de nível.</p><button data-weapon="nova">Comprar · 500</button></div>
-<div class="shop-item"><b>☄️ Ruptor de Xylar</b><p>Canhão de Singularidade: 6 disparos de força gravitacional. Disponível no nível 20.</p><button data-weapon="xylar">Nível 20 · 700</button></div>
-<div class="shop-item"><b>🟣 Açoite de Nyx</b><p>Chicote de Filamento Estelar: 4 disparos de força magnética. Disponível no nível 20.</p><button data-weapon="nyx">Nível 20 · 650</button></div>
-<div class="shop-item"><b>⚡ Lança de Íon</b><p>Dispara 8 lanças energéticas. Disponível no nível 45.</p><button data-weapon="ion">🔒 Nível 45 · 950</button></div>
-<div class="shop-item"><b>🌀 Tempestade de Vórtice</b><p>Libera 5 ondas de impacto. Disponível no nível 45.</p><button data-weapon="vortex">🔒 Nível 45 · 1100</button></div>
-<div class="shop-item"><b>☀️ Arco de Quasar</b><p>Arma de energia estelar com 10 disparos. Disponível no nível 60.</p><button data-weapon="quasar">🔒 Nível 60 · 1400</button></div>
-<div class="shop-item"><b>💠 Colisor de Antimatéria</b><p>3 disparos extremamente potentes. Disponível no nível 60.</p><button data-weapon="antimatter">🔒 Nível 60 · 1800</button></div>
+<div class="shop-item"><b>🔫 Pistola de Pulso</b><p>Pulsos rápidos e precisos para curta e média distância. Disparo veloz.</p><button data-weapon="pulse">Comprar · 300</button></div>
+<div class="shop-item"><b>🌟 Emissor Nova</b><p>Rajadas explosivas que causam dano em área ao atingir os inimigos.</p><button data-weapon="nova">Comprar · 500</button></div>
+<div class="shop-item"><b>☄️ Ruptor de Xylar</b><p>Projéteis concentrados de Xylar que atravessam alvos com alto impacto.</p><button data-weapon="xylar">Nível 20 · 700</button></div>
+<div class="shop-item"><b>🟣 Açoite de Nyx</b><p>Chicote de plasma escuro para golpes amplos contra inimigos próximos.</p><button data-weapon="nyx">Nível 20 · 650</button></div>
+<div class="shop-item"><b>⚡ Lança de Íon</b><p>Lanças de íons velozes, de longo alcance e capazes de atravessar alvos.</p><button data-weapon="ion">🔒 Nível 45 · 950</button></div>
+<div class="shop-item"><b>🌀 Tempestade de Vórtice</b><p>Dispara três projéteis de plasma em sequência aberta, ótimo contra grupos.</p><button data-weapon="vortex">🔒 Nível 45 · 1100</button></div>
+<div class="shop-item"><b>☀️ Arco de Quasar</b><p>Segure F para carregar uma flecha de energia e aumentar seu impacto.</p><button data-weapon="quasar">🔒 Nível 60 · 1400</button></div>
+<div class="shop-item"><b>💠 Colisor de Antimatéria</b><p>Disparo experimental de antimatéria fictícia com grande explosão de energia.</p><button data-weapon="antimatter">🔒 Nível 60 · 1800</button></div>
 </div><div class="shop-footer"><strong id="shopMessage">Escolha seus equipamentos.</strong><button id="leaveShop">CONTINUAR</button></div></div></div><div class="overlay" id="inventory" style="display:none"><div class="inventory-panel">
 <h2 class="inventory-title">INVENTÁRIO <span style="color:#55e5e6">| LOADOUT</span></h2>
 <div class="inventory-tabs"><span>VISÃO GERAL</span><span>INVENTÁRIO</span><span>HABILIDADES</span><span>FABRICAÇÃO</span><span>MAPA</span></div>
@@ -65,8 +65,8 @@
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=800,H=500,keys={};
 let running=false,energy=100,life=6,maxLife=6,units=0,xp=0,ammo=12,maxAmmo=12,reloadTimer=0,toastTimer=0,invuln=0,attack=0,plasmaCooldown=0,cameraX=0,distance=0,lastSpawn=0,upgradePoints=0,nextUpgradeLevel=5,plasmaDamage=0;let plasmaShots=[],enemyShots=[],waves=[],shieldCharges=0,shieldTimer=0,lastShopGroup=0;
 const weapons={pulse:{name:'Pistola de Pulso',level:0,cost:300,charges:12,force:2},nova:{name:'Emissor Nova',level:0,cost:500,charges:5,force:5},xylar:{name:'Ruptor de Xylar',level:20,cost:700,charges:6,force:6},nyx:{name:'Açoite de Nyx',level:20,cost:650,charges:4,force:4},ion:{name:'Lança de Íon',level:45,cost:950,charges:8,force:3},vortex:{name:'Tempestade de Vórtice',level:45,cost:1100,charges:5,force:8},quasar:{name:'Arco de Quasar',level:60,cost:1400,charges:10,force:5},antimatter:{name:'Colisor de Antimatéria',level:60,cost:1800,charges:3,force:12}};
-let ownedWeapons={},equippedWeapon=null,weaponAmmo=0;
-const ground=414,player={x:105,y:ground,vy:0,speed:3.5,onGround:true,face:1},ship={x:45,y:ground-18};
+let ownedWeapons={},equippedWeapon=null,weaponAmmo=0,weaponCharge=0,quasarCharging=false;
+const ground=414,player={x:105,y:ground,vy:0,speed:2.4,onGround:true,face:1},ship={x:45,y:ground-18};
 let crystals=[],soldiers=[],trees=[];const $=id=>document.getElementById(id);
 function planetName(){const level=Math.floor(distance/2000)+1;return level>=80?'PLANETA NÊMESIS':level>=60?'MARTE':'TERRA'}
 function updateHud(){$('energy').textContent=energy;$('units').textContent=units;$('xp').textContent=xp.toFixed(1).replace(/\.0$/,'');const xpProgress=(xp%100);$('xpProgressFill').style.width=xpProgress+'%';$('xpProgressText').textContent=xpProgress.toFixed(1).replace(/\.0$/,'')+'/100 XP';$('life').textContent=(life/2).toFixed(life%2?1:0);$('lifeProgressFill').style.width=(Math.max(0,Math.min(100,life/maxLife*100)))+'%';$('distanceValue').textContent=Math.floor(distance).toLocaleString('pt-BR');$('ammo').textContent=ammo;$('maxAmmo').textContent=maxAmmo;$('mission').textContent=planetName()}
@@ -90,7 +90,7 @@ function spawnAhead(){
   }
  }
 }
-function reset(){energy=100;life=6;maxLife=6;units=0;xp=0;upgradePoints=0;nextUpgradeLevel=5;plasmaDamage=0;player.speed=3.5;waves=[{id:0,x:460,tier:0,difficultyGroup:0,enemyCount:2}];shieldCharges=0;shieldTimer=0;lastShopGroup=0;ownedWeapons={};equippedWeapon=null;weaponAmmo=0;ammo=maxAmmo;reloadTimer=0;invuln=0;attack=0;plasmaCooldown=0;plasmaShots=[];enemyShots=[];cameraX=0;distance=0;lastSpawn=0;player.x=105;player.y=ground;player.vy=0;player.onGround=true;player.face=1;crystals=[{x:230,y:365},{x:390,y:355},{x:560,y:365},{x:700,y:355}];soldiers=[{x:330,y:ground,dx:1,hp:2,alive:true,plasmaHits:0,plasmaShotsRequired:2,tier:0,skin:difficultyAt(0),waveId:0},{x:590,y:ground,dx:-.8,hp:2,alive:true,plasmaHits:0,plasmaShotsRequired:2,tier:0,skin:difficultyAt(0),waveId:0}];trees=[];for(let i=0;i<9;i++)trees.push({x:i*112+25,h:150+(i%3)*35});updateHud();$('end').style.display='none';$('shop').style.display='none'}
+function reset(){energy=100;life=6;maxLife=6;units=0;xp=0;upgradePoints=0;nextUpgradeLevel=5;plasmaDamage=0;player.speed=2.4;waves=[{id:0,x:460,tier:0,difficultyGroup:0,enemyCount:2}];shieldCharges=0;shieldTimer=0;lastShopGroup=0;ownedWeapons={};equippedWeapon=null;weaponAmmo=0;ammo=maxAmmo;reloadTimer=0;invuln=0;attack=0;plasmaCooldown=0;plasmaShots=[];enemyShots=[];cameraX=0;distance=0;lastSpawn=0;player.x=105;player.y=ground;player.vy=0;player.onGround=true;player.face=1;crystals=[{x:230,y:365},{x:390,y:355},{x:560,y:365},{x:700,y:355}];soldiers=[{x:330,y:ground,dx:1,hp:2,alive:true,plasmaHits:0,plasmaShotsRequired:2,tier:0,skin:difficultyAt(0),waveId:0},{x:590,y:ground,dx:-.8,hp:2,alive:true,plasmaHits:0,plasmaShotsRequired:2,tier:0,skin:difficultyAt(0),waveId:0}];trees=[];for(let i=0;i<9;i++)trees.push({x:i*112+25,h:150+(i%3)*35});updateHud();$('end').style.display='none';$('shop').style.display='none'}
 function draw(){
  const lvl=Math.floor(distance/2000)+1,planet=lvl>=80?2:lvl>=60?1:0;const sky=ctx.createLinearGradient(0,0,0,H);if(planet===0){sky.addColorStop(0,'#b8e9a0');sky.addColorStop(.65,'#e6e79a');sky.addColorStop(1,'#8cc65c')}else if(planet===1){sky.addColorStop(0,'#d68b62');sky.addColorStop(.65,'#d6ad78');sky.addColorStop(1,'#9b6548')}else{sky.addColorStop(0,'#302b68');sky.addColorStop(.65,'#644b86');sky.addColorStop(1,'#211d3d')}
  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
@@ -158,12 +158,51 @@ function update(){
  player.vy+=.48;player.y+=player.vy;if(player.y>=ground){player.y=ground;player.vy=0;player.onGround=true}
  if(keys[' ']&&attack<=0){attack=12;let hit=false;soldiers.forEach(v=>{if(v.alive&&Math.abs(v.x-player.x)<58&&Math.abs(v.y-player.y)<28&&(v.x-player.x)*player.face> -8){v.hp-=1;hit=true;if(v.hp<=0)defeatEnemy(v,'Patrulha');}});if(hit)toast('Ataque curto acertou!')}
  if(attack>0)attack--;
- if((keys.f||keys.F)&&equippedWeapon&&weaponAmmo>0&&plasmaCooldown<=0){const w=weapons[equippedWeapon];weaponAmmo--;plasmaShots.push({x:player.x+player.face*24,y:player.y-35,vx:player.face*(equippedWeapon==='nyx'?6:9),force:w.force,weapon:true});plasmaCooldown=32;toast(w.name+' disparado! '+weaponAmmo+' cargas restantes');}
+ if(equippedWeapon==='quasar'&&(keys.f||keys.F)&&!quasarCharging&&weaponAmmo>0){quasarCharging=true;weaponCharge=0;toast('Arco de Quasar: concentrando energia...');}
+ if(equippedWeapon==='quasar'&&quasarCharging&&(keys.f||keys.F)){weaponCharge=Math.min(120,weaponCharge+1);}
+ if(equippedWeapon&&equippedWeapon!=='quasar'&&(keys.f||keys.F)&&weaponAmmo>0&&plasmaCooldown<=0){
+  const w=weapons[equippedWeapon],sx=player.x+player.face*25,sy=player.y-35;
+  if(equippedWeapon==='nyx'){
+   let hit=false;soldiers.forEach(v=>{if(v.alive&&(v.x-player.x)*player.face>0&&(v.x-player.x)*player.face<125&&Math.abs(v.y-player.y)<48){v.plasmaHits=(v.plasmaHits||0)+w.force;hit=true;if(v.plasmaHits>=v.plasmaShotsRequired)defeatEnemy(v,'Açoite de Nyx')}});
+   ctx.save();ctx.strokeStyle='#9b55df';ctx.lineWidth=10;ctx.beginPath();ctx.arc(sx,sy,72,-.9,.9);ctx.stroke();ctx.restore();toast(hit?'Açoite de Nyx atingiu os alvos!':'Açoite de Nyx: golpe de plasma!');
+  }else if(equippedWeapon==='vortex'){
+   [-.22,0,.22].forEach(a=>plasmaShots.push({x:sx,y:sy,vx:player.face*9,vy:a*9,force:Math.ceil(w.force/3),weapon:true,kind:'vortex'}));toast('Tempestade de Vértice: rajada tripla!');
+  }else{
+   const kind=equippedWeapon==='nova'?'nova':equippedWeapon==='xylar'?'pierce':equippedWeapon==='ion'?'pierce':'normal';
+   plasmaShots.push({x:sx,y:sy,vx:player.face*(equippedWeapon==='ion'?13:equippedWeapon==='xylar'?10:9),vy:0,force:w.force,weapon:true,kind});
+   toast(w.name+' disparado!');
+  }
+  weaponAmmo--;plasmaCooldown=equippedWeapon==='pulse'?10:equippedWeapon==='nyx'?24:equippedWeapon==='vortex'?38:30;
+  if(equippedWeapon!=='nyx')toast(w.name+' · '+weaponAmmo+' cargas restantes');
+ }
+ if(equippedWeapon==='quasar'&&quasarCharging&&!(keys.f||keys.F)){
+  const w=weapons.quasar,power=1+Math.floor(weaponCharge/30);weaponAmmo--;
+  plasmaShots.push({x:player.x+player.face*25,y:player.y-35,vx:player.face*12,vy:0,force:w.force*power,weapon:true,kind:'pierce',charged:true});
+  toast('Arco de Quasar: disparo carregado · força '+(w.force*power));quasarCharging=false;weaponCharge=0;plasmaCooldown=45;
+ }
  if((keys.q||keys.Q)&&plasmaCooldown<=0){if(reloadTimer>0){toast('Recarregando...')}else if(ammo<=0){toast('Sem munição! Pressione R para recarregar.')}else if(energy>=25){energy-=25;ammo--;plasmaShots.push({x:player.x+player.face*24,y:player.y-35,vx:player.face*8});plasmaCooldown=22;updateHud();toast('Tiro de plasma!')}else{plasmaCooldown=18;toast('Energia insuficiente para plasma!')}}
  if((keys.r||keys.R)&&ammo<maxAmmo&&reloadTimer<=0){reloadTimer=90;toast('Recarregando munição...')}
  if(reloadTimer>0){reloadTimer--;if(reloadTimer===0){ammo=maxAmmo;updateHud();toast('Arma recarregada!')}}
  if(plasmaCooldown>0)plasmaCooldown--;
- plasmaShots=plasmaShots.filter(p=>{p.x+=p.vx;if(p.x<cameraX-30||p.x>cameraX+W+30)return false;let hit=false;soldiers.forEach(v=>{if(v.alive&&Math.abs(v.x-p.x)<22&&Math.abs(v.y-35-p.y)<35){v.plasmaHits=(v.plasmaHits||0)+(p.force||1);hit=true;if(v.plasmaHits>=v.plasmaShotsRequired)defeatEnemy(v,p.weapon?'Arma especial':'Inimigo');else{toast('Plasma acertou! '+v.plasmaHits+'/'+v.plasmaShotsRequired+' tiros')}}});return !hit});
+ plasmaShots=plasmaShots.filter(p=>{
+  p.x+=p.vx;p.y+=(p.vy||0);if(p.x<cameraX-40||p.x>cameraX+W+40)return false;
+  let hit=false;
+  soldiers.forEach(v=>{
+   if(!v.alive||p.hitIds?.includes(v.waveId+':'+v.x))return;
+   if(Math.abs(v.x-p.x)<24&&Math.abs(v.y-35-p.y)<38){
+    hit=true;
+    const apply=(target,force)=>{target.plasmaHits=(target.plasmaHits||0)+force;if(target.plasmaHits>=target.plasmaShotsRequired)defeatEnemy(target,p.weapon?'Arma especial':'Inimigo')};
+    if(p.kind==='nova'||p.kind==='antimatter'){
+     const radius=p.kind==='antimatter'?155:85;
+     soldiers.forEach(target=>{if(target.alive&&Math.hypot(target.x-p.x,target.y-p.y)<radius)apply(target,p.force||1)});
+     toast(p.kind==='antimatter'?'Colisor de Antimatéria: explosão de energia!':'Emissor Nova: explosão em área!');
+    }else{apply(v,p.force||1);if(!p.weapon)toast('Plasma acertou!')}
+    if(p.kind==='pierce'){p.hitIds=p.hitIds||[];p.hitIds.push(v.waveId+':'+v.x)} 
+   }
+  });
+  if(p.kind==='pierce')return true;
+  return !hit;
+ });
  crystals=crystals.filter(c=>{if(Math.hypot(c.x-player.x,c.y-(player.y-25))<36){energy=Math.min(100,energy+25);toast('Cristal coletado: +25 de energia!');updateHud();return false}return true});
  soldiers.forEach(v=>{if(!v.alive)return;v.x+=v.dx;if(v.x<cameraX-40||v.x>cameraX+W+150)v.dx*=-1;
   const distX=player.x-v.x;v.face=distX<0?-1:1;
@@ -185,7 +224,7 @@ document.querySelectorAll('[data-weapon]').forEach(btn=>btn.addEventListener('cl
 $('openShopBtn').addEventListener('click',()=>{const d=difficultyAt(player.x),g=d.tier===0?0:d.tier===1?1:2;openShop(g)});$('openInventoryBtn').addEventListener('click',openInventory);$('closeInventory').addEventListener('click',()=>{$('inventory').style.display='none';running=true;toast('De volta à missão!');requestAnimationFrame(update)});
 function start(){reset();$('start').style.display='none';$('end').style.display='none';$('upgrade').style.display='none';$('shop').style.display='none';running=true;draw();requestAnimationFrame(update)}
 document.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true});
-document.addEventListener('keyup',e=>keys[e.key]=false);
+document.addEventListener('keyup',e=>{keys[e.key]=false;if((e.key==='f'||e.key==='F')&&equippedWeapon==='quasar'&&quasarCharging){keys.f=false;keys.F=false;}});
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
 $('fullscreenBtn').addEventListener('click',async()=>{try{if(!document.fullscreenElement){await document.querySelector('.wrap').requestFullscreen();$('fullscreenBtn').textContent='SAIR DA TELA CHEIA ✕'}else{await document.exitFullscreen()}}catch(e){toast('Tela cheia não disponível neste navegador')}});document.addEventListener('fullscreenchange',()=>{$('fullscreenBtn').textContent=document.fullscreenElement?'SAIR DA TELA CHEIA ✕':'TELA CHEIA ⛶'});$('startBtn').addEventListener('click',start);$('again').addEventListener('click',()=>{$('end').style.display='none';$('start').style.display='flex'});reset();draw();
 </script></body></html>
