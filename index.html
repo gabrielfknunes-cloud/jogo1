@@ -7,6 +7,8 @@
 <div class="shop-item"><b>❤️ Recuperação rápida</b><p>Recupera 30% da vida máxima.</p><button id="buyHeal">Comprar · 250</button></div>
 <div class="shop-item"><b>🛡️ Escudo temporal</b><p>Protege contra danos durante 15 segundos.</p><button id="buyShield">Comprar · 450</button></div>
 <div class="shop-item"><b>💖 Núcleo de Vitalidade</b><p>Aumenta permanentemente a vida máxima em 1 coração e recupera esse coração adicional.</p><button id="buyMaxLife">Comprar · 600</button></div>
+<div class="shop-item"><b>🔫 Pistola de Pulso</b><p>Arma básica de disparo rápido com 12 cargas. Disponível desde o início, sem requisito de nível.</p><button data-weapon="pulse">Comprar · 300</button></div>
+<div class="shop-item"><b>🌟 Emissor Nova</b><p>Dispara 5 projéteis de energia concentrada. Disponível desde o início, sem requisito de nível.</p><button data-weapon="nova">Comprar · 500</button></div>
 <div class="shop-item"><b>☄️ Ruptor de Xylar</b><p>Canhão de Singularidade: 6 disparos de força gravitacional. Disponível no nível 20.</p><button data-weapon="xylar">Nível 20 · 700</button></div>
 <div class="shop-item"><b>🟣 Açoite de Nyx</b><p>Chicote de Filamento Estelar: 4 disparos de força magnética. Disponível no nível 20.</p><button data-weapon="nyx">Nível 20 · 650</button></div>
 <div class="shop-item"><b>⚡ Lança de Íon</b><p>Dispara 8 lanças energéticas. Disponível no nível 45.</p><button data-weapon="ion">🔒 Nível 45 · 950</button></div>
@@ -18,7 +20,7 @@
 <script>
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=800,H=500,keys={};
 let running=false,energy=100,life=6,maxLife=6,units=0,xp=0,ammo=12,maxAmmo=12,reloadTimer=0,toastTimer=0,invuln=0,attack=0,plasmaCooldown=0,cameraX=0,distance=0,lastSpawn=0,upgradePoints=0,nextUpgradeLevel=5,plasmaDamage=0;let plasmaShots=[],enemyShots=[],waves=[],shieldCharges=0,shieldTimer=0,lastShopGroup=0;
-const weapons={xylar:{name:'Ruptor de Xylar',level:20,cost:700,charges:6,force:6},nyx:{name:'Açoite de Nyx',level:20,cost:650,charges:4,force:4},ion:{name:'Lança de Íon',level:45,cost:950,charges:8,force:3},vortex:{name:'Tempestade de Vórtice',level:45,cost:1100,charges:5,force:8},quasar:{name:'Arco de Quasar',level:60,cost:1400,charges:10,force:5},antimatter:{name:'Colisor de Antimatéria',level:60,cost:1800,charges:3,force:12}};
+const weapons={pulse:{name:'Pistola de Pulso',level:0,cost:300,charges:12,force:2},nova:{name:'Emissor Nova',level:0,cost:500,charges:5,force:5},xylar:{name:'Ruptor de Xylar',level:20,cost:700,charges:6,force:6},nyx:{name:'Açoite de Nyx',level:20,cost:650,charges:4,force:4},ion:{name:'Lança de Íon',level:45,cost:950,charges:8,force:3},vortex:{name:'Tempestade de Vórtice',level:45,cost:1100,charges:5,force:8},quasar:{name:'Arco de Quasar',level:60,cost:1400,charges:10,force:5},antimatter:{name:'Colisor de Antimatéria',level:60,cost:1800,charges:3,force:12}};
 let ownedWeapons={},equippedWeapon=null,weaponAmmo=0;
 const ground=414,player={x:105,y:ground,vy:0,speed:3.5,onGround:true,face:1},ship={x:45,y:ground-18};
 let crystals=[],soldiers=[],trees=[];const $=id=>document.getElementById(id);
