@@ -63,7 +63,7 @@
 <div class="mobile"><button class="up" data-key="ArrowUp">▲</button><button class="left" data-key="ArrowLeft">◀</button><button class="down" data-key="ArrowDown">▼</button><button class="right" data-key="ArrowRight">▶</button><button data-key=" ">⚔</button><button data-key="q">Q</button></div><div class="bottom"><span>A/D ou ←/→: mover · W/↑: pular · Espaço: ataque curto · Q: plasma · F: arma especial · R: recarregar</span><span>ALIEN: PRIMEIRO CONTATO · Demo 1.0</span></div></div>
 <script>
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=800,H=500,keys={};
-let running=false,energy=100,life=6,maxLife=6,units=0,xp=0,ammo=12,maxAmmo=12,reloadTimer=0,toastTimer=0,invuln=0,attack=0,plasmaCooldown=0,cameraX=0,distance=0,lastSpawn=0,upgradePoints=0,nextUpgradeLevel=5,plasmaDamage=0;let plasmaShots=[],enemyShots=[],waves=[],shieldCharges=0,shieldTimer=0,lastShopGroup=0;
+let running=false,energy=100,life=6,maxLife=6,units=0,xp=0,ammo=12,maxAmmo=12,reloadTimer=0,toastTimer=0,invuln=0,attack=0,plasmaCooldown=0,cameraX=0,distance=0,lastSpawn=0,upgradePoints=0,nextUpgradeLevel=5,plasmaDamage=0;let plasmaShots=[],enemyShots=[],waves=[],weaponEffects=[],vortexBurst={remaining:0,delay:0,index:0},shieldCharges=0,shieldTimer=0,lastShopGroup=0;
 const weapons={pulse:{name:'Pistola de Pulso',level:0,cost:300,charges:12,force:2},nova:{name:'Emissor Nova',level:0,cost:500,charges:5,force:5},xylar:{name:'Ruptor de Xylar',level:20,cost:700,charges:6,force:6},nyx:{name:'Açoite de Nyx',level:20,cost:650,charges:4,force:4},ion:{name:'Lança de Íon',level:45,cost:950,charges:8,force:3},vortex:{name:'Tempestade de Vórtice',level:45,cost:1100,charges:5,force:8},quasar:{name:'Arco de Quasar',level:60,cost:1400,charges:10,force:5},antimatter:{name:'Colisor de Antimatéria',level:60,cost:1800,charges:3,force:12}};
 let ownedWeapons={},equippedWeapon=null,weaponAmmo=0,weaponCharge=0,quasarCharging=false;
 const ground=414,player={x:105,y:ground,vy:0,speed:1.6,onGround:true,face:1},ship={x:45,y:ground-18};
@@ -90,7 +90,7 @@ function spawnAhead(){
   }
  }
 }
-function reset(){energy=100;life=6;maxLife=6;units=0;xp=0;upgradePoints=0;nextUpgradeLevel=5;plasmaDamage=0;player.speed=1.6;waves=[{id:0,x:460,tier:0,difficultyGroup:0,enemyCount:2}];shieldCharges=0;shieldTimer=0;lastShopGroup=0;ownedWeapons={};equippedWeapon=null;weaponAmmo=0;ammo=maxAmmo;reloadTimer=0;invuln=0;attack=0;plasmaCooldown=0;plasmaShots=[];enemyShots=[];cameraX=0;distance=0;lastSpawn=0;player.x=105;player.y=ground;player.vy=0;player.onGround=true;player.face=1;crystals=[{x:230,y:365},{x:390,y:355},{x:560,y:365},{x:700,y:355}];soldiers=[{x:330,y:ground,dx:1,hp:2,alive:true,plasmaHits:0,plasmaShotsRequired:2,tier:0,skin:difficultyAt(0),waveId:0},{x:590,y:ground,dx:-.8,hp:2,alive:true,plasmaHits:0,plasmaShotsRequired:2,tier:0,skin:difficultyAt(0),waveId:0}];trees=[];for(let i=0;i<9;i++)trees.push({x:i*112+25,h:150+(i%3)*35});updateHud();$('end').style.display='none';$('shop').style.display='none'}
+function reset(){energy=100;life=6;maxLife=6;units=0;xp=0;upgradePoints=0;nextUpgradeLevel=5;plasmaDamage=0;player.speed=1.6;waves=[{id:0,x:460,tier:0,difficultyGroup:0,enemyCount:2}];shieldCharges=0;shieldTimer=0;lastShopGroup=0;ownedWeapons={};equippedWeapon=null;weaponAmmo=0;ammo=maxAmmo;reloadTimer=0;invuln=0;attack=0;plasmaCooldown=0;plasmaShots=[];enemyShots=[];weaponEffects=[];vortexBurst={remaining:0,delay:0,index:0};cameraX=0;distance=0;lastSpawn=0;player.x=105;player.y=ground;player.vy=0;player.onGround=true;player.face=1;crystals=[{x:230,y:365},{x:390,y:355},{x:560,y:365},{x:700,y:355}];soldiers=[{x:330,y:ground,dx:1,hp:2,alive:true,plasmaHits:0,plasmaShotsRequired:2,tier:0,skin:difficultyAt(0),waveId:0},{x:590,y:ground,dx:-.8,hp:2,alive:true,plasmaHits:0,plasmaShotsRequired:2,tier:0,skin:difficultyAt(0),waveId:0}];trees=[];for(let i=0;i<9;i++)trees.push({x:i*112+25,h:150+(i%3)*35});updateHud();$('end').style.display='none';$('shop').style.display='none'}
 function draw(){
  const lvl=Math.floor(distance/2000)+1,planet=lvl>=80?2:lvl>=60?1:0;const sky=ctx.createLinearGradient(0,0,0,H);if(planet===0){sky.addColorStop(0,'#b8e9a0');sky.addColorStop(.65,'#e6e79a');sky.addColorStop(1,'#8cc65c')}else if(planet===1){sky.addColorStop(0,'#d68b62');sky.addColorStop(.65,'#d6ad78');sky.addColorStop(1,'#9b6548')}else{sky.addColorStop(0,'#302b68');sky.addColorStop(.65,'#644b86');sky.addColorStop(1,'#211d3d')}
  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
@@ -108,7 +108,8 @@ function draw(){
  crystals.forEach(c=>{ctx.save();ctx.translate(c.x,c.y);ctx.rotate(Math.PI/4);ctx.fillStyle='#35ff9b';ctx.shadowColor='#30ff9b';ctx.shadowBlur=15;ctx.fillRect(-9,-9,18,18);ctx.restore()});
 
  enemyShots.forEach(p=>{ctx.save();ctx.shadowColor='#ff684f';ctx.shadowBlur=15;ctx.fillStyle='#ff765c';circle(p.x,p.y,6,'#ff765c');ctx.restore()});
- plasmaShots.forEach(p=>{ctx.save();ctx.shadowColor='#54eaff';ctx.shadowBlur=18;ctx.fillStyle='#6ffaff';ctx.beginPath();ctx.ellipse(p.x,p.y,15,6,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(p.x,p.y,8,3,0,0,Math.PI*2);ctx.fill();ctx.restore()});
+ plasmaShots.forEach(p=>{ctx.save();const colors={pulse:'#7dfcff',nova:'#ffb347',pierce:'#d4a0ff',ion:'#a7f4ff',vortex:'#9b8cff',quasar:'#fff29a',antimatter:'#ff69d4'};const color=p.weapon?(colors[p.kind]||'#9dfcff'):'#6ffaff';ctx.shadowColor=color;ctx.shadowBlur=p.kind==='antimatter'?28:18;ctx.fillStyle=color;ctx.beginPath();if(p.kind==='ion'||p.kind==='pierce'||p.kind==='quasar'){ctx.moveTo(p.x-19,p.y);ctx.lineTo(p.x+13,p.y-5);ctx.lineTo(p.x+23,p.y);ctx.lineTo(p.x+13,p.y+5)}else if(p.kind==='nova'||p.kind==='antimatter'){ctx.arc(p.x,p.y,p.kind==='antimatter'?12:9,0,Math.PI*2)}else{ctx.ellipse(p.x,p.y,p.kind==='vortex'?12:15,p.kind==='vortex'?5:6,0,0,Math.PI*2)}ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();ctx.restore()});
+ weaponEffects=weaponEffects.filter(e=>e.life>0);weaponEffects.forEach(e=>{ctx.save();ctx.globalAlpha=Math.max(0,e.life/14);ctx.strokeStyle=e.color;ctx.fillStyle=e.color;ctx.shadowColor=e.color;ctx.shadowBlur=22;if(e.type==='arc'){ctx.lineWidth=13;ctx.beginPath();ctx.arc(e.x-cameraX,e.y,e.radius,e.start,e.end);ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(e.x-cameraX,e.y,e.radius,e.start,e.end);ctx.stroke()}else{ctx.lineWidth=4;ctx.beginPath();ctx.arc(e.x-cameraX,e.y,e.radius*(1-e.life/24)+8,0,Math.PI*2);ctx.stroke();ctx.globalAlpha*=.25;ctx.beginPath();ctx.arc(e.x-cameraX,e.y,e.radius,0,Math.PI*2);ctx.fill()}ctx.restore();e.life--});
  soldiers.filter(v=>v.alive).forEach(v=>{const sk=v.skin||difficultyAt(v.x);ctx.save();ctx.translate(v.x,v.y);ctx.scale(v.face||1,1);ctx.fillStyle='#25323a';ctx.fillRect(-14,-42,28,31);ctx.fillStyle=sk.body;ctx.fillRect(-12,-42,24,27);ctx.fillStyle=sk.armor;ctx.fillRect(-10,-34,20,13);ctx.fillRect(-17,-30,8,19);ctx.fillRect(9,-30,8,19);circle(0,-52,12,'#bd9677');ctx.fillStyle=sk.helmet;ctx.fillRect(-14,-63,28,10);ctx.fillRect(-8,-67,16,5);if(sk.visor){ctx.fillStyle=sk.visor;ctx.fillRect(-9,-55,18,5)}else{ctx.fillStyle='#202d25';ctx.fillRect(-7,-55,4,3);ctx.fillRect(3,-55,4,3)}ctx.fillStyle='#202a2d';ctx.fillRect(8,-39,25,6);ctx.fillStyle=sk.armor;ctx.fillRect(-11,-12,9,13);ctx.fillRect(3,-12,9,13);if(v.tier>=2){ctx.fillStyle=sk.visor||'#d8e5ec';ctx.fillRect(-16,-37,5,9);ctx.fillRect(11,-37,5,9)}ctx.restore()});
  ctx.save();ctx.translate(player.x,player.y);ctx.scale(player.face,1);if(invuln%10>5)ctx.globalAlpha=.45;
  ctx.fillStyle='#344c53';ctx.fillRect(-15,-42,30,29);ctx.fillStyle='#397b69';ctx.fillRect(-12,-40,24,25);circle(0,-55,17,'#42a8c2');circle(-9,-68,4,'#42a8c2');circle(9,-68,4,'#42a8c2');ctx.strokeStyle='#174b62';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-9,-67);ctx.lineTo(-15,-82);ctx.moveTo(9,-67);ctx.lineTo(15,-82);ctx.stroke();circle(-6,-56,4,'#fff');circle(7,-56,4,'#fff');circle(-5,-56,2,'#111');circle(8,-56,2,'#111');
@@ -163,21 +164,33 @@ function update(){
  if(equippedWeapon&&equippedWeapon!=='quasar'&&(keys.f||keys.F)&&weaponAmmo>0&&plasmaCooldown<=0){
   const w=weapons[equippedWeapon],sx=player.x+player.face*25,sy=player.y-35;
   if(equippedWeapon==='nyx'){
-   let hit=false;soldiers.forEach(v=>{if(v.alive&&(v.x-player.x)*player.face>0&&(v.x-player.x)*player.face<125&&Math.abs(v.y-player.y)<48){v.plasmaHits=(v.plasmaHits||0)+w.force;hit=true;if(v.plasmaHits>=v.plasmaShotsRequired)defeatEnemy(v,'Açoite de Nyx')}});
-   ctx.save();ctx.strokeStyle='#9b55df';ctx.lineWidth=10;ctx.beginPath();ctx.arc(sx,sy,72,-.9,.9);ctx.stroke();ctx.restore();toast(hit?'Açoite de Nyx atingiu os alvos!':'Açoite de Nyx: golpe de plasma!');
+   let hit=false;
+   soldiers.forEach(v=>{const forward=(v.x-player.x)*player.face;if(v.alive&&forward>0&&forward<145&&Math.abs(v.y-player.y)<65){v.plasmaHits=(v.plasmaHits||0)+w.force;hit=true;if(v.plasmaHits>=v.plasmaShotsRequired)defeatEnemy(v,'Açoite de Nyx')}});
+   weaponEffects.push({type:'arc',x:sx,y:sy,radius:92,start:player.face===1?-.95:Math.PI-.95,end:player.face===1?.95:Math.PI+.95,life:14,color:'#a34cff'});
+   toast(hit?'Açoite de Nyx atingiu os alvos!':'Açoite de Nyx: golpe amplo de plasma!');
   }else if(equippedWeapon==='vortex'){
-   [-.22,0,.22].forEach(a=>plasmaShots.push({x:sx,y:sy,vx:player.face*9,vy:a*9,force:Math.ceil(w.force/3),weapon:true,kind:'vortex'}));toast('Tempestade de Vértice: rajada tripla!');
+   vortexBurst={remaining:3,delay:0,index:0};toast('Tempestade de Vértice: rajada em sequência!');
   }else{
-   const kind=equippedWeapon==='nova'?'nova':equippedWeapon==='xylar'?'pierce':equippedWeapon==='ion'?'pierce':'normal';
-   plasmaShots.push({x:sx,y:sy,vx:player.face*(equippedWeapon==='ion'?13:equippedWeapon==='xylar'?10:9),vy:0,force:w.force,weapon:true,kind});
+   const kind=equippedWeapon==='nova'?'nova':equippedWeapon==='xylar'?'pierce':equippedWeapon==='ion'?'ion':equippedWeapon==='antimatter'?'antimatter':'pulse';
+   const speed=equippedWeapon==='ion'?15:equippedWeapon==='xylar'?11:equippedWeapon==='pulse'?11:equippedWeapon==='antimatter'?7:9;
+   plasmaShots.push({x:sx,y:sy,vx:player.face*speed,vy:0,force:w.force,weapon:true,kind,hitIds:[]});
    toast(w.name+' disparado!');
   }
-  weaponAmmo--;plasmaCooldown=equippedWeapon==='pulse'?10:equippedWeapon==='nyx'?24:equippedWeapon==='vortex'?38:30;
+  weaponAmmo--;plasmaCooldown=equippedWeapon==='pulse'?9:equippedWeapon==='nyx'?24:equippedWeapon==='vortex'?42:equippedWeapon==='ion'?34:equippedWeapon==='antimatter'?65:equippedWeapon==='nova'?38:30;
   if(equippedWeapon!=='nyx')toast(w.name+' · '+weaponAmmo+' cargas restantes');
  }
+ if(vortexBurst.remaining>0){
+  if(vortexBurst.delay>0)vortexBurst.delay--;
+  else{
+   const angles=[-.24,0,.24],a=angles[vortexBurst.index];
+   plasmaShots.push({x:player.x+player.face*25,y:player.y-35,vx:player.face*10,vy:a*10,force:Math.ceil(weapons.vortex.force/3),weapon:true,kind:'vortex',hitIds:[]});
+   vortexBurst.remaining--;vortexBurst.index++;vortexBurst.delay=5;
+  }
+ }
  if(equippedWeapon==='quasar'&&quasarCharging&&!(keys.f||keys.F)){
-  const w=weapons.quasar,power=1+Math.floor(weaponCharge/30);weaponAmmo--;
-  plasmaShots.push({x:player.x+player.face*25,y:player.y-35,vx:player.face*12,vy:0,force:w.force*power,weapon:true,kind:'pierce',charged:true});
+  const w=weapons.quasar,power=1+Math.floor(weaponCharge/24);weaponAmmo--;
+  plasmaShots.push({x:player.x+player.face*25,y:player.y-35,vx:player.face*13,vy:0,force:w.force*power,weapon:true,kind:'quasar',hitIds:[],charged:true});
+  weaponEffects.push({type:'blast',x:player.x+player.face*25,y:player.y-35,radius:25+power*8,life:18,color:'#fff29a'});
   toast('Arco de Quasar: disparo carregado · força '+(w.force*power));quasarCharging=false;weaponCharge=0;plasmaCooldown=45;
  }
  if((keys.q||keys.Q)&&plasmaCooldown<=0){if(reloadTimer>0){toast('Recarregando...')}else if(ammo<=0){toast('Sem munição! Pressione R para recarregar.')}else if(energy>=25){energy-=25;ammo--;plasmaShots.push({x:player.x+player.face*24,y:player.y-35,vx:player.face*8});plasmaCooldown=22;updateHud();toast('Tiro de plasma!')}else{plasmaCooldown=18;toast('Energia insuficiente para plasma!')}}
@@ -193,14 +206,15 @@ function update(){
     hit=true;
     const apply=(target,force)=>{target.plasmaHits=(target.plasmaHits||0)+force;if(target.plasmaHits>=target.plasmaShotsRequired)defeatEnemy(target,p.weapon?'Arma especial':'Inimigo')};
     if(p.kind==='nova'||p.kind==='antimatter'){
-     const radius=p.kind==='antimatter'?155:85;
-     soldiers.forEach(target=>{if(target.alive&&Math.hypot(target.x-p.x,target.y-p.y)<radius)apply(target,p.force||1)});
-     toast(p.kind==='antimatter'?'Colisor de Antimatéria: explosão de energia!':'Emissor Nova: explosão em área!');
-    }else{apply(v,p.force||1);if(!p.weapon)toast('Plasma acertou!')}
+     const radius=p.kind==='antimatter'?175:90;
+     soldiers.forEach(target=>{if(target.alive&&Math.hypot(target.x-p.x,target.y-35)<radius)apply(target,p.force||1)});
+     weaponEffects.push({type:'blast',x:p.x,y:p.y,radius,life:24,color:p.kind==='antimatter'?'#ff4edb':'#ffb347'});
+     toast(p.kind==='antimatter'?'Colisor de Antimatéria: grande explosão!':'Emissor Nova: explosão em área!');
+    }else{apply(v,p.force||1);if(p.kind==='ion')weaponEffects.push({type:'blast',x:p.x,y:p.y,radius:28,life:10,color:'#a7f4ff'});if(!p.weapon)toast('Plasma acertou!')}
     if(p.kind==='pierce'){p.hitIds=p.hitIds||[];p.hitIds.push(v)} 
    }
   });
-  if(p.kind==='pierce')return true;
+  if(p.kind==='pierce'||p.kind==='ion'||p.kind==='quasar')return true;
   return !hit;
  });
  crystals=crystals.filter(c=>{if(Math.hypot(c.x-player.x,c.y-(player.y-25))<36){energy=Math.min(100,energy+25);toast('Cristal coletado: +25 de energia!');updateHud();return false}return true});
