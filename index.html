@@ -188,7 +188,7 @@ function update(){
   p.x+=p.vx;p.y+=(p.vy||0);if(p.x<cameraX-40||p.x>cameraX+W+40)return false;
   let hit=false;
   soldiers.forEach(v=>{
-   if(!v.alive||p.hitIds?.includes(v.waveId+':'+v.x))return;
+   if(!v.alive||p.hitIds?.includes(v))return;
    if(Math.abs(v.x-p.x)<24&&Math.abs(v.y-35-p.y)<38){
     hit=true;
     const apply=(target,force)=>{target.plasmaHits=(target.plasmaHits||0)+force;if(target.plasmaHits>=target.plasmaShotsRequired)defeatEnemy(target,p.weapon?'Arma especial':'Inimigo')};
@@ -197,7 +197,7 @@ function update(){
      soldiers.forEach(target=>{if(target.alive&&Math.hypot(target.x-p.x,target.y-p.y)<radius)apply(target,p.force||1)});
      toast(p.kind==='antimatter'?'Colisor de Antimatéria: explosão de energia!':'Emissor Nova: explosão em área!');
     }else{apply(v,p.force||1);if(!p.weapon)toast('Plasma acertou!')}
-    if(p.kind==='pierce'){p.hitIds=p.hitIds||[];p.hitIds.push(v.waveId+':'+v.x)} 
+    if(p.kind==='pierce'){p.hitIds=p.hitIds||[];p.hitIds.push(v)} 
    }
   });
   if(p.kind==='pierce')return true;
