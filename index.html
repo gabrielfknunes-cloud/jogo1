@@ -51,7 +51,14 @@ function draw(){
  ctx.save();ctx.translate(player.x,player.y);ctx.scale(player.face,1);if(invuln%10>5)ctx.globalAlpha=.45;
  ctx.fillStyle='#344c53';ctx.fillRect(-15,-42,30,29);ctx.fillStyle='#397b69';ctx.fillRect(-12,-40,24,25);circle(0,-55,17,'#42a8c2');circle(-9,-68,4,'#42a8c2');circle(9,-68,4,'#42a8c2');ctx.strokeStyle='#174b62';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-9,-67);ctx.lineTo(-15,-82);ctx.moveTo(9,-67);ctx.lineTo(15,-82);ctx.stroke();circle(-6,-56,4,'#fff');circle(7,-56,4,'#fff');circle(-5,-56,2,'#111');circle(8,-56,2,'#111');
  ctx.fillStyle='#526b76';ctx.fillRect(-18,-30,10,22);ctx.fillRect(8,-30,10,22);ctx.fillStyle='#253c48';ctx.fillRect(-12,-13,9,13);ctx.fillRect(4,-13,9,13);
- if(attack>0){ctx.strokeStyle='#b5faff';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(13,-28);ctx.lineTo(35,-28);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(13,-28);ctx.lineTo(35,-28);ctx.stroke()}ctx.restore();ctx.restore();
+ if(attack>0){ctx.strokeStyle='#b5faff';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(13,-28);ctx.lineTo(35,-28);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(13,-28);ctx.lineTo(35,-28);ctx.stroke()}ctx.restore();
+ // Barra de vida flutuante sobre o personagem
+ const barX=player.x-32,barY=player.y-101,barW=64,barH=8,lifeRatio=Math.max(0,life/3);
+ ctx.fillStyle='#17252b';ctx.fillRect(barX-2,barY-2,barW+4,barH+4);
+ ctx.fillStyle='#452d35';ctx.fillRect(barX,barY,barW,barH);
+ ctx.fillStyle=lifeRatio>.6?'#42ed8b':lifeRatio>.3?'#ffd34f':'#ff514f';ctx.fillRect(barX,barY,barW*lifeRatio,barH);
+ ctx.strokeStyle='#eafff5';ctx.lineWidth=1;ctx.strokeRect(barX,barY,barW,barH);
+ ctx.restore();
  ctx.fillStyle='#26323b';ctx.fillRect(18,18,160,12);ctx.fillStyle='#3bff9b';ctx.fillRect(18,18,160*(energy/100),12);ctx.strokeStyle='#e9f7dd';ctx.strokeRect(18,18,160,12);
  ctx.fillStyle='#16364a';ctx.fillRect(600,18,180,28);ctx.fillStyle='#dff7ff';ctx.font='bold 13px system-ui';ctx.fillText('CIDADE: '+Math.floor(distance/100)+' km',610,37);ctx.fillStyle='#16364a';ctx.fillRect(600,52,180,23);ctx.fillStyle='#e7f4ff';ctx.font='11px system-ui';const tier=difficultyAt(player.x);ctx.fillText(['AMEAÇA: BAIXA','AMEAÇA: MODERADA','AMEAÇA: ALTA','AMEAÇA: EXTREMA'][tier.tier],610,68);
 }
