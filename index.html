@@ -6,51 +6,68 @@
 <div class="gamebox"><canvas id="game" width="800" height="500"></canvas><div id="toast"></div><div class="overlay" id="start"><div class="panel"><h2>VOCÊ NÃO É DESTE PLANETA</h2><p>Sua nave caiu em uma floresta da Terra. Enfrente as patrulhas militares, colete <b>5 cristais de energia</b> e encontre um jeito de voltar para casa.</p><p><b>Controles:</b> A/D ou setas para andar, W ou ↑ para pular e ESPAÇO para atacar.</p><button id="startBtn">INICIAR MISSÃO</button></div></div><div class="overlay" id="end" style="display:none"><div class="panel"><h2 id="endTitle"></h2><p id="endText"></p><button id="again">JOGAR NOVAMENTE</button></div></div></div>
 <div class="mobile"><button class="up" data-key="ArrowUp">▲</button><button class="left" data-key="ArrowLeft">◀</button><button class="down" data-key="ArrowDown">▼</button><button class="right" data-key="ArrowRight">▶</button><button data-key=" ">⚔</button></div><div class="bottom"><span>A/D ou ←/→: mover · W/↑: pular · Espaço: atacar</span><span>ALIEN: PRIMEIRO CONTATO · Demo 1.0</span></div></div>
 <script>
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=800,H=500,keys={};let running=false,energy=0,life=3,toastTimer=0,invuln=0,attack=0,worldTime=0;
-const ground=414,player={x:105,y:ground,vy:0,speed:3.5,onGround:true,face:1},ship={x:45,y:ground-18};let crystals=[],soldiers=[],trees=[];const $=id=>document.getElementById(id);
-function updateHud(){$('energy').textContent=energy;$('life').textContent=life;$('mission').textContent=energy<5?'Encontre os cristais':'Missão concluída'}
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=800,H=500,keys={};
+let running=false,energy=0,life=3,toastTimer=0,invuln=0,attack=0,cameraX=0,distance=0,lastSpawn=0;
+const ground=414,player={x:105,y:ground,vy:0,speed:3.5,onGround:true,face:1},ship={x:45,y:ground-18};
+let crystals=[],soldiers=[],trees=[];const $=id=>document.getElementById(id);
+function updateHud(){$('energy').textContent=energy;$('life').textContent=life;$('mission').textContent='A caminho da cidade'}
 function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;toastTimer=100}
 function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
-function reset(){energy=0;life=3;invuln=0;attack=0;worldTime=0;player.x=105;player.y=ground;player.vy=0;player.onGround=true;player.face=1;crystals=[{x:230,y:365},{x:390,y:355},{x:560,y:365},{x:700,y:355},{x:465,y:300}];soldiers=[{x:330,y:ground,dx:1.0,hp:2,alive:true},{x:590,y:ground,dx:-.8,hp:2,alive:true},{x:720,y:ground,dx:.7,hp:2,alive:true}];trees=[];for(let i=0;i<9;i++)trees.push({x:i*112+25,h:150+(i%3)*35});updateHud();$('end').style.display='none'}function draw(){
- // céu e montanhas ao fundo
+function spawnAhead(){
+ const start=Math.floor((player.x+950)/500)*500;
+ for(let x=start;x<player.x+2200;x+=500){
+  if(x>lastSpawn){lastSpawn=x;
+   if(Math.floor(x/500)%2===0)soldiers.push({x:x+180,y:ground,dx:(Math.floor(x/500)%4===0?1:-1)*(.7+(x%3)*.08),hp:2,alive:true});
+   crystals.push({x:x+330,y:350-(Math.floor(x/500)%3)*20});
+   for(let j=0;j<3;j++)trees.push({x:x+j*155+35,h:150+(j%3)*35});
+  }
+ }
+}
+function reset(){energy=0;life=3;invuln=0;attack=0;cameraX=0;distance=0;lastSpawn=0;player.x=105;player.y=ground;player.vy=0;player.onGround=true;player.face=1;crystals=[{x:230,y:365},{x:390,y:355},{x:560,y:365},{x:700,y:355}];soldiers=[{x:330,y:ground,dx:1,hp:2,alive:true},{x:590,y:ground,dx:-.8,hp:2,alive:true}];trees=[];for(let i=0;i<9;i++)trees.push({x:i*112+25,h:150+(i%3)*35});updateHud();$('end').style.display='none'}
+function draw(){
  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#b8e9a0');sky.addColorStop(.65,'#e6e79a');sky.addColorStop(1,'#8cc65c');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
- ctx.fillStyle='#79b85e';ctx.beginPath();ctx.moveTo(0,280);ctx.lineTo(130,190);ctx.lineTo(245,270);ctx.lineTo(390,155);ctx.lineTo(530,270);ctx.lineTo(660,185);ctx.lineTo(800,270);ctx.lineTo(800,420);ctx.lineTo(0,420);ctx.fill();
- ctx.fillStyle='#4c934b';ctx.beginPath();ctx.moveTo(0,315);ctx.lineTo(130,245);ctx.lineTo(270,300);ctx.lineTo(420,225);ctx.lineTo(590,305);ctx.lineTo(800,235);ctx.lineTo(800,420);ctx.lineTo(0,420);ctx.fill();
- // árvores grandes e copa
- trees.forEach(t=>{ctx.fillStyle='#805334';ctx.fillRect(t.x-13,105,27,ground-105);circle(t.x,105,52,'#347b43');circle(t.x-28,122,38,'#3d9148');circle(t.x+28,125,40,'#2f8240');circle(t.x-7,83,31,'#55a64e')});
- // chão e caminho
- ctx.fillStyle='#6f9e3e';ctx.fillRect(0,385,W,35);ctx.fillStyle='#c9a36a';ctx.fillRect(0,414,W,86);ctx.fillStyle='#d8b77c';ctx.fillRect(0,414,W,9);
- for(let i=0;i<35;i++){ctx.fillStyle=i%2?'#ad8956':'#e0bd83';ctx.fillRect((i*71)%W,432+(i*17)%58,13,3)}
- // nave acidentada à esquerda
- ctx.save();ctx.translate(ship.x,ship.y);ctx.fillStyle='#899da9';ctx.beginPath();ctx.moveTo(-28,8);ctx.lineTo(-18,-17);ctx.lineTo(18,-20);ctx.lineTo(35,4);ctx.lineTo(8,18);ctx.closePath();ctx.fill();circle(3,-5,9,'#57eaff');ctx.restore();
+ // Montanhas com deslocamento lento para dar profundidade
+ ctx.fillStyle='#79b85e';ctx.beginPath();ctx.moveTo(0,280);for(let x=0;x<=W;x+=130)ctx.lineTo(x,190+Math.sin((x+cameraX*.12)/95)*65);ctx.lineTo(W,420);ctx.lineTo(0,420);ctx.fill();
+ ctx.fillStyle='#4c934b';ctx.beginPath();ctx.moveTo(0,315);for(let x=0;x<=W;x+=100)ctx.lineTo(x,260+Math.sin((x+cameraX*.22)/80)*42);ctx.lineTo(W,420);ctx.lineTo(0,420);ctx.fill();
+ // A cidade aparece no horizonte e aumenta conforme a distância diminui
+ const progress=Math.min(1,cameraX/9000),cityAlpha=Math.min(1,Math.max(.12,progress*1.25));
+ ctx.save();ctx.globalAlpha=cityAlpha;const scale=.35+progress*.8;ctx.translate(690,300);ctx.scale(scale,scale);ctx.fillStyle='#657b7b';
+ for(let i=0;i<9;i++){let x=(i-4)*48;let hh=55+(i*37)%105;ctx.fillRect(x, -hh, 38,hh);ctx.fillStyle='#e8d78d';for(let wy=-hh+12;wy<-8;wy+=17)ctx.fillRect(x+8,wy,5,6);ctx.fillStyle='#657b7b'}
+ ctx.fillStyle='#536c70';ctx.fillRect(-240,0,480,14);ctx.restore();
+ ctx.save();ctx.translate(-cameraX,0);
+ // floresta e caminho se estendem sem fim
+ ctx.fillStyle='#6f9e3e';ctx.fillRect(cameraX-30,385,W+60,35);ctx.fillStyle='#c9a36a';ctx.fillRect(cameraX-30,414,W+60,86);ctx.fillStyle='#d8b77c';ctx.fillRect(cameraX-30,414,W+60,9);
+ const first=Math.floor(cameraX/71);for(let i=first;i<first+15;i++){ctx.fillStyle=i%2?'#ad8956':'#e0bd83';ctx.fillRect(i*71,432+(i*17)%58,13,3)}
+ trees.forEach(t=>{if(t.x<cameraX-100||t.x>cameraX+W+100)return;ctx.fillStyle='#805334';ctx.fillRect(t.x-13,105,27,ground-105);circle(t.x,105,52,'#347b43');circle(t.x-28,122,38,'#3d9148');circle(t.x+28,125,40,'#2f8240');circle(t.x-7,83,31,'#55a64e')});
+ if(cameraX<250){ctx.save();ctx.translate(ship.x,ship.y);ctx.fillStyle='#899da9';ctx.beginPath();ctx.moveTo(-28,8);ctx.lineTo(-18,-17);ctx.lineTo(18,-20);ctx.lineTo(35,4);ctx.lineTo(8,18);ctx.closePath();ctx.fill();circle(3,-5,9,'#57eaff');ctx.restore()}
  crystals.forEach(c=>{ctx.save();ctx.translate(c.x,c.y);ctx.rotate(Math.PI/4);ctx.fillStyle='#35ff9b';ctx.shadowColor='#30ff9b';ctx.shadowBlur=15;ctx.fillRect(-9,-9,18,18);ctx.restore()});
- // soldados terrestres em estilo cartoon, de perfil
  soldiers.filter(v=>v.alive).forEach(v=>{ctx.save();ctx.translate(v.x,v.y);ctx.fillStyle='#25362c';ctx.fillRect(-13,-42,26,31);ctx.fillStyle='#667c43';ctx.fillRect(-11,-40,22,26);circle(0,-51,12,'#c49b78');ctx.fillStyle='#354c2c';ctx.fillRect(-13,-61,26,8);ctx.fillStyle='#222d25';ctx.fillRect(8,-39,22,6);ctx.fillStyle='#e7d8ae';ctx.fillRect(3,-54,3,3);ctx.fillRect(-5,-54,3,3);ctx.fillStyle='#303a2e';ctx.fillRect(-10,-12,8,13);ctx.fillRect(3,-12,8,13);ctx.restore()});
- // jogador alienígena
  ctx.save();ctx.translate(player.x,player.y);ctx.scale(player.face,1);if(invuln%10>5)ctx.globalAlpha=.45;
  ctx.fillStyle='#344c53';ctx.fillRect(-15,-42,30,29);ctx.fillStyle='#397b69';ctx.fillRect(-12,-40,24,25);circle(0,-55,17,'#42a8c2');circle(-9,-68,4,'#42a8c2');circle(9,-68,4,'#42a8c2');ctx.strokeStyle='#174b62';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-9,-67);ctx.lineTo(-15,-82);ctx.moveTo(9,-67);ctx.lineTo(15,-82);ctx.stroke();circle(-6,-56,4,'#fff');circle(7,-56,4,'#fff');circle(-5,-56,2,'#111');circle(8,-56,2,'#111');
  ctx.fillStyle='#526b76';ctx.fillRect(-18,-30,10,22);ctx.fillRect(8,-30,10,22);ctx.fillStyle='#253c48';ctx.fillRect(-12,-13,9,13);ctx.fillRect(4,-13,9,13);
- if(attack>0){ctx.strokeStyle='#a9faff';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(14,-31);ctx.lineTo(43,-56);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(14,-31);ctx.lineTo(43,-56);ctx.stroke()}
- ctx.restore();
- // interface de energia e vida
+ if(attack>0){ctx.strokeStyle='#a9faff';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(14,-31);ctx.lineTo(43,-56);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(14,-31);ctx.lineTo(43,-56);ctx.stroke()}ctx.restore();ctx.restore();
+ // HUD em coordenadas fixas
  ctx.fillStyle='#26323b';ctx.fillRect(18,18,160,12);ctx.fillStyle='#3bff9b';ctx.fillRect(18,18,160*(energy/5),12);ctx.strokeStyle='#e9f7dd';ctx.strokeRect(18,18,160,12);
-}function finish(win){running=false;$('endTitle').textContent=win?'SINAL ENVIADO!':'MISSÃO INTERROMPIDA';$('endText').textContent=win?'Você conseguiu reunir os cristais e enviar um sinal para o espaço.':'Os militares conseguiram impedir sua fuga. Tente novamente!';$('end').style.display='flex'}
+ ctx.fillStyle='#16364a';ctx.fillRect(600,18,180,28);ctx.fillStyle='#dff7ff';ctx.font='bold 13px system-ui';ctx.fillText('CIDADE: '+Math.floor(distance/100)+' km',610,37);
+}
+function finish(win){running=false;$('endTitle').textContent=win?'SINAL ENVIADO!':'MISSÃO INTERROMPIDA';$('endText').textContent=win?'Você conseguiu avançar e enviar um sinal para o espaço.':'Os militares conseguiram impedir sua fuga. Tente novamente!';$('end').style.display='flex'}
 function update(){
- if(!running)return;worldTime++;
- let move=0;if(keys.ArrowLeft||keys.a){move=-1;player.face=-1}if(keys.ArrowRight||keys.d){move=1;player.face=1}player.x=Math.max(22,Math.min(W-22,player.x+move*player.speed));
+ if(!running)return;
+ let move=0;if(keys.ArrowLeft||keys.a){move=-1;player.face=-1}if(keys.ArrowRight||keys.d){move=1;player.face=1}
+ player.x=Math.max(20,player.x+move*player.speed);if(player.x<cameraX+150&&move<0)player.x=Math.max(20,player.x);
+ if(move>0)distance=player.x-105;
+ cameraX=Math.max(0,player.x-300);spawnAhead();
  if((keys.ArrowUp||keys.w)&&player.onGround){player.vy=-11;player.onGround=false}
  player.vy+=.48;player.y+=player.vy;if(player.y>=ground){player.y=ground;player.vy=0;player.onGround=true}
  if(keys[' ']&&attack<=0){attack=16;let hit=false;soldiers.forEach(v=>{if(v.alive&&Math.abs(v.x-player.x)<67&&Math.abs(v.y-player.y)<25){v.hp--;hit=true;if(v.hp<=0){v.alive=false;toast('Patrulha militar derrotada!')}}});if(hit)toast('Ataque acertou!')}
  if(attack>0)attack--;
- crystals=crystals.filter(c=>{if(Math.hypot(c.x-player.x,c.y-(player.y-25))<30){energy++;toast('Cristal de energia coletado!');updateHud();if(energy>=5)finish(true);return false}return true});
- soldiers.forEach(v=>{if(!v.alive)return;v.x+=v.dx;if(v.x<250||v.x>760)v.dx*=-1;if(Math.abs(v.x-player.x)<27&&Math.abs(v.y-player.y)<18&&invuln<=0){life--;invuln=90;updateHud();toast('Um soldado atingiu você!');if(life<=0)finish(false)}});
+ crystals=crystals.filter(c=>{if(Math.hypot(c.x-player.x,c.y-(player.y-25))<36){energy++;toast('Cristal de energia coletado!');updateHud();return false}return true});
+ soldiers.forEach(v=>{if(!v.alive)return;v.x+=v.dx;if(v.x<cameraX-40||v.x>cameraX+W+150)v.dx*=-1;if(Math.abs(v.x-player.x)<27&&Math.abs(v.y-player.y)<18&&invuln<=0){life--;invuln=90;updateHud();toast('Um soldado atingiu você!');if(life<=0)finish(false)}});
  if(invuln>0)invuln--;if(toastTimer>0&&--toastTimer===0)$('toast').style.opacity=0;draw();requestAnimationFrame(update)
 }
 function start(){reset();$('start').style.display='none';$('end').style.display='none';running=true;draw();requestAnimationFrame(update)}
 document.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true});
 document.addEventListener('keyup',e=>keys[e.key]=false);
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
-$('startBtn').addEventListener('click',start);
-$('again').addEventListener('click',()=>{$('end').style.display='none';$('start').style.display='flex'});
-reset();draw();
+$('startBtn').addEventListener('click',start);$('again').addEventListener('click',()=>{$('end').style.display='none';$('start').style.display='flex'});reset();draw();
 </script></body></html>
