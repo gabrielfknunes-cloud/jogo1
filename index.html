@@ -39,7 +39,7 @@
 <div class="shop-item"><b>🟣 Açoite de Nyx</b><p>Chicote de plasma escuro para golpes amplos contra inimigos próximos.</p><button data-weapon="nyx">Nível 20 · 650</button></div>
 <div class="shop-item"><b>⚡ Lança de Íon</b><p>Lanças de íons velozes, de longo alcance e capazes de atravessar alvos.</p><button data-weapon="ion">🔒 Nível 45 · 950</button></div>
 <div class="shop-item"><b>🌀 Tempestade de Vórtice</b><p>Dispara três projéteis de plasma em sequência aberta, ótimo contra grupos.</p><button data-weapon="vortex">🔒 Nível 45 · 1100</button></div>
-<div class="shop-item"><b>☀️ Arco de Quasar</b><p>Segure F para carregar uma flecha de energia e aumentar seu impacto.</p><button data-weapon="quasar">🔒 Nível 60 · 1400</button></div>
+<div class="shop-item"><b>☀️ Arco de Quasar</b><p>Segure Q para carregar uma flecha de energia e aumentar seu impacto.</p><button data-weapon="quasar">🔒 Nível 60 · 1400</button></div>
 <div class="shop-item"><b>💠 Colisor de Antimatéria</b><p>Disparo experimental de antimatéria fictícia com grande explosão de energia.</p><button data-weapon="antimatter">🔒 Nível 60 · 1800</button></div>
 </div><div class="shop-footer"><strong id="shopMessage">Escolha seus equipamentos.</strong><button id="leaveShop">CONTINUAR</button></div></div></div><div class="overlay" id="inventory" style="display:none"><div class="inventory-panel">
 <h2 class="inventory-title">INVENTÁRIO <span style="color:#55e5e6">| LOADOUT</span></h2>
@@ -194,7 +194,7 @@ function update(){
   weaponEffects.push({type:'blast',x:player.x+player.face*25,y:player.y-35,radius:25+power*8,life:18,color:'#fff29a'});
   toast('Arco de Quasar: disparo carregado · força '+(w.force*power));quasarCharging=false;weaponCharge=0;plasmaCooldown=45;
  }
- if((keys.f||keys.F)&&plasmaCooldown<=0){if(reloadTimer>0){toast('Recarregando...')}else if(ammo<=0){toast('Sem munição! Pressione R para recarregar.')}else if(energy>=25){energy-=25;ammo--;plasmaShots.push({x:player.x+player.face*24,y:player.y-35,vx:player.face*8});plasmaCooldown=22;updateHud();toast('Tiro de plasma!')}else{plasmaCooldown=18;toast('Energia insuficiente para plasma!')}}
+ if(!equippedWeapon&&(keys.f||keys.F)&&plasmaCooldown<=0){if(reloadTimer>0){toast('Recarregando...')}else if(ammo<=0){toast('Sem munição! Pressione R para recarregar.')}else if(energy>=25){energy-=25;ammo--;plasmaShots.push({x:player.x+player.face*24,y:player.y-35,vx:player.face*8});plasmaCooldown=22;updateHud();toast('Tiro de plasma!')}else{plasmaCooldown=18;toast('Energia insuficiente para plasma!')}}
  if((keys.r||keys.R)&&ammo<maxAmmo&&reloadTimer<=0){reloadTimer=90;toast('Recarregando munição...')}
  if(reloadTimer>0){reloadTimer--;if(reloadTimer===0){ammo=maxAmmo;updateHud();toast('Arma recarregada!')}}
  if(plasmaCooldown>0)plasmaCooldown--;
