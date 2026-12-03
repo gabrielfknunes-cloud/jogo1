@@ -14,35 +14,32 @@ function updateHud(){$('energy').textContent=energy;$('life').textContent=life;$
 function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;toastTimer=100}
 function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
 function difficultyAt(x){
- if(x<2500)return {tier:0,hp:2,speed:.75,body:'#667c43',armor:'#354c2c',helmet:'#40572e',visor:null,name:'Patrulha'};
- if(x<5500)return {tier:1,hp:3,speed:1.05,body:'#a58a54',armor:'#665637',helmet:'#78633c',visor:null,name:'Tropa do deserto'};
- if(x<9000)return {tier:2,hp:4,speed:1.35,body:'#45677d',armor:'#263e55',helmet:'#29485f',visor:'#83d8ee',name:'Unidade urbana'};
- return {tier:3,hp:6,speed:1.7,body:'#493c48',armor:'#25232e',helmet:'#302b3b',visor:'#ff6262',name:'Comando de elite'};
+ if(x<2500)return {tier:0,hp:2,plasmaShots:4,speed:.75,body:'#667c43',armor:'#354c2c',helmet:'#40572e',visor:null,name:'Patrulha'};
+ if(x<5500)return {tier:1,hp:3,plasmaShots:7,speed:1.05,body:'#a58a54',armor:'#665637',helmet:'#78633c',visor:null,name:'Tropa do deserto'};
+ if(x<9000)return {tier:2,hp:4,plasmaShots:10,speed:1.35,body:'#45677d',armor:'#263e55',helmet:'#29485f',visor:'#83d8ee',name:'Unidade urbana'};
+ return {tier:3,hp:6,plasmaShots:13,speed:1.7,body:'#493c48',armor:'#25232e',helmet:'#302b3b',visor:'#ff6262',name:'Comando de elite'};
 }
 function spawnAhead(){
  const start=Math.floor((player.x+950)/500)*500;
  for(let x=start;x<player.x+2200;x+=500){
   if(x>lastSpawn){lastSpawn=x;const diff=difficultyAt(x);
    const count=diff.tier>=2?2:1;
-   for(let n=0;n<count;n++)soldiers.push({x:x+180+n*75,y:ground,dx:(Math.floor(x/500)%2===0?1:-1)*diff.speed,hp:diff.hp,maxHp:diff.hp,tier:diff.tier,skin:diff,alive:true});
+   for(let n=0;n<count;n++)soldiers.push({x:x+180+n*75,y:ground,dx:(Math.floor(x/500)%2===0?1:-1)*diff.speed,hp:diff.hp,maxHp:diff.hp,plasmaHits:0,plasmaShotsRequired:diff.plasmaShots,tier:diff.tier,skin:diff,alive:true});
    crystals.push({x:x+330,y:350-(Math.floor(x/500)%3)*20});
    for(let j=0;j<3;j++)trees.push({x:x+j*155+35,h:150+(j%3)*35});
   }
  }
 }
-function reset(){energy=100;life=3;invuln=0;attack=0;plasmaCooldown=0;plasmaShots=[];cameraX=0;distance=0;lastSpawn=0;player.x=105;player.y=ground;player.vy=0;player.onGround=true;player.face=1;crystals=[{x:230,y:365},{x:390,y:355},{x:560,y:365},{x:700,y:355}];soldiers=[{x:330,y:ground,dx:1,hp:2,alive:true},{x:590,y:ground,dx:-.8,hp:2,alive:true}];trees=[];for(let i=0;i<9;i++)trees.push({x:i*112+25,h:150+(i%3)*35});updateHud();$('end').style.display='none'}
+function reset(){energy=100;life=3;invuln=0;attack=0;plasmaCooldown=0;plasmaShots=[];cameraX=0;distance=0;lastSpawn=0;player.x=105;player.y=ground;player.vy=0;player.onGround=true;player.face=1;crystals=[{x:230,y:365},{x:390,y:355},{x:560,y:365},{x:700,y:355}];soldiers=[{x:330,y:ground,dx:1,hp:2,alive:true,plasmaHits:0,plasmaShotsRequired:4,tier:0,skin:difficultyAt(0)},{x:590,y:ground,dx:-.8,hp:2,alive:true,plasmaHits:0,plasmaShotsRequired:4,tier:0,skin:difficultyAt(0)}];trees=[];for(let i=0;i<9;i++)trees.push({x:i*112+25,h:150+(i%3)*35});updateHud();$('end').style.display='none'}
 function draw(){
  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#b8e9a0');sky.addColorStop(.65,'#e6e79a');sky.addColorStop(1,'#8cc65c');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
- // Montanhas com deslocamento lento para dar profundidade
  ctx.fillStyle='#79b85e';ctx.beginPath();ctx.moveTo(0,280);for(let x=0;x<=W;x+=130)ctx.lineTo(x,190+Math.sin((x+cameraX*.12)/95)*65);ctx.lineTo(W,420);ctx.lineTo(0,420);ctx.fill();
  ctx.fillStyle='#4c934b';ctx.beginPath();ctx.moveTo(0,315);for(let x=0;x<=W;x+=100)ctx.lineTo(x,260+Math.sin((x+cameraX*.22)/80)*42);ctx.lineTo(W,420);ctx.lineTo(0,420);ctx.fill();
- // A cidade aparece no horizonte e aumenta conforme a distância diminui
  const progress=Math.min(1,cameraX/9000),cityAlpha=Math.min(1,Math.max(.12,progress*1.25));
  ctx.save();ctx.globalAlpha=cityAlpha;const scale=.35+progress*.8;ctx.translate(690,300);ctx.scale(scale,scale);ctx.fillStyle='#657b7b';
- for(let i=0;i<9;i++){let x=(i-4)*48;let hh=55+(i*37)%105;ctx.fillRect(x, -hh, 38,hh);ctx.fillStyle='#e8d78d';for(let wy=-hh+12;wy<-8;wy+=17)ctx.fillRect(x+8,wy,5,6);ctx.fillStyle='#657b7b'}
+ for(let i=0;i<9;i++){let x=(i-4)*48;let hh=55+(i*37)%105;ctx.fillRect(x,-hh,38,hh);ctx.fillStyle='#e8d78d';for(let wy=-hh+12;wy<-8;wy+=17)ctx.fillRect(x+8,wy,5,6);ctx.fillStyle='#657b7b'}
  ctx.fillStyle='#536c70';ctx.fillRect(-240,0,480,14);ctx.restore();
  ctx.save();ctx.translate(-cameraX,0);
- // floresta e caminho se estendem sem fim
  ctx.fillStyle='#6f9e3e';ctx.fillRect(cameraX-30,385,W+60,35);ctx.fillStyle='#c9a36a';ctx.fillRect(cameraX-30,414,W+60,86);ctx.fillStyle='#d8b77c';ctx.fillRect(cameraX-30,414,W+60,9);
  const first=Math.floor(cameraX/71);for(let i=first;i<first+15;i++){ctx.fillStyle=i%2?'#ad8956':'#e0bd83';ctx.fillRect(i*71,432+(i*17)%58,13,3)}
  trees.forEach(t=>{if(t.x<cameraX-100||t.x>cameraX+W+100)return;ctx.fillStyle='#805334';ctx.fillRect(t.x-13,105,27,ground-105);circle(t.x,105,52,'#347b43');circle(t.x-28,122,38,'#3d9148');circle(t.x+28,125,40,'#2f8240');circle(t.x-7,83,31,'#55a64e')});
@@ -54,7 +51,6 @@ function draw(){
  ctx.fillStyle='#344c53';ctx.fillRect(-15,-42,30,29);ctx.fillStyle='#397b69';ctx.fillRect(-12,-40,24,25);circle(0,-55,17,'#42a8c2');circle(-9,-68,4,'#42a8c2');circle(9,-68,4,'#42a8c2');ctx.strokeStyle='#174b62';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-9,-67);ctx.lineTo(-15,-82);ctx.moveTo(9,-67);ctx.lineTo(15,-82);ctx.stroke();circle(-6,-56,4,'#fff');circle(7,-56,4,'#fff');circle(-5,-56,2,'#111');circle(8,-56,2,'#111');
  ctx.fillStyle='#526b76';ctx.fillRect(-18,-30,10,22);ctx.fillRect(8,-30,10,22);ctx.fillStyle='#253c48';ctx.fillRect(-12,-13,9,13);ctx.fillRect(4,-13,9,13);
  if(attack>0){ctx.strokeStyle='#b5faff';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(13,-28);ctx.lineTo(35,-28);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(13,-28);ctx.lineTo(35,-28);ctx.stroke()}ctx.restore();ctx.restore();
- // HUD em coordenadas fixas
  ctx.fillStyle='#26323b';ctx.fillRect(18,18,160,12);ctx.fillStyle='#3bff9b';ctx.fillRect(18,18,160*(energy/100),12);ctx.strokeStyle='#e9f7dd';ctx.strokeRect(18,18,160,12);
  ctx.fillStyle='#16364a';ctx.fillRect(600,18,180,28);ctx.fillStyle='#dff7ff';ctx.font='bold 13px system-ui';ctx.fillText('CIDADE: '+Math.floor(distance/100)+' km',610,37);ctx.fillStyle='#16364a';ctx.fillRect(600,52,180,23);ctx.fillStyle='#e7f4ff';ctx.font='11px system-ui';const tier=difficultyAt(player.x);ctx.fillText(['AMEAÇA: BAIXA','AMEAÇA: MODERADA','AMEAÇA: ALTA','AMEAÇA: EXTREMA'][tier.tier],610,68);
 }
@@ -69,9 +65,9 @@ function update(){
  player.vy+=.48;player.y+=player.vy;if(player.y>=ground){player.y=ground;player.vy=0;player.onGround=true}
  if(keys[' ']&&attack<=0){attack=12;let hit=false;soldiers.forEach(v=>{if(v.alive&&Math.abs(v.x-player.x)<58&&Math.abs(v.y-player.y)<28&&(v.x-player.x)*player.face> -8){v.hp-=1;hit=true;if(v.hp<=0){v.alive=false;toast('Patrulha militar derrotada!')}}});if(hit)toast('Ataque curto acertou!')}
  if(attack>0)attack--;
- if((keys.q||keys.Q)&&plasmaCooldown<=0){if(energy>=25){energy-=25;plasmaShots.push({x:player.x+player.face*24,y:player.y-35,vx:player.face*8,damage:2});plasmaCooldown=22;updateHud();toast('Tiro de plasma!')}else{plasmaCooldown=18;toast('Energia insuficiente para plasma!')}}
+ if((keys.q||keys.Q)&&plasmaCooldown<=0){if(energy>=25){energy-=25;plasmaShots.push({x:player.x+player.face*24,y:player.y-35,vx:player.face*8});plasmaCooldown=22;updateHud();toast('Tiro de plasma!')}else{plasmaCooldown=18;toast('Energia insuficiente para plasma!')}}
  if(plasmaCooldown>0)plasmaCooldown--;
- plasmaShots=plasmaShots.filter(p=>{p.x+=p.vx;if(p.x<cameraX-30||p.x>cameraX+W+30)return false;let hit=false;soldiers.forEach(v=>{if(v.alive&&Math.abs(v.x-p.x)<22&&Math.abs(v.y-35-p.y)<35){v.hp-=p.damage;hit=true;if(v.hp<=0){v.alive=false;toast('Inimigo derrotado pelo plasma!')}}});return !hit});
+ plasmaShots=plasmaShots.filter(p=>{p.x+=p.vx;if(p.x<cameraX-30||p.x>cameraX+W+30)return false;let hit=false;soldiers.forEach(v=>{if(v.alive&&Math.abs(v.x-p.x)<22&&Math.abs(v.y-35-p.y)<35){v.plasmaHits=(v.plasmaHits||0)+1;hit=true;if(v.plasmaHits>=v.plasmaShotsRequired){v.alive=false;toast('Inimigo derrotado pelo plasma!')}else{toast('Plasma acertou! '+v.plasmaHits+'/'+v.plasmaShotsRequired+' tiros')}}});return !hit});
  crystals=crystals.filter(c=>{if(Math.hypot(c.x-player.x,c.y-(player.y-25))<36){energy=Math.min(100,energy+25);toast('Cristal coletado: +25 de energia!');updateHud();return false}return true});
  soldiers.forEach(v=>{if(!v.alive)return;v.x+=v.dx;if(v.x<cameraX-40||v.x>cameraX+W+150)v.dx*=-1;if(Math.abs(v.x-player.x)<(25+v.tier*3)&&Math.abs(v.y-player.y)<(18+v.tier*2)&&invuln<=0){life--;invuln=90;updateHud();toast('Um soldado atingiu você!');if(life<=0)finish(false)}});
  if(invuln>0)invuln--;if(toastTimer>0&&--toastTimer===0)$('toast').style.opacity=0;draw();requestAnimationFrame(update)
