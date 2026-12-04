@@ -364,6 +364,47 @@ body{display:block;min-height:100dvh}
  .gamebox>#start>.menu-shell:before{width:95vw;right:-35vw;top:28%;opacity:.55}
 }
 
+
+/* Correção estrutural: a capa fica fora da área flex do jogo */
+body>#start{
+ position:fixed!important;inset:0!important;
+ width:100vw!important;height:100vh!important;height:100dvh!important;
+ display:flex!important;align-items:stretch!important;justify-content:stretch!important;
+ margin:0!important;padding:0!important;overflow:auto!important;
+ z-index:2147483000!important;
+ background:
+  radial-gradient(ellipse at 78% 48%,rgba(13,111,145,.36),transparent 42%),
+  radial-gradient(ellipse at 30% 85%,rgba(0,130,160,.18),transparent 38%),
+  radial-gradient(circle at 15% 18%,#dffcff 0 1px,transparent 1.7px),
+  radial-gradient(circle at 72% 15%,#dffcff 0 1px,transparent 1.7px),
+  radial-gradient(circle at 88% 78%,#dffcff 0 1px,transparent 1.7px),
+  linear-gradient(135deg,#071a2d 0%,#06111f 52%,#020711 100%)!important;
+}
+body>#start>.menu-shell{
+ position:relative!important;isolation:isolate!important;
+ display:flex!important;flex-direction:column!important;
+ justify-content:flex-start!important;align-items:stretch!important;
+ width:100%!important;height:100%!important;min-height:100%!important;
+ max-width:none!important;max-height:none!important;
+ box-sizing:border-box!important;padding:clamp(18px,4vh,42px) clamp(18px,5vw,72px)!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ border:0!important;border-radius:0!important;background:transparent!important;
+ box-shadow:none!important;
+}
+body>#start>.menu-shell:before{
+ content:"";position:absolute;z-index:-1;pointer-events:none;
+ width:min(58vw,680px);aspect-ratio:1;right:2%;top:12%;border-radius:50%;
+ background:radial-gradient(circle at 36% 34%,#9bd9e7 0%,#287f9d 23%,#075071 52%,#021b36 72%,#010817 78%);
+ box-shadow:inset -42px -24px 70px rgba(0,0,0,.72),0 0 65px rgba(0,163,221,.28);
+}
+body>#start .cover-brand,body>#start .cover-status,body>#start .menu-main,body>#start .menu-subpage,body>#start .menu-footer{position:relative!important;z-index:2!important}
+body>#start .cover-brand{width:100%;text-align:center;flex:0 0 auto}
+body>#start .menu-main{position:relative!important;left:auto!important;top:auto!important;transform:none!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;width:min(420px,100%)!important;max-width:420px!important;margin:clamp(22px,5vh,55px) 0 24px!important;padding:0!important;gap:12px!important}
+body>#start .menu-choice{display:block!important;visibility:visible!important;opacity:1!important;min-height:76px!important;width:100%!important;color:#eaffff!important}
+body>#start .menu-choice b,body>#start .menu-choice small{display:block!important;visibility:visible!important;opacity:1!important}
+body>#start .menu-footer{margin-top:auto!important;padding-top:12px!important}
+@media(max-width:650px){body>#start>.menu-shell{padding:18px 5vw!important}body>#start .menu-main{margin-top:22px!important;width:100%!important;max-width:100%!important}body>#start .menu-choice{min-height:66px!important}body>#start>.menu-shell:before{width:95vw;right:-35vw;top:28%;opacity:.55}}
+
 </style></head><body><div class="wrap"><div class="gamebox"><div class="top"><div><h1>✦ EXPLORAÇÃO PELO UNIVERSO ✦</h1></div><div class="hud"><div class="pill">ENERGIA: <b id="energy">100</b>/100</div><div class="pill">UNIDADES: <b id="units">0</b></div><div class="pill">NÍVEL: <b id="xp">0</b> XP<div id="xpProgress"><div id="xpProgressFill"></div></div><small id="xpProgressText">0/100 XP</small></div><div class="pill">VIDA: <b id="life">3</b><div id="lifeProgress"><div id="lifeProgressFill"></div></div></div><div class="pill">DISTÂNCIA: <b id="distanceValue">0</b> m</div><div class="pill">MUNIÇÃO: <b id="ammo">12</b>/<span id="maxAmmo">12</span></div><div class="pill">MISSÃO: <b id="mission">Explore a região</b></div><select id="freePlanetSelect" class="free-planet-select" aria-label="Trocar planeta no jogo livre"><option value="earth">TERRA</option><option value="mars">MARTE</option><option value="nemesis">NÊMESIS</option></select><button class="fullscreen-btn" id="openShopBtn">LOJA</button><button class="fullscreen-btn" id="openInventoryBtn">INVENTÁRIO</button></div><canvas id="game" width="800" height="500"></canvas><div id="toast"></div><div class="overlay" id="start"><div class="menu-shell">
 <div class="cover-brand"><div class="cover-kicker">UMA JORNADA ALÉM DA TERRA</div><h2>ALIEN: <span>PRIMEIRO CONTATO</span></h2><p>UMA NAVE. TRÊS MUNDOS. UMA MISSÃO DE SOBREVIVÊNCIA.</p></div>
 <div class="cover-status">ESCOLHA SEU DESTINO <span>•</span> PROTOCOLO DE EXPLORAÇÃO ATIVO</div>
@@ -406,6 +447,8 @@ body{display:block;min-height:100dvh}
 </section></div></div></div><div class="overlay" id="upgrade" style="display:none"><div class="upgrade-panel"><h2>EVOLUÇÃO DO PERSONAGEM</h2><p>Pontos disponíveis: <b id="pointsLeft">3</b></p><div class="upgrade-row"><span>❤️ Vida máxima: <b id="statLife">3</b></span><button id="addLife">+ Vida</button></div><div class="upgrade-row"><span>⚡ Velocidade: <b id="statSpeed">3.5</b></span><button id="addSpeed">+ Velocidade</button></div><div class="upgrade-row"><span>🔵 Dano do plasma: <b id="statDamage">0</b></span><button id="addDamage">+ Dano</button></div><p id="upgradeHint">Distribua os 3 pontos para continuar.</p></div></div></div>
 <div class="mobile"><button class="up" data-key="ArrowUp">▲</button><button class="left" data-key="ArrowLeft">◀</button><button class="down" data-key="ArrowDown">▼</button><button class="right" data-key="ArrowRight">▶</button><button data-key=" ">⚔</button><button data-key="q">Q</button></div><div class="bottom"><span>A/D ou ←/→: mover · W/↑: pular · Espaço: ataque curto · Q: arma especial · F: plasma · R: recarregar</span><span>ALIEN: PRIMEIRO CONTATO · Demo 1.0</span></div></div>
 <script>
+/* Retira a tela inicial da coluna flex do jogo e a fixa diretamente na janela. */
+const initialCover=document.getElementById('start');if(initialCover)document.body.appendChild(initialCover);
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=800,H=500,keys={};
 let gameMode='free',freeGridColor='black',freePlanet='earth',freeSetupReturnGame=false,freeEnemiesEnabled=true,freeEnemyAmount=20,freeEnemiesSpawned=0,freeEnemySelection={0:true,1:true,2:true,3:true},freeWeaponSelection={pulse:true},running=false,energy=100,life=6,maxLife=6,units=0,xp=0,ammo=12,maxAmmo=12,reloadTimer=0,toastTimer=0,invuln=0,attack=0,plasmaCooldown=0,cameraX=0,distance=0,lastSpawn=0,upgradePoints=0,nextUpgradeLevel=5,plasmaDamage=0;let plasmaShots=[],enemyShots=[],waves=[],weaponEffects=[],vortexBurst={remaining:0,delay:0,index:0},shieldCharges=0,shieldTimer=0,lastShopGroup=0;
 const weapons={pulse:{name:'Pistola de Pulso',level:0,cost:300,charges:12,force:3},nova:{name:'Emissor Nova',level:0,cost:500,charges:5,force:4},xylar:{name:'Ruptor de Xylar',level:20,cost:700,charges:6,force:6},nyx:{name:'Açoite de Nyx',level:20,cost:650,charges:4,force:5},ion:{name:'Lança de Íon',level:45,cost:950,charges:8,force:8},vortex:{name:'Tempestade de Vórtice',level:45,cost:1100,charges:5,force:7},quasar:{name:'Arco de Quasar',level:60,cost:1400,charges:10,force:15},antimatter:{name:'Colisor de Antimatéria',level:60,cost:1800,charges:3,force:10}};
