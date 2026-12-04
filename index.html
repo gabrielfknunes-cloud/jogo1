@@ -75,7 +75,31 @@
   #start .menu-choice{text-align:left;min-height:58px}
 }
 
-</style></head><body><div class="wrap"><div class="top"><div><h1>ALIEN: PRIMEIRO CONTATO</h1><div class="sub">Aventura 2D de combate e exploração na Terra</div></div><div class="hud"><div class="pill">ENERGIA: <b id="energy">100</b>/100</div><div class="pill">UNIDADES: <b id="units">0</b></div><div class="pill">NÍVEL: <b id="xp">0</b> XP<div id="xpProgress"><div id="xpProgressFill"></div></div><small id="xpProgressText">0/100 XP</small></div><div class="pill">VIDA: <b id="life">3</b><div id="lifeProgress"><div id="lifeProgressFill"></div></div></div><div class="pill">DISTÂNCIA: <b id="distanceValue">0</b> m</div><div class="pill">MUNIÇÃO: <b id="ammo">12</b>/<span id="maxAmmo">12</span></div><div class="pill">MISSÃO: <b id="mission">Explore a região</b></div><select id="freePlanetSelect" class="free-planet-select" aria-label="Trocar planeta no jogo livre"><option value="earth">TERRA</option><option value="mars">MARTE</option><option value="nemesis">NÊMESIS</option></select><button class="fullscreen-btn" id="openShopBtn">LOJA</button><button class="fullscreen-btn" id="openInventoryBtn">INVENTÁRIO</button><button class="fullscreen-btn" id="fullscreenBtn">TELA CHEIA ⛶</button></div></div>
+
+/* Layout sempre ocupando toda a janela, sem botão de tela cheia */
+html,body{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden}
+body{display:block}
+.wrap{width:100vw;height:100vh;height:100dvh;max-width:none;padding:8px;display:flex;flex-direction:column;gap:7px;overflow:hidden}
+.top{flex:0 0 auto;margin:0;gap:6px}
+.top h1{font-size:clamp(16px,2.5vw,25px)}
+.top .sub{font-size:11px}
+.hud{gap:5px}
+.pill{padding:5px 8px;font-size:11px}
+.gamebox{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;border-radius:8px}
+.gamebox canvas{width:100%;height:100%;object-fit:contain}
+.bottom{flex:0 0 auto;margin:0}
+.mobile{flex:0 0 auto;margin:0}
+@media(max-width:650px){
+  .wrap{padding:4px;gap:4px}
+  .top{align-items:flex-start}
+  .top>div:first-child{display:none}
+  .hud{width:100%;justify-content:center}
+  .pill{font-size:10px;padding:4px 6px}
+  .gamebox{min-height:0}
+  .mobile{margin:0 auto}
+}
+
+</style></head><body><div class="wrap"><div class="top"><div><h1>ALIEN: PRIMEIRO CONTATO</h1><div class="sub">Aventura 2D de combate e exploração na Terra</div></div><div class="hud"><div class="pill">ENERGIA: <b id="energy">100</b>/100</div><div class="pill">UNIDADES: <b id="units">0</b></div><div class="pill">NÍVEL: <b id="xp">0</b> XP<div id="xpProgress"><div id="xpProgressFill"></div></div><small id="xpProgressText">0/100 XP</small></div><div class="pill">VIDA: <b id="life">3</b><div id="lifeProgress"><div id="lifeProgressFill"></div></div></div><div class="pill">DISTÂNCIA: <b id="distanceValue">0</b> m</div><div class="pill">MUNIÇÃO: <b id="ammo">12</b>/<span id="maxAmmo">12</span></div><div class="pill">MISSÃO: <b id="mission">Explore a região</b></div><select id="freePlanetSelect" class="free-planet-select" aria-label="Trocar planeta no jogo livre"><option value="earth">TERRA</option><option value="mars">MARTE</option><option value="nemesis">NÊMESIS</option></select><button class="fullscreen-btn" id="openShopBtn">LOJA</button><button class="fullscreen-btn" id="openInventoryBtn">INVENTÁRIO</button></div></div>
 <div class="gamebox"><canvas id="game" width="800" height="500"></canvas><div id="toast"></div><div class="overlay" id="start"><div class="menu-shell">
 <div class="cover-brand"><div class="cover-kicker">UMA JORNADA ALÉM DA TERRA</div><h2>ALIEN: <span>PRIMEIRO CONTATO</span></h2><p>UMA NAVE. TRÊS MUNDOS. UMA MISSÃO DE SOBREVIVÊNCIA.</p></div>
 <div class="menu-main" id="mainMenu"><button class="menu-choice primary-choice" id="freePlayBtn"><b>JOGO LIVRE</b><small>Explore sem limite e enfrente ameaças cada vez maiores.</small></button><button class="menu-choice" id="campaignBtn"><b>CAMPANHA</b><small>Avance pela história: Terra, Marte e Nêmesis.</small></button><button class="menu-choice" id="settingsBtn"><b>CONFIGURAÇÕES</b><small>Ajuste a apresentação e consulte os controles.</small></button><button class="menu-choice" id="indexBtn"><b>ÍNDICE</b><small>Conheça os inimigos e os planetas.</small></button></div>
@@ -330,7 +354,7 @@ function start(mode){$('start').querySelector('.menu-shell').classList.remove('f
 document.addEventListener('keydown',e=>{if(e.key==='m'||e.key==='M'){if(gameMode==='free'&&running){e.preventDefault();running=false;freeSetupReturnGame=true;syncFreeSetup();$('start').style.display='flex';$('mainMenu').style.display='none';$('settingsPage').style.display='none';$('indexPage').style.display='none';$('start').querySelector('.menu-shell').classList.add('free-setup-active');$('freeSetupPage').style.display='block';Object.keys(keys).forEach(k=>delete keys[k]);}return}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true});
 document.addEventListener('keyup',e=>{keys[e.key]=false;if((e.key==='q'||e.key==='Q')&&equippedWeapon==='quasar'&&quasarCharging){keys.q=false;keys.Q=false;}});
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
-$('fullscreenBtn').addEventListener('click',async()=>{try{if(!document.fullscreenElement){await document.querySelector('.wrap').requestFullscreen();$('fullscreenBtn').textContent='SAIR DA TELA CHEIA ✕'}else{await document.exitFullscreen()}}catch(e){toast('Tela cheia não disponível neste navegador')}});document.addEventListener('fullscreenchange',()=>{$('fullscreenBtn').textContent=document.fullscreenElement?'SAIR DA TELA CHEIA ✕':'TELA CHEIA ⛶'});$('freePlayBtn').addEventListener('click',()=>{syncFreeSetup();$('mainMenu').style.display='none';$('start').querySelector('.menu-shell').classList.add('free-setup-active');$('freeSetupPage').style.display='block'});$('campaignBtn').addEventListener('click',()=>start('campaign'));
+$('freePlayBtn').addEventListener('click',()=>{syncFreeSetup();$('mainMenu').style.display='none';$('start').querySelector('.menu-shell').classList.add('free-setup-active');$('freeSetupPage').style.display='block'});$('campaignBtn').addEventListener('click',()=>start('campaign'));
 function showMenuPage(page){const shell=$('start').querySelector('.menu-shell');shell.classList.toggle('free-setup-active',page==='index');$('mainMenu').style.display='none';$('freeSetupPage').style.display='none';$('settingsPage').style.display=page==='settings'?'block':'none';$('indexPage').style.display=page==='index'?'block':'none';}
 function returnMainMenu(){$('start').querySelector('.menu-shell').classList.remove('free-setup-active');$('freeSetupPage').style.display='none';$('settingsPage').style.display='none';$('indexPage').style.display='none';$('mainMenu').style.display='grid';}
 $('settingsBtn').addEventListener('click',()=>showMenuPage('settings'));$('indexBtn').addEventListener('click',()=>{renderCodex();showMenuPage('index')});$('backSettingsBtn').addEventListener('click',returnMainMenu);$('backIndexBtn').addEventListener('click',returnMainMenu);
