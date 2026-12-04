@@ -134,9 +134,55 @@ body{display:block;min-height:100dvh}
   .top h1{font-size:clamp(15px,4vw,22px);margin:2px 0 6px}
 }
 
+
+/* Menu inicial inspirado na referência enviada */
+#start{padding:5px 0;background:radial-gradient(ellipse at 50% 42%,rgba(12,73,87,.34),rgba(2,10,18,.94) 76%),linear-gradient(180deg,#061a27,#020a12)}
+#start .menu-shell{
+ width:min(1100px,96vw);height:min(650px,96%);min-height:440px;
+ padding:25px;box-sizing:border-box;display:flex;flex-direction:column;
+ align-items:stretch;justify-content:flex-start;position:relative;
+ border:1px solid #51d5d5;border-radius:20px;
+ background:linear-gradient(150deg,rgba(4,22,36,.97),rgba(6,37,51,.96) 56%,rgba(3,14,27,.98));
+ box-shadow:0 0 38px rgba(0,213,225,.16),inset 0 0 32px rgba(30,145,160,.09);
+}
+#start .cover-brand{width:100%;padding:8px 8px 20px;border-bottom:1px solid rgba(82,205,207,.48);text-align:center}
+#start .cover-kicker{font-size:11px;letter-spacing:5px;color:#8bd9dc}
+#start .cover-brand h2{font-size:clamp(27px,4vw,43px);letter-spacing:2px;margin:12px 0;color:#efffff;text-shadow:0 0 12px #32d9e7,0 0 30px rgba(50,217,231,.42)}
+#start .cover-brand h2 span{color:#72e8d3}
+#start .cover-brand p{font-size:10px;letter-spacing:2px;color:#9bb7c4;margin:10px 0 8px}
+#start .cover-status{margin:14px auto 0;text-align:center;color:#a2c2cb;font-size:10px;letter-spacing:1.8px}
+#start .cover-status span{color:#72e8d3;padding:0 10px}
+#start .menu-main{
+ position:absolute;left:clamp(28px,4.8vw,55px);top:35.5%;
+ transform:none;width:min(340px,38%);max-width:340px;
+ margin:0;padding:0;display:flex;flex-direction:column;align-items:stretch;gap:10px
+}
+#start .menu-choice{
+ width:100%;min-height:94px;padding:15px 18px;text-align:left;
+ border:1px solid rgba(83,174,190,.7);border-radius:12px;
+ background:linear-gradient(105deg,rgba(14,48,65,.97),rgba(13,55,69,.94),rgba(8,34,51,.97));
+ box-shadow:inset 0 0 16px rgba(54,200,211,.055);transition:background .15s,border-color .15s,transform .15s
+}
+#start .menu-choice b{display:block;font-size:16px;letter-spacing:2px;color:#8df7e1}
+#start .menu-choice small{display:block;margin-top:5px;color:#b2cbd4;font-size:13px;line-height:1.35}
+#start .menu-choice:hover,#start .menu-choice:focus{background:linear-gradient(105deg,#14505a,#1a5264,#123b53);border-color:#8df7e1;box-shadow:0 0 18px rgba(88,238,222,.18);transform:translateY(-1px)}
+@media(max-width:650px){
+ #start{padding:4px}
+ #start .menu-shell{width:96vw;height:96%;min-height:0;padding:16px}
+ #start .cover-brand{padding:6px 4px 15px}
+ #start .cover-brand h2{font-size:clamp(23px,6vw,32px);letter-spacing:1px}
+ #start .cover-kicker{font-size:9px;letter-spacing:3px}
+ #start .cover-status{font-size:8px;letter-spacing:1px;margin-top:10px}
+ #start .menu-main{left:16px;top:38%;width:min(340px,calc(100% - 32px));max-width:340px;gap:8px}
+ #start .menu-choice{min-height:70px;padding:11px 14px}
+ #start .menu-choice b{font-size:14px}
+ #start .menu-choice small{font-size:11px}
+}
+
 </style></head><body><div class="wrap"><div class="top"><div><h1>✦ EXPLORAÇÃO PELO UNIVERSO ✦</h1></div><div class="hud"><div class="pill">ENERGIA: <b id="energy">100</b>/100</div><div class="pill">UNIDADES: <b id="units">0</b></div><div class="pill">NÍVEL: <b id="xp">0</b> XP<div id="xpProgress"><div id="xpProgressFill"></div></div><small id="xpProgressText">0/100 XP</small></div><div class="pill">VIDA: <b id="life">3</b><div id="lifeProgress"><div id="lifeProgressFill"></div></div></div><div class="pill">DISTÂNCIA: <b id="distanceValue">0</b> m</div><div class="pill">MUNIÇÃO: <b id="ammo">12</b>/<span id="maxAmmo">12</span></div><div class="pill">MISSÃO: <b id="mission">Explore a região</b></div><select id="freePlanetSelect" class="free-planet-select" aria-label="Trocar planeta no jogo livre"><option value="earth">TERRA</option><option value="mars">MARTE</option><option value="nemesis">NÊMESIS</option></select><button class="fullscreen-btn" id="openShopBtn">LOJA</button><button class="fullscreen-btn" id="openInventoryBtn">INVENTÁRIO</button></div></div>
 <div class="gamebox"><canvas id="game" width="800" height="500"></canvas><div id="toast"></div><div class="overlay" id="start"><div class="menu-shell">
 <div class="cover-brand"><div class="cover-kicker">UMA JORNADA ALÉM DA TERRA</div><h2>ALIEN: <span>PRIMEIRO CONTATO</span></h2><p>UMA NAVE. TRÊS MUNDOS. UMA MISSÃO DE SOBREVIVÊNCIA.</p></div>
+<div class="cover-status">ESCOLHA SEU DESTINO <span>•</span> PROTOCOLO DE EXPLORAÇÃO ATIVO</div>
 <div class="menu-main" id="mainMenu"><button class="menu-choice primary-choice" id="freePlayBtn"><b>JOGO LIVRE</b><small>Explore sem limite e enfrente ameaças cada vez maiores.</small></button><button class="menu-choice" id="campaignBtn"><b>CAMPANHA</b><small>Avance pela história: Terra, Marte e Nêmesis.</small></button><button class="menu-choice" id="settingsBtn"><b>CONFIGURAÇÕES</b><small>Ajuste a apresentação e consulte os controles.</small></button><button class="menu-choice" id="indexBtn"><b>ÍNDICE</b><small>Conheça os inimigos e os planetas.</small></button></div>
 <div class="menu-subpage free-setup" id="freeSetupPage" style="display:none"><h3>CONFIGURAR JOGO LIVRE</h3><p>Escolha quais elementos estarão disponíveis nesta exploração. As armas selecionadas terão munição infinita.</p><div class="setup-section"><h4>INIMIGOS</h4><div class="menu-actions"><button id="freeEnemiesOn" aria-pressed="true">COM INIMIGOS</button><button id="freeEnemiesOff" aria-pressed="false">SEM INIMIGOS</button></div><p>Selecione os tipos de inimigos que poderão aparecer:</p><label for="freeEnemyAmount" style="display:block;margin:10px 0;color:#8df7e1;font-weight:700">QUANTIDADE TOTAL DE INIMIGOS</label><select id="freeEnemyAmount" style="width:100%;padding:10px;background:#102d3d;color:#e8f7ff;border:1px solid #34758a;border-radius:8px"><option value="5">5 inimigos</option><option value="10">10 inimigos</option><option value="20" selected>20 inimigos</option><option value="30">30 inimigos</option><option value="50">50 inimigos</option><option value="100">100 inimigos</option></select><div class="setup-options" id="freeEnemyOptions"><button class="setup-option" data-free-enemy="0" aria-pressed="true"><b>Patrulha</b><small>Ameaça baixa · Soldados de reconhecimento</small></button><button class="setup-option" data-free-enemy="1" aria-pressed="true"><b>Tropa do deserto</b><small>Ameaça moderada · Unidades resistentes</small></button><button class="setup-option" data-free-enemy="2" aria-pressed="true"><b>Unidade urbana</b><small>Ameaça alta · Armadura reforçada</small></button><button class="setup-option" data-free-enemy="3" aria-pressed="true"><b>Comando de elite</b><small>Ameaça máxima · Tropas de elite</small></button></div></div><div class="setup-section"><h4>CATÁLOGO DE ARMAS — MUNIÇÃO INFINITA</h4><p>Selecione as armas que deseja levar. Você poderá trocar a arma pelo inventário.</p><div class="setup-options" id="freeWeaponOptions"><button class="setup-option" data-free-weapon="pulse" aria-pressed="true"><b>🔫 Pistola de Pulso</b><small>Disparos rápidos · Força 3</small></button><button class="setup-option" data-free-weapon="nova" aria-pressed="false"><b>🌟 Emissor Nova</b><small>Explosão em área · Força 4</small></button><button class="setup-option" data-free-weapon="xylar" aria-pressed="false"><b>☄️ Ruptor de Xylar</b><small>Projétil perfurante · Força 6</small></button><button class="setup-option" data-free-weapon="nyx" aria-pressed="false"><b>🟣 Açoite de Nyx</b><small>Golpe amplo de plasma · Força 5</small></button><button class="setup-option" data-free-weapon="ion" aria-pressed="false"><b>⚡ Lança de Íon</b><small>Disparo veloz perfurante · Força 8</small></button><button class="setup-option" data-free-weapon="vortex" aria-pressed="false"><b>🌀 Tempestade de Vórtice</b><small>Rajada de três projéteis · Força 7</small></button><button class="setup-option" data-free-weapon="quasar" aria-pressed="false"><b>☀️ Arco de Quasar</b><small>Disparo carregável · Força 15</small></button><button class="setup-option" data-free-weapon="antimatter" aria-pressed="false"><b>💠 Colisor de Antimatéria</b><small>Explosão de energia · Força 10</small></button></div></div><div class="setup-section"><h4>PLANETA INICIAL</h4><div class="setup-options"><button class="setup-option" data-free-planet="earth" aria-pressed="true"><b>🌎 Terra</b><small>Planeta inicial</small></button><button class="setup-option" data-free-planet="mars" aria-pressed="false"><b>🔴 Marte</b><small>Deserto vermelho</small></button><button class="setup-option" data-free-planet="nemesis" aria-pressed="false"><b>🟣 Nêmesis</b><small>Mundo alienígena</small></button></div><p>Durante o jogo, você também poderá trocar de planeta pelo seletor na interface.</p></div><div class="setup-actions"><button id="backFreeSetup">VOLTAR</button><button id="startFreeConfigured">INICIAR JOGO LIVRE</button></div></div>
 <div class="menu-subpage" id="settingsPage" style="display:none"><h3>CONFIGURAÇÕES</h3><p>APRESENTAÇÃO</p><div class="menu-actions"><button id="pixelModeBtn">PIXEL ART</button><button id="smoothModeBtn">SUAVE</button></div><p>FUNDO QUADRICULADO — JOGO LIVRE</p><div class="menu-actions grid-choice"><button id="gridBlackBtn" aria-pressed="true">PRETO</button><button id="gridWhiteBtn" aria-pressed="false">BRANCO</button></div><p>CONTROLES</p><p class="menu-info">A/D ou ←/→ mover · W/↑ pular · ESPAÇO ataque curto · Q arma especial · F plasma · R recarregar.</p><button id="backSettingsBtn">VOLTAR</button></div>
