@@ -121,6 +121,11 @@ function draw(){
   ctx.fillStyle='#536c70';ctx.fillRect(-240,0,480,14);ctx.restore();
  }
  ctx.save();ctx.translate(-cameraX,0);
+ if(gameMode==='free'){
+  const worldLength=160000,wallColors={earth:'#303a45',mars:'#704332',nemesis:'#49366f'},wall=wallColors[freePlanet]||wallColors.earth;
+  const drawBoundaryWall=x=>{ctx.fillStyle=wall;ctx.fillRect(x,0,24,ground);ctx.fillStyle='rgba(220,245,255,.28)';ctx.fillRect(x,0,4,ground);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(x+21,0,3,ground);ctx.fillStyle='rgba(255,255,255,.12)';for(let y=28;y<ground;y+=48)ctx.fillRect(x+5,y,14,3)};
+  drawBoundaryWall(0);drawBoundaryWall(worldLength-24);
+ }
  if(gameMode!=='free'){
   ctx.fillStyle=planet===0?'#6f9e3e':planet===1?'#8b6249':'#3d345c';ctx.fillRect(cameraX-30,385,W+60,35);ctx.fillStyle=planet===0?'#c9a36a':planet===1?'#b58b68':'#625477';ctx.fillRect(cameraX-30,414,W+60,86);ctx.fillStyle='#d8b77c';ctx.fillRect(cameraX-30,414,W+60,9);
   const first=Math.floor(cameraX/71);for(let i=first;i<first+15;i++){ctx.fillStyle=i%2?'#ad8956':'#e0bd83';ctx.fillRect(i*71,432+(i*17)%58,13,3)}
@@ -144,12 +149,7 @@ function draw(){
  ctx.fillStyle=lifeRatio>.6?'#42ed8b':lifeRatio>.3?'#ffd34f':'#ff514f';ctx.fillRect(barX,barY,barW*lifeRatio,barH);
  ctx.strokeStyle='#eafff5';ctx.lineWidth=1;ctx.strokeRect(barX,barY,barW,barH);
  ctx.restore();
- if(gameMode==='free'){
-  const wallColors={earth:'#303a45',mars:'#704332',nemesis:'#49366f'};const wall=wallColors[freePlanet]||wallColors.earth;
-  ctx.fillStyle=wall;ctx.fillRect(0,0,22,ground);ctx.fillRect(W-22,0,22,ground);
-  ctx.fillStyle='rgba(220,245,255,.28)';ctx.fillRect(0,0,3,ground);ctx.fillRect(W-3,0,3,ground);
-  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(19,0,3,ground);ctx.fillRect(W-22,0,3,ground);
- }
+
  ctx.fillStyle='#26323b';ctx.fillRect(18,18,160,12);ctx.fillStyle='#3bff9b';ctx.fillRect(18,18,160*(energy/100),12);ctx.strokeStyle='#e9f7dd';ctx.strokeRect(18,18,160,12);
  if(gameMode!=='free'){ctx.fillStyle='#16364a';ctx.fillRect(600,18,180,28);ctx.fillStyle='#dff7ff';ctx.font='bold 13px system-ui';ctx.fillText('CIDADE: '+Math.floor(distance/100)+' km',610,37);ctx.fillStyle='#16364a';ctx.fillRect(600,52,180,23);ctx.fillStyle='#e7f4ff';ctx.font='11px system-ui';const tier=difficultyAt(player.x);ctx.fillText(['AMEAÇA: BAIXA','AMEAÇA: MODERADA','AMEAÇA: ALTA','AMEAÇA: ALTA'][tier.tier],610,68);
  ctx.fillStyle='#16364a';ctx.fillRect(600,82,180,23);ctx.fillStyle='#e7f4ff';ctx.fillText('PLANETA: '+planetName(),610,98);}
@@ -179,10 +179,10 @@ function finish(win){running=false;$('endTitle').textContent=win?'SINAL ENVIADO!
 function update(){
  if(!running)return;
  let move=0;if(keys.ArrowLeft||keys.a){move=-1;player.face=-1}if(keys.ArrowRight||keys.d){move=1;player.face=1}
- player.x=Math.max(20,player.x+move*player.speed);if(player.x<cameraX+150&&move<0)player.x=Math.max(20,player.x);
+ player.x=Math.max(gameMode==='free'?48:20,player.x+move*player.speed);if(player.x<cameraX+150&&move<0)player.x=Math.max(gameMode==='free'?48:20,player.x);if(gameMode==='free')player.x=Math.min(159952,player.x);
  if(move>0)distance=player.x-105;
  const currentLevel=Math.floor(distance/2000)+1;if(gameMode==='campaign'&&currentLevel>=80){finish(true);draw();return;}if(currentLevel>=nextUpgradeLevel&&upgradePoints===0){upgradePoints=3;nextUpgradeLevel+=5;$("pointsLeft").textContent=upgradePoints;$("statLife").textContent=(maxLife/2).toFixed(1);$("statSpeed").textContent=player.speed.toFixed(1);$("statDamage").textContent=plasmaDamage;$("upgrade").style.display="flex";running=false;toast("Você ganhou 3 pontos de evolução!");}
- cameraX=Math.max(0,player.x-300);updateHud();spawnAhead();const threatGroup=difficultyAt(player.x).tier===0?0:difficultyAt(player.x).tier===1?1:2;if(threatGroup>lastShopGroup){lastShopGroup=threatGroup;if(gameMode!=='free'){openShop(threatGroup);draw();return;}}
+ cameraX=Math.max(0,Math.min(gameMode==='free'?159700:Infinity,player.x-300));updateHud();spawnAhead();const threatGroup=difficultyAt(player.x).tier===0?0:difficultyAt(player.x).tier===1?1:2;if(threatGroup>lastShopGroup){lastShopGroup=threatGroup;if(gameMode!=='free'){openShop(threatGroup);draw();return;}}
  if((keys.ArrowUp||keys.w)&&player.onGround){player.vy=-11;player.onGround=false}
  player.vy+=.48;player.y+=player.vy;if(player.y>=ground){player.y=ground;player.vy=0;player.onGround=true}
  if(keys[' ']&&attack<=0){attack=12;let hit=false;soldiers.forEach(v=>{if(v.alive&&Math.abs(v.x-player.x)<58&&Math.abs(v.y-player.y)<28&&(v.x-player.x)*player.face> -8){v.hp-=1;hit=true;if(v.hp<=0)defeatEnemy(v,'Patrulha');}});if(hit)toast('Ataque curto acertou!')}
