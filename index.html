@@ -741,7 +741,7 @@ document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addE
 $('freePlayBtn').addEventListener('click',()=>{syncFreeSetup();$('mainMenu').style.display='none';$('start').querySelector('.menu-shell').classList.add('free-setup-active');$('freeSetupPage').style.display='block'});$('campaignBtn').addEventListener('click',()=>start('campaign'));
 function showMenuPage(page){
  const start=$('start'),shell=start.querySelector('.menu-shell');
- start.closest('.gamebox').classList.toggle('index-open',page==='index');
+ $('game').closest('.gamebox').classList.toggle('index-open',page==='index');
  start.style.display='flex';
  start.classList.toggle('index-screen',page==='index');
  start.style.visibility='visible';
