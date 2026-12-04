@@ -281,6 +281,35 @@ body{display:block;min-height:100dvh}
 .gamebox>.top{display:none!important}
 .gamebox.game-active>.top{display:flex!important}
 
+
+/* Correção visual: usar fotografia real da Terra da NASA como fundo da capa */
+#start{
+ background:
+  linear-gradient(90deg,rgba(2,9,22,.58) 0%,rgba(2,12,26,.34) 36%,rgba(2,12,26,.06) 72%,rgba(2,9,22,.12) 100%),
+  url("https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a002600/a002632/blue_clouds-0001.jpg") center 47%/cover no-repeat!important;
+}
+#start .menu-shell:before{display:none!important}
+#start .menu-shell:after{
+ right:13%;top:49%;width:37%;height:13%;
+ background:
+  radial-gradient(ellipse at 8% 49%,#ff4a45 0 1.2%,#ff9a78 2%,transparent 5%),
+  radial-gradient(ellipse at 8% 66%,#ff4a45 0 1.2%,#ff9a78 2%,transparent 5%),
+  linear-gradient(180deg,transparent 0 10%,#7893a4 13%,#263b4d 20%,#101c2b 34% 69%,#40576a 80%,#101a28 90%,transparent 94%),
+  linear-gradient(90deg,#111c2a,#526a7b 23%,#172c3d 55%,#0b1727 100%);
+ clip-path:polygon(0 42%,8% 36%,15% 15%,25% 17%,32% 5%,73% 8%,82% 22%,93% 31%,100% 42%,98% 68%,86% 74%,78% 87%,30% 91%,20% 77%,10% 66%,0 59%);
+ filter:drop-shadow(0 0 8px rgba(71,216,255,.65)) drop-shadow(0 0 14px rgba(255,73,59,.65));
+}
+#start .menu-choice{
+ background:linear-gradient(105deg,rgba(3,28,48,.91),rgba(5,55,72,.84),rgba(3,24,43,.88))!important;
+ border-color:rgba(94,232,240,.86)!important;
+ box-shadow:inset 0 0 20px rgba(42,220,232,.16),0 0 14px rgba(17,194,218,.17)!important;
+}
+#start .cover-brand,#start .cover-status{ text-shadow:0 2px 8px #00101c,0 0 14px #00101c}
+@media(max-width:650px){
+ #start{background-position:58% center!important}
+ #start .menu-shell:after{right:4%;top:53%;width:55%;height:9%;opacity:.92}
+}
+
 </style></head><body><div class="wrap"><div class="gamebox"><div class="top"><div><h1>✦ EXPLORAÇÃO PELO UNIVERSO ✦</h1></div><div class="hud"><div class="pill">ENERGIA: <b id="energy">100</b>/100</div><div class="pill">UNIDADES: <b id="units">0</b></div><div class="pill">NÍVEL: <b id="xp">0</b> XP<div id="xpProgress"><div id="xpProgressFill"></div></div><small id="xpProgressText">0/100 XP</small></div><div class="pill">VIDA: <b id="life">3</b><div id="lifeProgress"><div id="lifeProgressFill"></div></div></div><div class="pill">DISTÂNCIA: <b id="distanceValue">0</b> m</div><div class="pill">MUNIÇÃO: <b id="ammo">12</b>/<span id="maxAmmo">12</span></div><div class="pill">MISSÃO: <b id="mission">Explore a região</b></div><select id="freePlanetSelect" class="free-planet-select" aria-label="Trocar planeta no jogo livre"><option value="earth">TERRA</option><option value="mars">MARTE</option><option value="nemesis">NÊMESIS</option></select><button class="fullscreen-btn" id="openShopBtn">LOJA</button><button class="fullscreen-btn" id="openInventoryBtn">INVENTÁRIO</button></div><canvas id="game" width="800" height="500"></canvas><div id="toast"></div><div class="overlay" id="start"><div class="menu-shell">
 <div class="cover-brand"><div class="cover-kicker">UMA JORNADA ALÉM DA TERRA</div><h2>ALIEN: <span>PRIMEIRO CONTATO</span></h2><p>UMA NAVE. TRÊS MUNDOS. UMA MISSÃO DE SOBREVIVÊNCIA.</p></div>
 <div class="cover-status">ESCOLHA SEU DESTINO <span>•</span> PROTOCOLO DE EXPLORAÇÃO ATIVO</div>
