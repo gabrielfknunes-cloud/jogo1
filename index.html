@@ -464,6 +464,22 @@ body>#start.index-screen #indexPage::-webkit-scrollbar-track{background:#102b38!
 body>#start.index-screen #indexPage::-webkit-scrollbar-thumb{background:linear-gradient(#8df7e1,#319ca8)!important;border:3px solid #102b38!important;border-radius:12px!important;min-height:35px!important}
 body>#start.index-screen #indexPage::-webkit-scrollbar-thumb:hover{background:#b1fff1!important}
 body>#start.index-screen #indexPage .index-back-button{position:sticky!important;bottom:0!important;display:block!important;width:min(100%,360px)!important;margin:18px auto 2px!important;padding:13px 18px!important;background:linear-gradient(100deg,#14505a,#17394f)!important;border:1px solid #70e7dc!important;color:#eaffff!important;font-weight:800!important;letter-spacing:1px!important;box-shadow:0 -8px 18px #06131f!important;z-index:5!important}
+/* Título exclusivo e destacado quando o índice está aberto */
+.gamebox.index-open>.top>div:first-child h1{display:none!important}
+body>#start.index-screen #indexPage>h3{
+ display:block!important;
+ width:100%!important;
+ margin:0 auto 22px!important;
+ padding:10px 0 18px!important;
+ text-align:center!important;
+ font-size:clamp(44px,6vw,82px)!important;
+ line-height:1.05!important;
+ font-weight:900!important;
+ letter-spacing:5px!important;
+ color:#8df7e1!important;
+ text-shadow:0 0 12px #319ca8,0 0 30px #14505a!important;
+}
+
 </style></head><body><div class="wrap"><div class="gamebox"><div class="top"><div><h1>✦ EXPLORAÇÃO PELO UNIVERSO ✦</h1></div><div class="hud"><div class="pill">ENERGIA: <b id="energy">100</b>/100</div><div class="pill">UNIDADES: <b id="units">0</b></div><div class="pill">NÍVEL: <b id="xp">0</b> XP<div id="xpProgress"><div id="xpProgressFill"></div></div><small id="xpProgressText">0/100 XP</small></div><div class="pill">VIDA: <b id="life">3</b><div id="lifeProgress"><div id="lifeProgressFill"></div></div></div><div class="pill">DISTÂNCIA: <b id="distanceValue">0</b> m</div><div class="pill">MUNIÇÃO: <b id="ammo">12</b>/<span id="maxAmmo">12</span></div><div class="pill">MISSÃO: <b id="mission">Explore a região</b></div><select id="freePlanetSelect" class="free-planet-select" aria-label="Trocar planeta no jogo livre"><option value="earth">TERRA</option><option value="mars">MARTE</option><option value="nemesis">NÊMESIS</option></select><button class="fullscreen-btn" id="openShopBtn">LOJA</button><button class="fullscreen-btn" id="openInventoryBtn">INVENTÁRIO</button></div><canvas id="game" width="800" height="500"></canvas><div id="toast"></div><div class="overlay" id="start"><div class="menu-shell">
 <div class="cover-brand"><div class="cover-kicker">UMA JORNADA ALÉM DA TERRA</div><h2>ALIEN: <span>PRIMEIRO CONTATO</span></h2><p>UMA NAVE. TRÊS MUNDOS. UMA MISSÃO DE SOBREVIVÊNCIA.</p></div>
 <div class="cover-status">ESCOLHA SEU DESTINO <span>•</span> PROTOCOLO DE EXPLORAÇÃO ATIVO</div>
@@ -725,6 +741,7 @@ document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addE
 $('freePlayBtn').addEventListener('click',()=>{syncFreeSetup();$('mainMenu').style.display='none';$('start').querySelector('.menu-shell').classList.add('free-setup-active');$('freeSetupPage').style.display='block'});$('campaignBtn').addEventListener('click',()=>start('campaign'));
 function showMenuPage(page){
  const start=$('start'),shell=start.querySelector('.menu-shell');
+ start.closest('.gamebox').classList.toggle('index-open',page==='index');
  start.style.display='flex';
  start.classList.toggle('index-screen',page==='index');
  start.style.visibility='visible';
@@ -744,7 +761,7 @@ function showMenuPage(page){
   shell.style.margin='auto';
  }
 }
-function returnMainMenu(){$('game').closest('.gamebox').classList.remove('game-active');$('start').classList.remove('index-screen');$('start').querySelector('.menu-shell').classList.remove('free-setup-active');$('start').querySelector('.menu-shell').style.width='';$('start').querySelector('.menu-shell').style.maxWidth='';$('start').querySelector('.menu-shell').style.maxHeight='';$('freeSetupPage').style.display='none';$('settingsPage').style.display='none';$('indexPage').style.display='none';$('mainMenu').style.display='grid';}
+function returnMainMenu(){$('game').closest('.gamebox').classList.remove('game-active','index-open');$('start').classList.remove('index-screen');$('start').querySelector('.menu-shell').classList.remove('free-setup-active');$('start').querySelector('.menu-shell').style.width='';$('start').querySelector('.menu-shell').style.maxWidth='';$('start').querySelector('.menu-shell').style.maxHeight='';$('freeSetupPage').style.display='none';$('settingsPage').style.display='none';$('indexPage').style.display='none';$('mainMenu').style.display='grid';}
 $('settingsBtn').addEventListener('click',()=>showMenuPage('settings'));$('indexBtn').addEventListener('click',()=>{renderCodex();showMenuPage('index')});$('backSettingsBtn').addEventListener('click',returnMainMenu);$('backIndexBtn').addEventListener('click',returnMainMenu);
 $('pixelModeBtn').addEventListener('click',()=>{canvas.style.imageRendering='pixelated';$('pixelModeBtn').textContent='PIXEL ART ✓';$('smoothModeBtn').textContent='SUAVE'});$('smoothModeBtn').addEventListener('click',()=>{canvas.style.imageRendering='auto';$('smoothModeBtn').textContent='SUAVE ✓';$('pixelModeBtn').textContent='PIXEL ART'});
 function setFreeGrid(color){freeGridColor=color;$('gridBlackBtn').setAttribute('aria-pressed',color==='black'?'true':'false');$('gridWhiteBtn').setAttribute('aria-pressed',color==='white'?'true':'false');draw()}
