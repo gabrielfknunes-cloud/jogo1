@@ -424,9 +424,13 @@ body>#start.index-screen #mainMenu,body>#start.index-screen #freeSetupPage,body>
 
 /* Rolagem funcional do índice: área com altura definida e gestos habilitados */
 body>#start.index-screen>.menu-shell{
- height:94dvh!important;
- max-height:94dvh!important;
- min-height:0!important;
+ width:min(96vw,1280px)!important;
+ max-width:1280px!important;
+ height:min(90vh,850px)!important;
+ max-height:90vh!important;
+ min-height:520px!important;
+ padding:24px!important;
+ margin:auto!important;
  display:flex!important;
  flex-direction:column!important;
  overflow:hidden!important;
@@ -434,17 +438,24 @@ body>#start.index-screen>.menu-shell{
 body>#start.index-screen>.menu-shell>#indexPage{
  display:block!important;
  flex:1 1 auto!important;
+ width:100%!important;
  height:0!important;
  min-height:0!important;
  max-height:none!important;
- overflow-y:auto!important;
+ margin:0 auto!important;
+ padding:18px 22px 24px!important;
+ overflow-y:scroll!important;
  overflow-x:hidden!important;
  overscroll-behavior:contain!important;
  touch-action:pan-y!important;
  -webkit-overflow-scrolling:touch!important;
 }
 body>#start.index-screen>.menu-shell>.menu-footer{display:none!important}
-body>#start.index-screen #indexPage .codex-columns{padding-bottom:12px!important}
+body>#start.index-screen #indexPage .codex-columns{padding-bottom:18px!important}
+@media(max-width:600px){
+ body>#start.index-screen>.menu-shell{width:96vw!important;height:94dvh!important;min-height:0!important;padding:12px!important}
+ body>#start.index-screen>.menu-shell>#indexPage{padding:12px 8px 20px!important}
+}
 
 /* Rolagem vertical visível no índice e retorno sempre acessível */
 body>#start.index-screen #indexPage{overflow-y:scroll!important;overflow-x:hidden!important;scrollbar-gutter:stable!important;scrollbar-width:auto!important;scrollbar-color:#70e7dc #102b38!important;padding-bottom:20px!important}
