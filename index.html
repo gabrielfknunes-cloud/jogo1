@@ -253,8 +253,30 @@ body{display:block;min-height:100dvh}
  #start .menu-choice small{font-size:11px}
 }
 
-</style></head><body><div class="wrap"><div class="top"><div><h1>✦ EXPLORAÇÃO PELO UNIVERSO ✦</h1></div><div class="hud"><div class="pill">ENERGIA: <b id="energy">100</b>/100</div><div class="pill">UNIDADES: <b id="units">0</b></div><div class="pill">NÍVEL: <b id="xp">0</b> XP<div id="xpProgress"><div id="xpProgressFill"></div></div><small id="xpProgressText">0/100 XP</small></div><div class="pill">VIDA: <b id="life">3</b><div id="lifeProgress"><div id="lifeProgressFill"></div></div></div><div class="pill">DISTÂNCIA: <b id="distanceValue">0</b> m</div><div class="pill">MUNIÇÃO: <b id="ammo">12</b>/<span id="maxAmmo">12</span></div><div class="pill">MISSÃO: <b id="mission">Explore a região</b></div><select id="freePlanetSelect" class="free-planet-select" aria-label="Trocar planeta no jogo livre"><option value="earth">TERRA</option><option value="mars">MARTE</option><option value="nemesis">NÊMESIS</option></select><button class="fullscreen-btn" id="openShopBtn">LOJA</button><button class="fullscreen-btn" id="openInventoryBtn">INVENTÁRIO</button></div></div>
-<div class="gamebox"><canvas id="game" width="800" height="500"></canvas><div id="toast"></div><div class="overlay" id="start"><div class="menu-shell">
+
+/* Interface integrada à área do jogo e layout em tela cheia */
+html,body{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden}
+body{display:block;min-height:100dvh}
+.wrap{width:100vw;height:100dvh;max-width:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0;overflow:hidden}
+.gamebox{width:100%;height:100%;min-height:0;flex:1;display:flex;flex-direction:column;position:relative;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden}
+.gamebox>.top{position:relative;z-index:2;flex:0 0 auto;width:100%;margin:0;padding:8px 14px;background:linear-gradient(180deg,rgba(3,14,25,.97),rgba(5,25,38,.9));border-bottom:1px solid rgba(75,202,216,.32);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gamebox>.top h1{font-size:clamp(15px,2vw,25px);white-space:nowrap}
+.gamebox>.top .hud{justify-content:flex-end;align-items:center;gap:6px}
+.gamebox>.top .pill{padding:6px 9px;font-size:clamp(9px,.75vw,12px)}
+.gamebox>canvas{flex:1 1 auto;width:100%;height:0;min-height:0;object-fit:fill;image-rendering:pixelated}
+.gamebox>.overlay{z-index:5}
+.gamebox>#toast{z-index:6}
+.mobile{flex:0 0 auto}
+.bottom{flex:0 0 auto;width:100%;margin:0;padding:5px 10px;background:#050e18;font-size:10px;display:flex;justify-content:space-between;gap:8px}
+@media(max-width:760px){
+ .gamebox>.top{padding:5px 7px;align-items:flex-start;flex-direction:column;gap:4px}
+ .gamebox>.top h1{font-size:14px}
+ .gamebox>.top .hud{width:100%;justify-content:flex-start;gap:4px}
+ .gamebox>.top .pill{padding:4px 6px;font-size:9px}
+ .bottom{font-size:8px;flex-wrap:wrap}
+}
+
+</style></head><body><div class="wrap"><div class="gamebox"><div class="top"><div><h1>✦ EXPLORAÇÃO PELO UNIVERSO ✦</h1></div><div class="hud"><div class="pill">ENERGIA: <b id="energy">100</b>/100</div><div class="pill">UNIDADES: <b id="units">0</b></div><div class="pill">NÍVEL: <b id="xp">0</b> XP<div id="xpProgress"><div id="xpProgressFill"></div></div><small id="xpProgressText">0/100 XP</small></div><div class="pill">VIDA: <b id="life">3</b><div id="lifeProgress"><div id="lifeProgressFill"></div></div></div><div class="pill">DISTÂNCIA: <b id="distanceValue">0</b> m</div><div class="pill">MUNIÇÃO: <b id="ammo">12</b>/<span id="maxAmmo">12</span></div><div class="pill">MISSÃO: <b id="mission">Explore a região</b></div><select id="freePlanetSelect" class="free-planet-select" aria-label="Trocar planeta no jogo livre"><option value="earth">TERRA</option><option value="mars">MARTE</option><option value="nemesis">NÊMESIS</option></select><button class="fullscreen-btn" id="openShopBtn">LOJA</button><button class="fullscreen-btn" id="openInventoryBtn">INVENTÁRIO</button></div><canvas id="game" width="800" height="500"></canvas><div id="toast"></div><div class="overlay" id="start"><div class="menu-shell">
 <div class="cover-brand"><div class="cover-kicker">UMA JORNADA ALÉM DA TERRA</div><h2>ALIEN: <span>PRIMEIRO CONTATO</span></h2><p>UMA NAVE. TRÊS MUNDOS. UMA MISSÃO DE SOBREVIVÊNCIA.</p></div>
 <div class="cover-status">ESCOLHA SEU DESTINO <span>•</span> PROTOCOLO DE EXPLORAÇÃO ATIVO</div>
 <div class="menu-main" id="mainMenu"><button class="menu-choice primary-choice" id="freePlayBtn"><b>JOGO LIVRE</b><small>Explore sem limite e enfrente ameaças cada vez maiores.</small></button><button class="menu-choice" id="campaignBtn"><b>CAMPANHA</b><small>Avance pela história: Terra, Marte e Nêmesis.</small></button><button class="menu-choice" id="settingsBtn"><b>CONFIGURAÇÕES</b><small>Ajuste a apresentação e consulte os controles.</small></button><button class="menu-choice" id="indexBtn"><b>ÍNDICE</b><small>Conheça os inimigos e os planetas.</small></button></div>
