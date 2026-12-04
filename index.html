@@ -82,7 +82,7 @@ function planetName(){if(gameMode==='free')return freePlanet==='mars'?'MARTE':fr
 function hasInfiniteAmmo(){return gameMode==='free'}
 function freeEnemyTiers(){return Object.keys(freeEnemySelection).filter(k=>freeEnemySelection[k]).map(Number)}
 function syncFreeSetup(){document.querySelectorAll('[data-free-enemy]').forEach(b=>b.setAttribute('aria-pressed',freeEnemySelection[b.dataset.freeEnemy]?'true':'false'));document.querySelectorAll('[data-free-weapon]').forEach(b=>b.setAttribute('aria-pressed',freeWeaponSelection[b.dataset.freeWeapon]?'true':'false'));document.querySelectorAll('[data-free-planet]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.freePlanet===freePlanet?'true':'false'));$('freeEnemiesOn').setAttribute('aria-pressed',freeEnemiesEnabled?'true':'false');$('freeEnemiesOff').setAttribute('aria-pressed',freeEnemiesEnabled?'false':'true')}
-function updateHud(){$('energy').textContent=energy;$('units').textContent=units;$('xp').textContent=xp.toFixed(1).replace(/\.0$/,'');const xpProgress=(xp%100);$('xpProgressFill').style.width=xpProgress+'%';$('xpProgressText').textContent=xpProgress.toFixed(1).replace(/\.0$/,'')+'/100 XP';$('life').textContent=(life/2).toFixed(life%2?1:0);$('lifeProgressFill').style.width=(Math.max(0,Math.min(100,life/maxLife*100)))+'%';$('distanceValue').textContent=Math.floor(distance).toLocaleString('pt-BR');const shownAmmo=equippedWeapon?weaponAmmo:ammo;const shownMax=equippedWeapon?weapons[equippedWeapon].charges:maxAmmo;$('ammo').textContent=hasInfiniteAmmo()&&equippedWeapon?'∞':shownAmmo;$('maxAmmo').textContent=hasInfiniteAmmo()&&equippedWeapon?'∞':shownMax;$('freePlanetSelect').classList.toggle('active',gameMode==='free');$('freePlanetSelect').value=freePlanet;$('mission').textContent=planetName()}
+function updateHud(){$('energy').textContent=energy;$('units').textContent=units;$('xp').textContent=xp.toFixed(1).replace(/\.0$/,'');const xpProgress=(xp%100);$('xpProgressFill').style.width=xpProgress+'%';$('xpProgressText').textContent=xpProgress.toFixed(1).replace(/\.0$/,'')+'/100 XP';$('life').textContent=(life/2).toFixed(life%2?1:0);$('lifeProgressFill').style.width=(Math.max(0,Math.min(100,life/maxLife*100)))+'%';$('distanceValue').textContent=Math.floor(distance).toLocaleString('pt-BR');const shownAmmo=equippedWeapon?weaponAmmo:ammo;const shownMax=equippedWeapon?weapons[equippedWeapon].charges:maxAmmo;$('ammo').textContent=hasInfiniteAmmo()?'∞':shownAmmo;$('maxAmmo').textContent=hasInfiniteAmmo()?'∞':shownMax;$('freePlanetSelect').classList.toggle('active',gameMode==='free');$('freePlanetSelect').value=freePlanet;$('mission').textContent=planetName()}
 function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;toastTimer=100}
 function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
 function difficultyAt(x){
@@ -108,7 +108,7 @@ function reset(){energy=100;life=6;maxLife=6;units=0;xp=0;upgradePoints=0;nextUp
 function draw(){
  const lvl=Math.floor(distance/2000)+1,planet=gameMode==='free'?(freePlanet==='mars'?1:freePlanet==='nemesis'?2:0):(lvl>=80?2:lvl>=60?1:0);
  if(gameMode==='free'){
-  const base=freeGridColor==='black'?'#05070a':'#f7f9fb',line=freeGridColor==='black'?'#242a31':'#d5dce2';
+  const palettes={earth:{black:['#05070a','#242a31'],white:['#f7f9fb','#d5dce2']},mars:{black:['#160b08','#593024'],white:['#fff3eb','#dfb6a4']},nemesis:{black:['#090516','#38255c'],white:['#f8f3ff','#d5c2f2']}};const palette=palettes[freePlanet]||palettes.earth,[base,line]=palette[freeGridColor];
   ctx.fillStyle=base;ctx.fillRect(0,0,W,H);ctx.save();ctx.strokeStyle=line;ctx.lineWidth=1;
   const grid=32,offsetX=-(cameraX%grid);
   for(let x=offsetX;x<=W;x+=grid){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
@@ -219,8 +219,8 @@ function update(){
   weaponEffects.push({type:'blast',x:player.x+player.face*25,y:player.y-35,radius:25+power*8,life:18,color:'#fff29a'});
   toast('Arco de Quasar: disparo carregado · força '+(w.force*power));quasarCharging=false;weaponCharge=0;plasmaCooldown=45;
  }
- if(!equippedWeapon&&(keys.f||keys.F)&&plasmaCooldown<=0){if(reloadTimer>0){toast('Recarregando...')}else if(ammo<=0){toast('Sem munição! Pressione R para recarregar.')}else if(energy>=25){energy-=25;ammo--;plasmaShots.push({x:player.x+player.face*24,y:player.y-35,vx:player.face*8});plasmaCooldown=22;updateHud();toast('Tiro de plasma!')}else{plasmaCooldown=18;toast('Energia insuficiente para plasma!')}}
- if((keys.r||keys.R)&&ammo<maxAmmo&&reloadTimer<=0){reloadTimer=90;toast('Recarregando munição...')}
+ if(!equippedWeapon&&(keys.f||keys.F)&&plasmaCooldown<=0){if(reloadTimer>0&&!hasInfiniteAmmo()){toast('Recarregando...')}else if(ammo<=0&&!hasInfiniteAmmo()){toast('Sem munição! Pressione R para recarregar.')}else if(energy>=25){energy-=25;if(!hasInfiniteAmmo())ammo--;plasmaShots.push({x:player.x+player.face*24,y:player.y-35,vx:player.face*8});plasmaCooldown=22;updateHud();toast('Tiro de plasma!')}else{plasmaCooldown=18;toast('Energia insuficiente para plasma!')}}
+ if(!hasInfiniteAmmo()&&(keys.r||keys.R)&&ammo<maxAmmo&&reloadTimer<=0){reloadTimer=90;toast('Recarregando munição...')}
  if(reloadTimer>0){reloadTimer--;if(reloadTimer===0){ammo=maxAmmo;updateHud();toast('Arma recarregada!')}}
  if(plasmaCooldown>0)plasmaCooldown--;
  plasmaShots=plasmaShots.filter(p=>{
