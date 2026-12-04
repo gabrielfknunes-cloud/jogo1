@@ -166,8 +166,8 @@ function refreshInventory(){
  slot(equippedWeapon,'invPrimary','⚡','EQUIPADA');
  const others=ids.filter(id=>id!==equippedWeapon);
  slot(others[0],'invSecondary','◈','SECUNDÁRIA');slot(others[1],'invHeavy','✦','PESADA');
- list.innerHTML=Array.from({length:80},(_,i)=>{const id=ids[i],w=id?weapons[id]:null;return '<button class="inventory-cell '+(w?'occupied':'')+(id===equippedWeapon?' selected':'')+'" '+(w?'data-equip="'+id+'"':'disabled')+' title="'+(w?w.name:'Espaço vazio')+'">'+(w?'<span>'+(id==='pulse'?'🔫':id==='nova'?'🌟':id==='xylar'?'☄️':id==='nyx'?'🟣':id==='ion'?'⚡':id==='vortex'?'🌀':id==='quasar'?'☀️':'💠')+'</span><small>'+w.name+'</small><small>'+((weaponStocks[id]??w.charges))+' munições</small>':'')+'</button>'}).join('');
- list.querySelectorAll('[data-equip]').forEach(btn=>btn.addEventListener('click',()=>{const id=btn.dataset.equip,w=weapons[id];equippedWeapon=id;weaponAmmo=weaponStocks[id]??w.charges;weaponStocks[id]=weaponAmmo;$('inventoryMessage').textContent=w.name+' equipada · '+weaponAmmo+' cargas. Pressione Q para disparar.';refreshInventory();updateHud()}));
+ list.innerHTML=Array.from({length:80},(_,i)=>{const id=ids[i],w=id?weapons[id]:null;return '<button class="inventory-cell '+(w?'occupied':'')+(id===equippedWeapon?' selected':'')+'" '+(w?'data-equip="'+id+'"':'disabled')+' title="'+(w?w.name:'Espaço vazio')+'">'+(w?'<span>'+(id==='pulse'?'🔫':id==='nova'?'🌟':id==='xylar'?'☄️':id==='nyx'?'🟣':id==='ion'?'⚡':id==='vortex'?'🌀':id==='quasar'?'☀️':'💠')+'</span><small>'+w.name+'</small><small>'+(hasInfiniteAmmo()?'∞ munições':((weaponStocks[id]??w.charges)+' munições'))+'</small>':'')+'</button>'}).join('');
+ list.querySelectorAll('[data-equip]').forEach(btn=>btn.addEventListener('click',()=>{const id=btn.dataset.equip,w=weapons[id];equippedWeapon=id;weaponAmmo=weaponStocks[id]??w.charges;weaponStocks[id]=weaponAmmo;$('inventoryMessage').textContent=w.name+' equipada · '+(hasInfiniteAmmo()?'munição infinita':weaponAmmo+' cargas')+'. Pressione Q para disparar.';refreshInventory();updateHud()}));
  if(!ids.length)$('inventoryMessage').textContent='Seu arsenal está vazio. Adquira armas na loja para preencher os espaços.';
 }
 function openInventory(){$('inventoryMessage').textContent=equippedWeapon?'Arma equipada: '+weapons[equippedWeapon].name+'.':'Nenhuma arma equipada.';refreshInventory();$('inventory').style.display='flex';running=false;}
@@ -203,7 +203,7 @@ function update(){
    toast(w.name+' disparado!');
   }
   if(!hasInfiniteAmmo()){weaponAmmo--;weaponStocks[equippedWeapon]=weaponAmmo;}plasmaCooldown=equippedWeapon==='pulse'?9:equippedWeapon==='nyx'?24:equippedWeapon==='vortex'?42:equippedWeapon==='ion'?34:equippedWeapon==='antimatter'?65:equippedWeapon==='nova'?38:30;
-  if(equippedWeapon!=='nyx')toast(w.name+' · '+weaponAmmo+' cargas restantes');
+  if(equippedWeapon!=='nyx')toast(hasInfiniteAmmo()?w.name+' · MUNIÇÃO INFINITA':w.name+' · '+weaponAmmo+' cargas restantes');
  }
  if(vortexBurst.remaining>0){
   if(vortexBurst.delay>0)vortexBurst.delay--;
