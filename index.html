@@ -67,7 +67,7 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=800,H
 let running=false,energy=100,life=6,maxLife=6,units=0,xp=0,ammo=12,maxAmmo=12,reloadTimer=0,toastTimer=0,invuln=0,attack=0,plasmaCooldown=0,cameraX=0,distance=0,lastSpawn=0,upgradePoints=0,nextUpgradeLevel=5,plasmaDamage=0;let plasmaShots=[],enemyShots=[],waves=[],weaponEffects=[],vortexBurst={remaining:0,delay:0,index:0},shieldCharges=0,shieldTimer=0,lastShopGroup=0;
 const weapons={pulse:{name:'Pistola de Pulso',level:0,cost:300,charges:12,force:3},nova:{name:'Emissor Nova',level:0,cost:500,charges:5,force:4},xylar:{name:'Ruptor de Xylar',level:20,cost:700,charges:6,force:6},nyx:{name:'Açoite de Nyx',level:20,cost:650,charges:4,force:5},ion:{name:'Lança de Íon',level:45,cost:950,charges:8,force:8},vortex:{name:'Tempestade de Vórtice',level:45,cost:1100,charges:5,force:7},quasar:{name:'Arco de Quasar',level:60,cost:1400,charges:10,force:15},antimatter:{name:'Colisor de Antimatéria',level:60,cost:1800,charges:3,force:10}};
 let ownedWeapons={},equippedWeapon=null,weaponAmmo=0,weaponCharge=0,quasarCharging=false,weaponShotCounts={},weaponStocks={};
-function nextWeaponForce(id){weaponShotCounts[id]=(weaponShotCounts[id]||0)+1;return weapons[id].force+Math.floor(weaponShotCounts[id]/3);}
+function nextWeaponForce(id){if(id==='nova')return 4;weaponShotCounts[id]=(weaponShotCounts[id]||0)+1;return weapons[id].force+Math.floor(weaponShotCounts[id]/3);}
 const ground=414,player={x:105,y:ground,vy:0,speed:1.6,onGround:true,face:1},ship={x:45,y:ground-18};
 let crystals=[],soldiers=[],trees=[];const $=id=>document.getElementById(id);
 function planetName(){const level=Math.floor(distance/2000)+1;return level>=80?'PLANETA NÊMESIS':level>=60?'MARTE':'TERRA'}
