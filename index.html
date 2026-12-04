@@ -179,6 +179,80 @@ body{display:block;min-height:100dvh}
  #start .menu-choice small{font-size:11px}
 }
 
+
+/* Capa cinematográfica: planeta, nave e interface holográfica */
+#start{padding:0!important;overflow:hidden!important;background:
+ radial-gradient(ellipse at 76% 45%,rgba(10,94,132,.18),transparent 34%),
+ radial-gradient(ellipse at 43% 72%,rgba(0,113,151,.18),transparent 28%),
+ radial-gradient(circle at 18% 22%,#d7faff 0 1px,transparent 1.5px),
+ radial-gradient(circle at 68% 13%,#b5e8ff 0 1px,transparent 1.5px),
+ radial-gradient(circle at 87% 78%,#d7faff 0 1px,transparent 1.5px),
+ radial-gradient(circle at 32% 57%,#c7f5ff 0 1px,transparent 1.5px),
+ radial-gradient(circle at 55% 30%,#fff 0 1px,transparent 1.5px),
+ radial-gradient(ellipse at 50% 50%,#071a30 0%,#020713 75%,#01040b 100%)!important;
+ background-size:auto,auto,173px 137px,211px 181px,197px 163px,229px 191px,157px 149px,auto!important}
+#start .menu-shell{
+ width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;min-height:0!important;
+ padding:26px 4.8vw!important;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;
+ position:relative;overflow:hidden;border:0!important;border-radius:0!important;background:transparent!important;
+ box-shadow:none!important;isolation:isolate
+}
+#start .menu-shell:before{
+ content:"";position:absolute;z-index:-1;right:-5vw;top:5%;width:min(58vw,760px);aspect-ratio:1;border-radius:50%;
+ background:
+ radial-gradient(ellipse at 28% 29%,rgba(190,246,255,.88),transparent 5%),
+ radial-gradient(ellipse at 48% 54%,rgba(7,88,115,.05) 0 24%,rgba(0,0,0,.3) 62%,transparent 72%),
+ radial-gradient(ellipse at 34% 39%,#4bafc6 0 8%,transparent 9%),
+ radial-gradient(ellipse at 65% 31%,#1d748e 0 12%,transparent 13%),
+ radial-gradient(ellipse at 42% 69%,#17647d 0 13%,transparent 14%),
+ radial-gradient(ellipse at 58% 60%,#0a435d 0 17%,transparent 18%),
+ radial-gradient(circle at 38% 34%,#8ed8e8 0%,#287f9d 24%,#075071 53%,#021b36 72%,#010817 78%);
+ box-shadow:inset -45px -25px 75px rgba(0,0,0,.75),inset 12px 4px 25px rgba(150,239,255,.7),0 0 32px #27c7e8,0 0 90px rgba(0,163,221,.4);
+ opacity:.94
+}
+#start .menu-shell:after{
+ content:"";position:absolute;z-index:-1;right:14%;top:49%;width:34%;height:12%;
+ background:linear-gradient(180deg,#182c3b 0 18%,#526b7b 20% 25%,#0b1522 32% 72%,#293e50 78% 90%,#07111c 100%);
+ clip-path:polygon(0 43%,12% 35%,20% 9%,70% 13%,83% 30%,100% 39%,98% 67%,79% 73%,70% 91%,24% 83%,15% 64%,0 58%);
+ filter:drop-shadow(0 0 8px rgba(74,215,255,.55)) drop-shadow(0 0 18px rgba(255,75,65,.55));
+}
+#start .cover-brand{position:relative;width:100%;padding:8px 8px 20px;border-bottom:1px solid rgba(83,211,224,.55);text-align:center}
+#start .cover-kicker{font-size:clamp(10px,1.2vw,15px);letter-spacing:4px;color:#b6e9ed}
+#start .cover-brand h2{font-size:clamp(30px,4.2vw,54px);letter-spacing:1.5px;margin:13px 0;color:#efffff;text-shadow:0 0 14px #4deaff,0 0 35px rgba(50,217,231,.55)}
+#start .cover-brand h2 span{color:#70f0d7}
+#start .cover-brand p{font-size:clamp(9px,1vw,14px);letter-spacing:1px;color:#c2dce7;margin:8px 0}
+#start .cover-status{position:relative;margin:16px auto 0;text-align:center;color:#b6d5df;font-size:clamp(9px,1vw,13px);letter-spacing:1.4px}
+#start .cover-status span{color:#71f5df;padding:0 10px}
+#start .menu-main{
+ position:absolute;z-index:2;left:7.2%;top:35%;transform:none;width:min(405px,38vw);max-width:405px;
+ margin:0;padding:0;display:flex;flex-direction:column;align-items:stretch;gap:11px
+}
+#start .menu-choice{
+ position:relative;width:100%;min-height:108px;padding:16px 21px;text-align:left;
+ border:1px solid rgba(91,228,236,.72);border-radius:13px;
+ background:linear-gradient(105deg,rgba(4,37,57,.94),rgba(5,57,73,.86),rgba(3,26,47,.92));
+ box-shadow:inset 0 0 18px rgba(42,220,232,.13),0 0 12px rgba(17,194,218,.1);
+ clip-path:polygon(3% 0,97% 0,100% 10%,100% 90%,97% 100%,3% 100%,0 90%,0 10%);
+ transition:background .18s,border-color .18s,transform .18s,box-shadow .18s
+}
+#start .menu-choice:before{content:"";position:absolute;left:0;top:0;width:5px;height:100%;background:linear-gradient(#5df8f1,#1489b2);box-shadow:0 0 12px #35e7ee}
+#start .menu-choice b{display:block;font-size:clamp(15px,1.55vw,22px);letter-spacing:2px;color:#83f8e4}
+#start .menu-choice small{display:block;margin-top:6px;color:#d0e2e9;font-size:clamp(11px,1.15vw,16px);line-height:1.35}
+#start .menu-choice:hover,#start .menu-choice:focus{background:linear-gradient(105deg,rgba(7,87,99,.98),rgba(8,82,104,.96));border-color:#a2fff2;box-shadow:0 0 22px rgba(88,238,222,.3),inset 0 0 22px rgba(88,238,222,.16);transform:translateX(3px)}
+@media(max-width:650px){
+ #start .menu-shell{padding:15px 4vw!important}
+ #start .menu-shell:before{width:95vw;right:-38vw;top:25%;opacity:.65}
+ #start .menu-shell:after{right:9%;top:48%;width:45%;height:8%;opacity:.75}
+ #start .cover-brand{padding:5px 2px 13px}
+ #start .cover-brand h2{font-size:clamp(22px,6vw,34px);letter-spacing:0}
+ #start .cover-kicker{font-size:9px;letter-spacing:2px}
+ #start .cover-status{font-size:8px;letter-spacing:.5px;margin-top:9px}
+ #start .menu-main{left:6%;top:36%;width:min(390px,88vw);max-width:none;gap:8px}
+ #start .menu-choice{min-height:76px;padding:10px 15px}
+ #start .menu-choice b{font-size:14px}
+ #start .menu-choice small{font-size:11px}
+}
+
 </style></head><body><div class="wrap"><div class="top"><div><h1>✦ EXPLORAÇÃO PELO UNIVERSO ✦</h1></div><div class="hud"><div class="pill">ENERGIA: <b id="energy">100</b>/100</div><div class="pill">UNIDADES: <b id="units">0</b></div><div class="pill">NÍVEL: <b id="xp">0</b> XP<div id="xpProgress"><div id="xpProgressFill"></div></div><small id="xpProgressText">0/100 XP</small></div><div class="pill">VIDA: <b id="life">3</b><div id="lifeProgress"><div id="lifeProgressFill"></div></div></div><div class="pill">DISTÂNCIA: <b id="distanceValue">0</b> m</div><div class="pill">MUNIÇÃO: <b id="ammo">12</b>/<span id="maxAmmo">12</span></div><div class="pill">MISSÃO: <b id="mission">Explore a região</b></div><select id="freePlanetSelect" class="free-planet-select" aria-label="Trocar planeta no jogo livre"><option value="earth">TERRA</option><option value="mars">MARTE</option><option value="nemesis">NÊMESIS</option></select><button class="fullscreen-btn" id="openShopBtn">LOJA</button><button class="fullscreen-btn" id="openInventoryBtn">INVENTÁRIO</button></div></div>
 <div class="gamebox"><canvas id="game" width="800" height="500"></canvas><div id="toast"></div><div class="overlay" id="start"><div class="menu-shell">
 <div class="cover-brand"><div class="cover-kicker">UMA JORNADA ALÉM DA TERRA</div><h2>ALIEN: <span>PRIMEIRO CONTATO</span></h2><p>UMA NAVE. TRÊS MUNDOS. UMA MISSÃO DE SOBREVIVÊNCIA.</p></div>
