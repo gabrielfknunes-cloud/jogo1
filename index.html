@@ -144,6 +144,12 @@ function draw(){
  ctx.fillStyle=lifeRatio>.6?'#42ed8b':lifeRatio>.3?'#ffd34f':'#ff514f';ctx.fillRect(barX,barY,barW*lifeRatio,barH);
  ctx.strokeStyle='#eafff5';ctx.lineWidth=1;ctx.strokeRect(barX,barY,barW,barH);
  ctx.restore();
+ if(gameMode==='free'){
+  const wallColors={earth:'#303a45',mars:'#704332',nemesis:'#49366f'};const wall=wallColors[freePlanet]||wallColors.earth;
+  ctx.fillStyle=wall;ctx.fillRect(0,0,22,ground);ctx.fillRect(W-22,0,22,ground);
+  ctx.fillStyle='rgba(220,245,255,.28)';ctx.fillRect(0,0,3,ground);ctx.fillRect(W-3,0,3,ground);
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(19,0,3,ground);ctx.fillRect(W-22,0,3,ground);
+ }
  ctx.fillStyle='#26323b';ctx.fillRect(18,18,160,12);ctx.fillStyle='#3bff9b';ctx.fillRect(18,18,160*(energy/100),12);ctx.strokeStyle='#e9f7dd';ctx.strokeRect(18,18,160,12);
  if(gameMode!=='free'){ctx.fillStyle='#16364a';ctx.fillRect(600,18,180,28);ctx.fillStyle='#dff7ff';ctx.font='bold 13px system-ui';ctx.fillText('CIDADE: '+Math.floor(distance/100)+' km',610,37);ctx.fillStyle='#16364a';ctx.fillRect(600,52,180,23);ctx.fillStyle='#e7f4ff';ctx.font='11px system-ui';const tier=difficultyAt(player.x);ctx.fillText(['AMEAÇA: BAIXA','AMEAÇA: MODERADA','AMEAÇA: ALTA','AMEAÇA: ALTA'][tier.tier],610,68);
  ctx.fillStyle='#16364a';ctx.fillRect(600,82,180,23);ctx.fillStyle='#e7f4ff';ctx.fillText('PLANETA: '+planetName(),610,98);}
