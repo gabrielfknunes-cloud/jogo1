@@ -419,6 +419,22 @@ body>#start.index-screen #indexPage::-webkit-scrollbar-thumb{background:linear-g
 body>#start.index-screen #indexPage .index-back-button{position:sticky!important;bottom:0!important;display:block!important;width:min(100%,360px)!important;margin:18px auto 2px!important;padding:13px 18px!important;background:linear-gradient(100deg,#14505a,#17394f)!important;border:1px solid #70e7dc!important;color:#eaffff!important;font-weight:800!important;letter-spacing:1px!important;box-shadow:0 -8px 18px #06131f!important;z-index:6!important}
 @media(max-width:850px){body>#start.index-screen #indexPage .codex-columns{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:520px){body>#start.index-screen #indexPage .codex-columns{grid-template-columns:1fr!important}body>#start.index-screen>.menu-shell>#indexPage{padding:12px 8px 20px!important}}
+/* Centraliza o bloco de controles no menu de configurações */
+body>#start.settings-screen #settingsPage #settingsControls{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  width:min(92%,620px)!important;
+  max-width:620px!important;
+  margin:14px auto 24px!important;
+  position:relative!important;
+  left:auto!important;
+  transform:none!important;
+}
+body>#start.settings-screen #settingsPage>p:not(.menu-info){
+  width:100%!important;
+  text-align:center!important;
+}
 /* Tela de configurações com o mesmo comportamento visual do índice */
 .settings-control-row{grid-template-columns:1fr auto!important}.key-bind-button{min-width:104px;padding:9px 14px;border:1px solid #70e7dc;border-bottom-width:3px;border-radius:7px;background:rgba(20,64,78,.9);color:#a6fff4;font-weight:800;cursor:pointer}.key-bind-button.waiting{background:#8a5b19;color:#fff3cf;border-color:#ffd27a}.settings-control-row span{font-weight:650}.settings-controls{max-width:620px}\n.settings-controls{display:flex;flex-direction:column;align-items:stretch;gap:9px;width:min(100%,620px);margin:14px auto 24px;text-align:left}.settings-control-row{display:grid;grid-template-columns:minmax(105px,150px) 1fr;align-items:center;gap:14px;padding:10px 14px;border:1px solid rgba(112,231,220,.28);border-radius:9px;background:rgba(7,25,38,.62);color:#d9f8f5;font-size:clamp(13px,1.5vw,16px)}.settings-control-row kbd{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:5px 10px;border:1px solid rgba(112,231,220,.65);border-bottom-width:3px;border-radius:6px;background:rgba(20,64,78,.8);color:#8ff5e9;font:700 13px/1.2 inherit;letter-spacing:.04em;text-align:center}.settings-control-row span{line-height:1.35}@media(max-width:520px){.settings-control-row{grid-template-columns:100px 1fr;gap:10px;padding:9px}.settings-control-row kbd{font-size:12px}}\nbody>#start.settings-screen{display:flex!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;min-height:100vh!important;align-items:stretch!important;justify-content:stretch!important;z-index:99999!important;padding:0!important;box-sizing:border-box!important}
 body>#start.settings-screen>.menu-shell{position:relative!important;width:100%!important;height:100%!important;min-height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}
