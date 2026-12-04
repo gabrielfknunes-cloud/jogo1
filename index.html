@@ -464,6 +464,23 @@ body>#start.index-screen #indexPage::-webkit-scrollbar-track{background:#102b38!
 body>#start.index-screen #indexPage::-webkit-scrollbar-thumb{background:linear-gradient(#8df7e1,#319ca8)!important;border:3px solid #102b38!important;border-radius:12px!important;min-height:35px!important}
 body>#start.index-screen #indexPage::-webkit-scrollbar-thumb:hover{background:#b1fff1!important}
 body>#start.index-screen #indexPage .index-back-button{position:sticky!important;bottom:0!important;display:block!important;width:min(100%,360px)!important;margin:18px auto 2px!important;padding:13px 18px!important;background:linear-gradient(100deg,#14505a,#17394f)!important;border:1px solid #70e7dc!important;color:#eaffff!important;font-weight:800!important;letter-spacing:1px!important;box-shadow:0 -8px 18px #06131f!important;z-index:5!important}
+/* Manter no índice a mesma escala visual do fundo da tela inicial */
+body>#start.index-screen{
+ background-size:100% 100%!important;
+ background-position:center center!important;
+ background-repeat:no-repeat!important;
+}
+body>#start.index-screen:before{
+ background-size:100% 100%!important;
+ background-position:center center!important;
+}
+body>#start.index-screen:after{
+ width:min(38vw,300px)!important;
+ height:min(38vw,300px)!important;
+ top:13%!important;
+ background-size:100% 100%!important;
+}
+
 /* Ocultar apenas o nome do jogo enquanto o índice estiver aberto */
 body>#start.index-screen .cover-brand h2{display:none!important}
 
