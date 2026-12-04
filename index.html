@@ -99,6 +99,30 @@ body{display:block}
   .mobile{margin:0 auto}
 }
 
+
+/* Layout fixo em tela cheia: sem moldura ou modo compacto */
+html,body{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden}
+body{display:block;min-height:100dvh}
+.wrap{width:100vw;height:100dvh;max-width:none;padding:8px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.top{flex:0 0 auto;margin:0;gap:6px;align-items:center}
+.top h1{font-size:clamp(15px,2vw,24px)}
+.top .sub{font-size:11px}
+.hud{gap:5px}
+.pill{padding:4px 7px;font-size:11px}
+.gamebox{flex:1 1 auto;width:100%;min-height:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:0;box-shadow:none}
+.gamebox canvas{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.gamebox .overlay{inset:0}
+.bottom{flex:0 0 auto;margin:0;padding:2px 4px;font-size:11px}
+.mobile{flex:0 0 auto;margin:0}
+@media(max-width:650px){
+  .wrap{padding:4px;gap:4px}
+  .top{display:block}
+  .top>div:first-child{display:none}
+  .hud{justify-content:center;max-height:76px;overflow:hidden}
+  .pill{font-size:9px;padding:3px 5px}
+  .bottom{font-size:9px}
+}
+
 </style></head><body><div class="wrap"><div class="top"><div><h1>ALIEN: PRIMEIRO CONTATO</h1><div class="sub">Aventura 2D de combate e exploração na Terra</div></div><div class="hud"><div class="pill">ENERGIA: <b id="energy">100</b>/100</div><div class="pill">UNIDADES: <b id="units">0</b></div><div class="pill">NÍVEL: <b id="xp">0</b> XP<div id="xpProgress"><div id="xpProgressFill"></div></div><small id="xpProgressText">0/100 XP</small></div><div class="pill">VIDA: <b id="life">3</b><div id="lifeProgress"><div id="lifeProgressFill"></div></div></div><div class="pill">DISTÂNCIA: <b id="distanceValue">0</b> m</div><div class="pill">MUNIÇÃO: <b id="ammo">12</b>/<span id="maxAmmo">12</span></div><div class="pill">MISSÃO: <b id="mission">Explore a região</b></div><select id="freePlanetSelect" class="free-planet-select" aria-label="Trocar planeta no jogo livre"><option value="earth">TERRA</option><option value="mars">MARTE</option><option value="nemesis">NÊMESIS</option></select><button class="fullscreen-btn" id="openShopBtn">LOJA</button><button class="fullscreen-btn" id="openInventoryBtn">INVENTÁRIO</button></div></div>
 <div class="gamebox"><canvas id="game" width="800" height="500"></canvas><div id="toast"></div><div class="overlay" id="start"><div class="menu-shell">
 <div class="cover-brand"><div class="cover-kicker">UMA JORNADA ALÉM DA TERRA</div><h2>ALIEN: <span>PRIMEIRO CONTATO</span></h2><p>UMA NAVE. TRÊS MUNDOS. UMA MISSÃO DE SOBREVIVÊNCIA.</p></div>
