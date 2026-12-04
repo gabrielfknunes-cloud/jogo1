@@ -303,6 +303,67 @@ body{display:block;min-height:100dvh}
 #start .menu-choice{color:#eaffff;opacity:1}
 #start .menu-choice b,#start .menu-choice small{visibility:visible;opacity:1}
 
+
+/* Ajuste definitivo: reconstruir a camada e o layout da capa */
+.gamebox>#start{
+ position:absolute!important;inset:0!important;
+ width:100%!important;height:100%!important;
+ box-sizing:border-box!important;padding:0!important;
+ display:flex;align-items:stretch;justify-content:stretch;
+ overflow:auto!important;z-index:100!important;
+ background:
+  radial-gradient(ellipse at 78% 48%,rgba(13,111,145,.36),transparent 42%),
+  radial-gradient(ellipse at 30% 85%,rgba(0,130,160,.18),transparent 38%),
+  radial-gradient(circle at 15% 18%,#dffcff 0 1px,transparent 1.7px),
+  radial-gradient(circle at 72% 15%,#dffcff 0 1px,transparent 1.7px),
+  radial-gradient(circle at 88% 78%,#dffcff 0 1px,transparent 1.7px),
+  linear-gradient(135deg,#071a2d 0%,#06111f 52%,#020711 100%)!important;
+}
+.gamebox>#start>.menu-shell{
+ position:relative!important;isolation:isolate!important;
+ display:flex!important;flex-direction:column!important;
+ justify-content:flex-start!important;align-items:stretch!important;
+ width:100%!important;height:100%!important;min-height:100%!important;
+ max-width:none!important;max-height:none!important;
+ box-sizing:border-box!important;padding:clamp(18px,4vh,42px) clamp(18px,5vw,72px)!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;
+}
+.gamebox>#start>.menu-shell:before{
+ content:"";position:absolute;z-index:-1;pointer-events:none;
+ width:min(58vw,680px);aspect-ratio:1;right:2%;top:12%;border-radius:50%;
+ background:
+  radial-gradient(circle at 36% 34%,#9bd9e7 0%,#287f9d 23%,#075071 52%,#021b36 72%,#010817 78%);
+ box-shadow:inset -42px -24px 70px rgba(0,0,0,.72),0 0 65px rgba(0,163,221,.28);
+}
+.gamebox>#start>.menu-shell:after{content:none!important}
+.gamebox>#start .cover-brand,.gamebox>#start .cover-status,
+.gamebox>#start .menu-main,.gamebox>#start .menu-subpage,
+.gamebox>#start .menu-footer{position:relative!important;z-index:2!important}
+.gamebox>#start .cover-brand{width:100%;text-align:center;flex:0 0 auto}
+.gamebox>#start .cover-brand h2{color:#efffff!important;text-shadow:0 0 14px #4deaff,0 0 35px rgba(50,217,231,.55)!important}
+.gamebox>#start .cover-status{text-align:center;flex:0 0 auto}
+.gamebox>#start .menu-main{
+ position:relative!important;left:auto!important;top:auto!important;transform:none!important;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ width:min(420px,100%)!important;max-width:420px!important;
+ margin:clamp(22px,5vh,55px) 0 24px!important;padding:0!important;gap:12px!important;
+}
+.gamebox>#start .menu-choice{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ min-height:76px!important;width:100%!important;color:#eaffff!important;
+ background:linear-gradient(105deg,rgba(4,37,57,.97),rgba(5,57,73,.94),rgba(3,26,47,.96))!important;
+}
+.gamebox>#start .menu-choice b,.gamebox>#start .menu-choice small{display:block!important;visibility:visible!important;opacity:1!important}
+.gamebox>#start .menu-footer{margin-top:auto!important;padding-top:12px!important}
+@media(max-width:650px){
+ .gamebox>#start>.menu-shell{padding:18px 5vw!important}
+ .gamebox>#start .menu-main{margin-top:22px!important;width:100%!important;max-width:100%!important}
+ .gamebox>#start .menu-choice{min-height:66px!important}
+ .gamebox>#start>.menu-shell:before{width:95vw;right:-35vw;top:28%;opacity:.55}
+}
+
 </style></head><body><div class="wrap"><div class="gamebox"><div class="top"><div><h1>✦ EXPLORAÇÃO PELO UNIVERSO ✦</h1></div><div class="hud"><div class="pill">ENERGIA: <b id="energy">100</b>/100</div><div class="pill">UNIDADES: <b id="units">0</b></div><div class="pill">NÍVEL: <b id="xp">0</b> XP<div id="xpProgress"><div id="xpProgressFill"></div></div><small id="xpProgressText">0/100 XP</small></div><div class="pill">VIDA: <b id="life">3</b><div id="lifeProgress"><div id="lifeProgressFill"></div></div></div><div class="pill">DISTÂNCIA: <b id="distanceValue">0</b> m</div><div class="pill">MUNIÇÃO: <b id="ammo">12</b>/<span id="maxAmmo">12</span></div><div class="pill">MISSÃO: <b id="mission">Explore a região</b></div><select id="freePlanetSelect" class="free-planet-select" aria-label="Trocar planeta no jogo livre"><option value="earth">TERRA</option><option value="mars">MARTE</option><option value="nemesis">NÊMESIS</option></select><button class="fullscreen-btn" id="openShopBtn">LOJA</button><button class="fullscreen-btn" id="openInventoryBtn">INVENTÁRIO</button></div><canvas id="game" width="800" height="500"></canvas><div id="toast"></div><div class="overlay" id="start"><div class="menu-shell">
 <div class="cover-brand"><div class="cover-kicker">UMA JORNADA ALÉM DA TERRA</div><h2>ALIEN: <span>PRIMEIRO CONTATO</span></h2><p>UMA NAVE. TRÊS MUNDOS. UMA MISSÃO DE SOBREVIVÊNCIA.</p></div>
 <div class="cover-status">ESCOLHA SEU DESTINO <span>•</span> PROTOCOLO DE EXPLORAÇÃO ATIVO</div>
