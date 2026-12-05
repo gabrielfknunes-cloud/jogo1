@@ -824,7 +824,20 @@ function showMenuPage(page){
 }
 function returnMainMenu(){$('campaignComicPage').style.display='none';$('campaignPausePage').style.display='none';$('game').closest('.gamebox').classList.remove('game-active','index-open');$('start').classList.remove('index-screen');$('start').classList.remove('settings-screen');$('start').querySelector('.menu-shell').classList.remove('free-setup-active');$('start').querySelector('.menu-shell').style.width='';$('start').querySelector('.menu-shell').style.maxWidth='';$('start').querySelector('.menu-shell').style.maxHeight='';$('freeSetupPage').style.display='none';$('settingsPage').style.display='none';$('indexPage').style.display='none';$('mainMenu').style.display='grid';}
 function resumeCampaignGame(){$('campaignPausePage').style.display='none';$('start').style.display='none';$('game').closest('.gamebox').classList.add('game-active');running=true;requestAnimationFrame(update)}
-$('beginCampaign').addEventListener('click',()=>{gameMode='campaign';freePlanet='earth';$('campaignComicPage').style.display='none';$('campaignPausePage').style.display='none';start('campaign');draw()});
+function beginCampaignWorld(){
+ gameMode='campaign';
+ freePlanet='earth';
+ running=false;
+ $('campaignComicPage').style.display='none';
+ $('campaignPausePage').style.display='none';
+ $('start').style.display='none';
+ const gamebox=$('game').closest('.gamebox');
+ gamebox.classList.add('game-active');
+ $('game').style.display='block';
+ $('game').style.visibility='visible';
+ start('campaign');
+}
+$('beginCampaign').addEventListener('click',beginCampaignWorld);
 $('backCampaignComic').addEventListener('click',()=>{$('campaignComicPage').style.display='none';$('mainMenu').style.display='grid'});
 $('resumeCampaign').addEventListener('click',resumeCampaignGame);
 $('restartCampaign').addEventListener('click',()=>{$('campaignPausePage').style.display='none';start('campaign')});
