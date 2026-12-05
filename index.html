@@ -862,6 +862,7 @@ function beginCampaignWorld(){
   console.error('Erro ao iniciar campanha:',error);
  }
 }
+$('beginCampaign').addEventListener('click',beginCampaignWorld);
 $('backCampaignComic').addEventListener('click',()=>{$('campaignComicPage').style.display='none';$('mainMenu').style.display='grid'});
 $('resumeCampaign').addEventListener('click',resumeCampaignGame);
 $('restartCampaign').addEventListener('click',()=>{$('campaignPausePage').style.display='none';start('campaign')});
