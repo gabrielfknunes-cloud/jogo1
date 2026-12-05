@@ -277,6 +277,25 @@ body{display:block;min-height:100dvh}
 }
 
 
+/* Mundo da campanha: garantir que o canvas tenha área visível e proporção correta */
+.gamebox.game-active{
+ display:flex!important;
+ flex-direction:column!important;
+ min-height:500px!important;
+ height:auto!important;
+ background:#39aee5!important;
+}
+.gamebox.game-active>canvas{
+ display:block!important;
+ visibility:visible!important;
+ flex:0 0 auto!important;
+ width:100%!important;
+ height:auto!important;
+ min-height:0!important;
+ aspect-ratio:8/5!important;
+ background:#39aee5!important;
+}
+
 /* HUD visível somente durante partidas: campanha e jogo livre */
 .gamebox>.top{display:none!important}
 .gamebox.game-active>.top{display:flex!important}
@@ -626,6 +645,7 @@ let bossSpawned={earth:false,mars:false,nemesis:false};let finalBossDefeated=fal
 function spawnBoss(world,x){if(bossSpawned[world]||gameMode!=='campaign')return;bossSpawned[world]=true;const data={earth:{id:'bossEarth',name:'Titã da Floresta',hp:35,tier:0,color:'#72b94d'},mars:{id:'bossMars',name:'Colosso Rubro',hp:55,tier:2,color:'#e36b3e'},nemesis:{id:'bossNemesis',name:'Soberano de Nêmesis',hp:80,tier:3,color:'#b56cff'}}[world];soldiers.push({x:x+420,y:ground,dx:0,hp:data.hp,maxHp:data.hp,plasmaHits:0,plasmaShotsRequired:data.hp,tier:data.tier,skin:{body:data.color,armor:'#242333',helmet:data.color,visor:'#ffffff'},alive:true,waveId:-1,boss:true,bossId:data.id,bossName:data.name,face:-1,attackCooldown:30});toast('CHEFE: '+data.name+' apareceu!');}
 function reset(){bossSpawned={earth:false,mars:false,nemesis:false};finalBossDefeated=false;energy=100;life=6;maxLife=6;units=0;xp=0;upgradePoints=0;nextUpgradeLevel=5;plasmaDamage=0;player.speed=1.6;waves=[{id:0,x:460,tier:0,difficultyGroup:0,enemyCount:2}];shieldCharges=0;shieldTimer=0;lastShopGroup=0;weaponShotCounts={};weaponStocks={};ownedWeapons={};equippedWeapon=null;weaponAmmo=0;ammo=maxAmmo;reloadTimer=0;invuln=0;attack=0;plasmaCooldown=0;plasmaShots=[];enemyShots=[];weaponEffects=[];vortexBurst={remaining:0,delay:0,index:0};cameraX=0;distance=0;lastSpawn=0;player.x=105;player.y=ground;player.vy=0;player.onGround=true;player.face=1;crystals=[{x:230,y:365},{x:390,y:355},{x:560,y:365},{x:700,y:355}];soldiers=[{x:330,y:ground,dx:1,hp:2,alive:true,plasmaHits:0,plasmaShotsRequired:2,tier:0,skin:difficultyAt(0),waveId:0},{x:590,y:ground,dx:-.8,hp:2,alive:true,plasmaHits:0,plasmaShotsRequired:2,tier:0,skin:difficultyAt(0),waveId:0}];trees=[];for(let i=0;i<9;i++)trees.push({x:i*112+25,h:[205,292,172,310,225,185,300,210,275][i]});updateHud();$('end').style.display='none';$('shop').style.display='none'}
 function draw(){
+ ctx.setTransform(1,0,0,1,0,0);
  const lvl=Math.floor(distance/2000)+1,planet=gameMode==='free'?(freePlanet==='mars'?1:freePlanet==='nemesis'?2:0):(lvl>=80?2:lvl>=60?1:0);
  if(gameMode==='free'){
   const palettes={earth:{black:['#05070a','#242a31'],white:['#f7f9fb','#d5dce2']},mars:{black:['#160b08','#593024'],white:['#fff3eb','#dfb6a4']},nemesis:{black:['#090516','#38255c'],white:['#f8f3ff','#d5c2f2']}};const palette=palettes[freePlanet]||palettes.earth,[base,line]=palette[freeGridColor];
@@ -838,9 +858,15 @@ function beginCampaignWorld(){
  $('inventory').style.display='none';
  gamebox.classList.add('game-active');
  gamebox.style.display='flex';
+ gamebox.style.flexDirection='column';
+ gamebox.style.minHeight='500px';
+ gamebox.style.height='auto';
  gamebox.style.visibility='visible';
  gamebox.style.opacity='1';
  canvas.style.display='block';
+ canvas.style.width='100%';
+ canvas.style.height='auto';
+ canvas.style.flex='0 0 auto';
  canvas.style.visibility='visible';
  canvas.width=800;
  canvas.height=500;
