@@ -835,34 +835,27 @@ function beginCampaignWorld(){
  $('end').style.display='none';
  $('shop').style.display='none';
  $('upgrade').style.display='none';
- gamebox.style.display='block';
+ $('inventory').style.display='none';
+ gamebox.classList.add('game-active');
+ gamebox.style.display='flex';
  gamebox.style.visibility='visible';
  gamebox.style.opacity='1';
- gamebox.style.minHeight='500px';
- gamebox.classList.add('game-active');
  canvas.style.display='block';
  canvas.style.visibility='visible';
- canvas.style.position='relative';
- canvas.style.zIndex='1';
  canvas.width=800;
  canvas.height=500;
- try{
-  start('campaign');
-  draw();
-  gamebox.scrollIntoView({block:'center',behavior:'auto'});
- }catch(error){
-  running=false;
-  gameMode='campaign';
-  $('campaignComicPage').style.display='none';
-  $('start').style.display='none';
-  reset();
-  draw();
-  running=true;
-  requestAnimationFrame(update);
-  console.error('Erro ao iniciar campanha:',error);
- }
+ reset();
+ updateHud();
+ draw();
+ running=true;
+ gamebox.scrollIntoView({block:'center',behavior:'auto'});
+ requestAnimationFrame(update);
 }
-$('beginCampaign').addEventListener('click',beginCampaignWorld);
+$('beginCampaign').addEventListener('click',event=>{
+ event.preventDefault();
+ event.stopPropagation();
+ beginCampaignWorld();
+});
 $('backCampaignComic').addEventListener('click',()=>{$('campaignComicPage').style.display='none';$('mainMenu').style.display='grid'});
 $('resumeCampaign').addEventListener('click',resumeCampaignGame);
 $('restartCampaign').addEventListener('click',()=>{$('campaignPausePage').style.display='none';start('campaign')});
