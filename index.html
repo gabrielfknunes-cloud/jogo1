@@ -277,24 +277,10 @@ body{display:block;min-height:100dvh}
 }
 
 
-/* Mundo da campanha: garantir que o canvas tenha área visível e proporção correta */
-.gamebox.game-active{
- display:flex!important;
- flex-direction:column!important;
- min-height:500px!important;
- height:auto!important;
- background:#39aee5!important;
-}
-.gamebox.game-active>canvas{
- display:block!important;
- visibility:visible!important;
- flex:0 0 auto!important;
- width:100%!important;
- height:auto!important;
- min-height:0!important;
- aspect-ratio:8/5!important;
- background:#39aee5!important;
-}
+/* Garantia de renderização do mundo durante a campanha */
+.gamebox.game-active{display:flex!important;flex-direction:column!important;position:relative!important;min-height:0!important;height:auto!important;background:#39aee5!important}
+.gamebox.game-active>canvas{display:block!important;position:relative!important;z-index:5!important;visibility:visible!important;opacity:1!important;width:100%!important;height:auto!important;aspect-ratio:8/5!important;flex:none!important;max-height:none!important}
+.gamebox.game-active>#start{display:none!important}
 
 /* HUD visível somente durante partidas: campanha e jogo livre */
 .gamebox>.top{display:none!important}
@@ -857,17 +843,8 @@ function beginCampaignWorld(){
  $('upgrade').style.display='none';
  $('inventory').style.display='none';
  gamebox.classList.add('game-active');
- gamebox.style.display='flex';
- gamebox.style.flexDirection='column';
- gamebox.style.minHeight='500px';
- gamebox.style.height='auto';
- gamebox.style.visibility='visible';
- gamebox.style.opacity='1';
- canvas.style.display='block';
- canvas.style.width='100%';
- canvas.style.height='auto';
- canvas.style.flex='0 0 auto';
- canvas.style.visibility='visible';
+ gamebox.style.cssText+=';display:flex!important;flex-direction:column!important;position:relative!important;min-height:0!important;height:auto!important;visibility:visible!important;opacity:1!important;background:#39aee5!important;';
+ canvas.style.cssText+=';display:block!important;position:relative!important;z-index:5!important;visibility:visible!important;opacity:1!important;width:100%!important;height:auto!important;aspect-ratio:8/5!important;flex:none!important;max-height:none!important;';
  canvas.width=800;
  canvas.height=500;
  reset();
