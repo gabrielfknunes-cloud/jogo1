@@ -569,30 +569,30 @@ body{display:flex;align-items:center;justify-content:center;background:#07111b}
 #start .menu-shell{max-width:100%!important;max-height:100%!important}
 @media(max-width:820px),(max-height:520px){body{justify-content:flex-start;align-items:flex-start}.wrap{transform-origin:top left;transform:scale(min(calc(100vw / 800),calc(100vh / 500)));}}
 
-/* Somente a área de jogo fica em 600 x 300; menus e opções mantêm o tamanho normal */
+/* Área de jogo no tamanho indicado pela referência: 720 x 385; menus preservam o tamanho normal */
 .gamebox.game-active{
  position:fixed!important;
  left:50%!important;top:50%!important;
  transform:translate(-50%,-50%)!important;
- width:600px!important;height:300px!important;
- min-width:600px!important;min-height:300px!important;
- max-width:600px!important;max-height:300px!important;
+ width:720px!important;height:385px!important;
+ min-width:720px!important;min-height:385px!important;
+ max-width:720px!important;max-height:385px!important;
  display:block!important;overflow:hidden!important;
 }
 .gamebox.game-active>.top{display:none!important}
 .gamebox.game-active>canvas#game{
- display:block!important;width:600px!important;height:300px!important;
- min-width:600px!important;min-height:300px!important;
- max-width:600px!important;max-height:300px!important;
- aspect-ratio:2/1!important;object-fit:fill!important;flex:none!important;
+ display:block!important;width:720px!important;height:385px!important;
+ min-width:720px!important;min-height:385px!important;
+ max-width:720px!important;max-height:385px!important;
+ aspect-ratio:144/77!important;object-fit:fill!important;flex:none!important;
 }
 .gamebox.game-active>.overlay{
  position:absolute!important;inset:0!important;
- width:600px!important;height:300px!important;
- max-width:600px!important;max-height:300px!important;
+ width:720px!important;height:385px!important;
+ max-width:720px!important;max-height:385px!important;
 }
-@media(max-width:600px),(max-height:300px){
- .gamebox.game-active{transform:translate(-50%,-50%) scale(min(calc(100vw / 600),calc(100vh / 300)))!important}
+@media(max-width:720px),(max-height:385px){
+ .gamebox.game-active{transform:translate(-50%,-50%) scale(min(calc(100vw / 720),calc(100vh / 385)))!important}
 }
 </style></head><body><div class="wrap"><div class="gamebox"><div class="top"><div><h1>✦ EXPLORAÇÃO PELO UNIVERSO ✦</h1></div><div class="hud"><div class="pill">ENERGIA: <b id="energy">100</b>/100</div><div class="pill">UNIDADES: <b id="units">0</b></div><div class="pill">NÍVEL: <b id="xp">0</b> XP<div id="xpProgress"><div id="xpProgressFill"></div></div><small id="xpProgressText">0/100 XP</small></div><div class="pill">VIDA: <b id="life">3</b><div id="lifeProgress"><div id="lifeProgressFill"></div></div></div><div class="pill">DISTÂNCIA: <b id="distanceValue">0</b> m</div><div class="pill">MUNIÇÃO: <b id="ammo">12</b>/<span id="maxAmmo">12</span></div><div class="pill">MISSÃO: <b id="mission">Explore a região</b></div><select id="freePlanetSelect" class="free-planet-select" aria-label="Trocar planeta no jogo livre"><option value="earth">TERRA</option><option value="mars">MARTE</option><option value="nemesis">NÊMESIS</option></select><button class="fullscreen-btn" id="openShopBtn">LOJA</button><button class="fullscreen-btn" id="openInventoryBtn">INVENTÁRIO</button></div><canvas id="game" width="800" height="500"></canvas><div id="worldHud" aria-label="Status do personagem">
  <div class="metal-panel life-panel"><div class="life-heading"><span>LIFE</span><b id="worldLifeText">100 / 100</b></div><div class="life-segments"><div id="worldLifeFill"></div></div></div>
@@ -936,8 +936,8 @@ function beginCampaignWorld(){
  $('upgrade').style.display='none';
  $('inventory').style.display='none';
  gamebox.classList.add('game-active');
- gamebox.style.cssText+=';display:flex!important;flex-direction:column!important;position:relative!important;min-height:0!important;height:300px!important;width:600px!important;min-height:300px!important;max-height:300px!important;visibility:visible!important;opacity:1!important;background:#39aee5!important;';
- canvas.style.cssText+=';display:block!important;position:relative!important;z-index:5!important;visibility:visible!important;opacity:1!important;width:600px!important;height:300px!important;max-width:600px!important;max-height:300px!important;aspect-ratio:2/1!important;flex:none!important;';
+ gamebox.style.cssText+=';display:flex!important;flex-direction:column!important;position:relative!important;min-height:0!important;height:385px!important;width:720px!important;min-height:385px!important;max-height:385px!important;visibility:visible!important;opacity:1!important;background:#39aee5!important;';
+ canvas.style.cssText+=';display:block!important;position:relative!important;z-index:5!important;visibility:visible!important;opacity:1!important;width:720px!important;height:385px!important;max-width:720px!important;max-height:385px!important;aspect-ratio:144/77!important;flex:none!important;';
  canvas.width=800;
  canvas.height=500;
  reset();
