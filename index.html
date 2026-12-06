@@ -124,6 +124,10 @@ body{display:block;min-height:100dvh}
 }
 
 
+/* Mantém o tamanho original apenas da área jogável; menus e outras telas preservam suas dimensões */
+.gamebox.game-active{align-items:center!important;justify-content:center!important}
+.gamebox.game-active canvas{display:block;width:min(800px,100%)!important;height:auto!important;aspect-ratio:8/5!important;max-width:100%!important;max-height:none!important;object-fit:contain!important;flex:none!important}
+
 /* Visual limpo: sem moldura e com título cósmico */
 .gamebox{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent}
 .top{justify-content:center;text-align:center}
@@ -896,7 +900,7 @@ function beginCampaignWorld(){
  $('inventory').style.display='none';
  gamebox.classList.add('game-active');
  gamebox.style.cssText+=';display:flex!important;flex-direction:column!important;position:relative!important;min-height:0!important;height:auto!important;visibility:visible!important;opacity:1!important;background:#39aee5!important;';
- canvas.style.cssText+=';display:block!important;position:relative!important;z-index:5!important;visibility:visible!important;opacity:1!important;width:100%!important;height:auto!important;aspect-ratio:8/5!important;flex:none!important;max-height:none!important;';
+ canvas.style.cssText+=';display:block!important;position:relative!important;z-index:5!important;visibility:visible!important;opacity:1!important;width:min(800px,100%)!important;height:auto!important;aspect-ratio:8/5!important;flex:none!important;max-height:none!important;';
  canvas.width=800;
  canvas.height=500;
  reset();
