@@ -1756,7 +1756,60 @@ function draw() {
 
     if (game.started) {
         drawMinimap();
+        if (game.mode === 'SPACE') drawNextPlanetArrow();
     }
+}
+
+// Mostra uma seta apontando para o planeta desbloqueado mais próximo.
+function drawNextPlanetArrow() {
+    const available = PLANETS_DATA.filter(p => player.level >= p.requiredLevel);
+    if (!available.length) return;
+
+    const target = available
+        .filter(p => !game.currentPlanet || p.id !== game.currentPlanet.id)
+        .sort((a, b) =>
+            Math.hypot(a.x - player.x, a.y - player.y) -
+            Math.hypot(b.x - player.x, b.y - player.y)
+        )[0];
+    if (!target) return;
+
+    const dx = target.x - player.x;
+    const dy = target.y - player.y;
+    const angle = Math.atan2(dy, dx);
+    const distance = Math.hypot(dx, dy);
+    const edge = Math.min(width, height) * 0.34;
+    const ax = width / 2 + Math.cos(angle) * edge;
+    const ay = height / 2 + Math.sin(angle) * edge;
+
+    ctx.save();
+    ctx.translate(ax, ay);
+    ctx.rotate(angle);
+    ctx.shadowColor = '#00f3ff';
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = '#00f3ff';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(19, 0);
+    ctx.lineTo(-12, -11);
+    ctx.lineTo(-7, 0);
+    ctx.lineTo(-12, 11);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.font = 'bold 12px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#00f3ff';
+    ctx.shadowColor = '#000000';
+    ctx.shadowBlur = 5;
+    ctx.fillText('PRÓXIMO MUNDO: ' + target.name, ax, ay + 27);
+    ctx.font = '11px Arial';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('NÍVEL ' + target.requiredLevel + ' • ' + Math.round(distance) + ' m', ax, ay + 42);
+    ctx.restore();
 }
 
 function drawSpaceBackground() {
