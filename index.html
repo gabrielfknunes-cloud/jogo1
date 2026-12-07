@@ -38,6 +38,15 @@
             height: 100%;
             cursor: crosshair;
         }
+        #radarPanel.radar-expanded {
+            background: rgba(5, 12, 26, 0.96);
+            box-shadow: 0 0 24px rgba(0, 243, 255, 0.35);
+            border: 1px solid rgba(0, 243, 255, 0.75);
+        }
+        #radarPanel.radar-expanded #minimapCanvas {
+            width: 300px;
+            height: 300px;
+        }
         /* Efeito de brilho sci-fi */
         .glow-cyan {
             box-shadow: 0 0 15px rgba(0, 243, 255, 0.35), inset 0 0 10px rgba(0, 243, 255, 0.15);
@@ -377,9 +386,9 @@
             </div>
 
             <!-- Radar / Minimapa (Canto Superior Direito) -->
-            <div class="glass-panel rounded-xl p-1.5 flex flex-col items-center">
+            <div id="radarPanel" class="glass-panel rounded-xl p-1.5 flex flex-col items-center transition-all duration-200">
                 <canvas id="minimapCanvas" width="130" height="130" class="rounded-lg bg-slate-950/90 border border-cyan-500/30"></canvas>
-                <span class="text-[10px] font-sci text-cyan-400 mt-1 tracking-wider">RADAR TÁTICO</span>
+                <span id="radarLabel" class="text-[10px] font-sci text-cyan-400 mt-1 tracking-wider">RADAR TÁTICO [M]</span>
             </div>
         </div>
 
@@ -2187,6 +2196,15 @@ window.addEventListener('keydown', e => {
             document.getElementById('manualModal').classList.add('hidden');
         }
         return;
+    }
+
+    // Ampliar / reduzir radar [M]
+    if (e.code === 'KeyM' && !e.repeat) {
+        const radarExpanded = miniCanvas.width === 300;
+        miniCanvas.width = radarExpanded ? 130 : 300;
+        miniCanvas.height = radarExpanded ? 130 : 300;
+        document.getElementById('radarPanel').classList.toggle('radar-expanded', !radarExpanded);
+        document.getElementById('radarLabel').textContent = radarExpanded ? 'RADAR TÁTICO [M]' : 'RADAR AMPLIADO [M]';
     }
 
     // Troca de armas [1, 2, 3]
