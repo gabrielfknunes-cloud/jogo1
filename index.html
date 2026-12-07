@@ -697,6 +697,7 @@ const player = {
     artifacts: 0,
     weaponBonus: 0,
     shipSkin: '#1e3a8a',
+    shipModel: 'vanguard',
     alienSkin: '#10b981',
     // Armas e Combate
     weapon: 0, // 0: Plasma, 1: Sônico, 2: Antimatéria
@@ -1090,6 +1091,9 @@ const MARKET_ITEMS = [
  {id:'ship-blue',category:'NAVES',name:'Pintura Azul Nebular',desc:'Visual azul brilhante para a Vanguard-X.',price:140,kind:'ship',color:'#2563eb'},
  {id:'ship-gold',category:'NAVES',name:'Pintura Dourada Solar',desc:'Acabamento dourado para sua nave.',price:280,kind:'ship',color:'#f59e0b'},
  {id:'ship-red',category:'NAVES',name:'Pintura Rubi de Combate',desc:'Visual vermelho para a nave.',price:360,kind:'ship',color:'#dc2626'},
+ {id:'model-interceptor',category:'NAVES',name:'Nave Interceptora Specter',desc:'Modelo leve e estreito, com perfil de caça veloz.',price:650,kind:'shipModel',model:'interceptor'},
+ {id:'model-cruiser',category:'NAVES',name:'Nave Couraçada Bastion',desc:'Modelo largo e reforçado para exploradores.',price:900,kind:'shipModel',model:'cruiser'},
+ {id:'model-explorer',category:'NAVES',name:'Nave Exploradora Pathfinder',desc:'Modelo de exploração com asas abertas.',price:780,kind:'shipModel',model:'explorer'},
  {id:'skin-mint',category:'VISUAIS',name:'Skin Biofluorescente',desc:'Aparência verde-clara para Zyx.',price:160,kind:'alien',color:'#4ade80'},
  {id:'skin-violet',category:'VISUAIS',name:'Skin Cósmica Violeta',desc:'Aparência violeta para Zyx.',price:300,kind:'alien',color:'#c084fc'},
  {id:'skin-ice',category:'VISUAIS',name:'Skin Criogênica',desc:'Aparência azul-gelo para Zyx.',price:420,kind:'alien',color:'#7dd3fc'}
@@ -1103,7 +1107,7 @@ function renderMarket(type) {
  document.getElementById('marketCredits').textContent=player.credits;
  const list=document.getElementById('marketList'); list.innerHTML='';
  MARKET_ITEMS.filter(item=>type==='GERAL'||item.category===type).forEach(item=>{
-  const owned=item.kind==='ship'?player.shipSkin===item.color:item.kind==='alien'?player.alienSkin===item.color:false;
+  const owned=item.kind==='ship'?player.shipSkin===item.color:item.kind==='alien'?player.alienSkin===item.color:item.kind==='shipModel'?player.shipModel===item.model:false;
   const card=document.createElement('div'); card.className='bg-slate-900/90 border border-cyan-500/25 p-4 rounded-xl flex flex-col justify-between gap-3';
   const label=owned?'EQUIPADO':player.credits>=item.price?'COMPRAR':'CRÉDITOS INSUFICIENTES';
   card.innerHTML='<div><div class="font-sci font-bold text-cyan-300">'+item.name+'</div><p class="text-xs text-slate-300 mt-2">'+item.desc+'</p></div><div class="flex justify-between items-center gap-2"><span class="text-amber-400 font-bold">🪙 '+item.price+'</span><button class="btn-sci rounded-lg px-3 py-2 text-xs font-sci font-bold bg-gradient-to-r from-cyan-600 to-emerald-600 text-white disabled:opacity-40" '+(owned||player.credits<item.price?'disabled':'')+'>'+label+'</button></div>';
@@ -1115,6 +1119,7 @@ function buyMarketItem(item) {
  player.credits-=item.price;
  if(item.kind==='weapon')player.weaponBonus+=item.bonus;
  if(item.kind==='ship')player.shipSkin=item.color;
+ if(item.kind==='shipModel')player.shipModel=item.model;
  if(item.kind==='alien')player.alienSkin=item.color;
  sfx.pickup(); showToast(item.name+' adquirido!','text-emerald-300');
  renderMarket(game.currentPlanet?game.currentPlanet.marketType:'GERAL'); updateHUD();
@@ -1865,10 +1870,15 @@ function drawPlayer() {
         ctx.strokeStyle = '#00f3ff';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.moveTo(28, 0);
-        ctx.lineTo(-18, -22);
-        ctx.lineTo(-10, 0);
-        ctx.lineTo(-18, 22);
+        if (player.shipModel === 'interceptor') {
+            ctx.moveTo(34, 0); ctx.lineTo(-20, -12); ctx.lineTo(-10, 0); ctx.lineTo(-20, 12);
+        } else if (player.shipModel === 'cruiser') {
+            ctx.moveTo(25, 0); ctx.lineTo(8, -25); ctx.lineTo(-22, -22); ctx.lineTo(-12, 0); ctx.lineTo(-22, 22); ctx.lineTo(8, 25);
+        } else if (player.shipModel === 'explorer') {
+            ctx.moveTo(30, 0); ctx.lineTo(0, -28); ctx.lineTo(-18, -16); ctx.lineTo(-8, 0); ctx.lineTo(-18, 16); ctx.lineTo(0, 28);
+        } else {
+            ctx.moveTo(28, 0); ctx.lineTo(-18, -22); ctx.lineTo(-10, 0); ctx.lineTo(-18, 22);
+        }
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
