@@ -1063,7 +1063,7 @@ function fireWeapon() {
     const dmgMult = 1 + (player.upgrades.damage - 1) * 0.25;
     const worldMouseX = mouse.x + game.camera.x - width / 2;
     const worldMouseY = mouse.y + game.camera.y - height / 2;
-    const aimAngle = Math.atan2(worldMouseY - player.y, worldMouseX - player.x);
+    const aimAngle = mobileShoot ? player.angle : Math.atan2(worldMouseY - player.y, worldMouseX - player.x);
     player.angle = aimAngle;
 
     if (player.weapon === 0) {
@@ -1223,6 +1223,8 @@ function update(dt) {
     if (keys['KeyS'] || keys['ArrowDown']) moveY += 1;
     if (keys['KeyA'] || keys['ArrowLeft']) moveX -= 1;
     if (keys['KeyD'] || keys['ArrowRight']) moveX += 1;
+    moveX += mobileMoveX;
+    moveY += mobileMoveY;
 
     if (moveX !== 0 || moveY !== 0) {
         const len = Math.hypot(moveX, moveY);
@@ -1288,13 +1290,22 @@ function update(dt) {
         });
     }
 
-    // Rotação apontando para o mouse
-    const worldMouseX = mouse.x + game.camera.x - width / 2;
-    const worldMouseY = mouse.y + game.camera.y - height / 2;
-    player.angle = Math.atan2(worldMouseY - player.y, worldMouseX - player.x);
+    // Mira automática no inimigo mais próximo durante o disparo pelo celular.
+    if (mobileShoot && enemies.length) {
+        let target = enemies[0], nearest = Infinity;
+        for (const enemy of enemies) {
+            const d = Math.hypot(enemy.x - player.x, enemy.y - player.y);
+            if (d < nearest) { nearest = d; target = enemy; }
+        }
+        player.angle = Math.atan2(target.y - player.y, target.x - player.x);
+    } else if (!('ontouchstart' in window)) {
+        const worldMouseX = mouse.x + game.camera.x - width / 2;
+        const worldMouseY = mouse.y + game.camera.y - height / 2;
+        player.angle = Math.atan2(worldMouseY - player.y, worldMouseX - player.x);
+    }
 
     // Disparo contínuo
-    if (mouse.down || keys['Space']) {
+    if (mouse.down || keys['Space'] || mobileShoot) {
         fireWeapon();
     }
 
@@ -2215,6 +2226,7 @@ document.getElementById('btnStartGame').addEventListener('click', () => {
     document.getElementById('startScreen').classList.add('hidden');
     document.getElementById('gameHUD').classList.remove('hidden');
     game.started = true;
+    document.getElementById('mobileControls').classList.add('active');
     populateSpace();
     updateHUD();
     showToast('Explore o espaço e pouse nos 4 planetas usando [E]!', 'text-cyan-300');
