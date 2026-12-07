@@ -648,7 +648,7 @@ const PLANETS_DATA = [
 ];
 
 // --- PLANETAS PROCEDURAIS E ESTAÇÕES COMERCIAIS ---
-const EXTRA_PLANET_NAMES = ['VORAX','ELYSIUM','THALASSA','MORVANE','AURELION','NEXARA','DRAVOS','PELAGUS','ORIONIS','VELKOR','SIRYON','KALDARA','MYR','OBLIVION','TERRA NOVA','ZEPHYR','ARKON','LUMEN','VANTH','CRONOS','NIVARA','PYRUS','SOLARA','UMBRA','TITANIS','AETHRA','KORVUS','NEBULON','XANTHE','RHEA','DUSKAR','LYRIA','MALACHOR','QUORUM','VIREN','ASTRA'];
+const EXTRA_PLANET_NAMES = ['VORAX','ELYSIUM','THALASSA','MORVANE','AURELION','NEXARA','DRAVOS','PELAGUS','ORIONIS','VELKOR','SIRYON','KALDARA','MYR','OBLIVION','TERRA NOVA','ZEPHYR','ARKON','LUMEN','VANTH'];
 const PLANET_PALETTES = [
  ['#22c55e','#14532d','#071b12','#123d27','Predador','#84cc16','GUARDIÃO VERDE','#a3e635'],
  ['#38bdf8','#075985','#061725','#10364d','Rastejante Glacial','#7dd3fc','TITÃ DO GELO','#bae6fd'],
@@ -670,6 +670,9 @@ const MARKET_PLANETS = [
  {id:'market-central',name:'NEXUS CENTRAL',subtitle:'Capital comercial • Comércio geral',x:-8500,y:-5200,radius:145,colorMain:'#2dd4bf',colorSec:'#115e59',groundBg:'#041a19',groundGrid:'#0d4540',market:true,marketType:'GERAL'}
 ];
 MARKET_PLANETS.forEach(p=>PLANETS_DATA.push({...p,cleared:true}));
+
+// 27 planetas no total, incluindo as 4 estações comerciais.
+PLANETS_DATA.forEach((planet,index)=>{ planet.requiredLevel = 1 + Math.floor(index / 3); });
 
 // --- ESTADO PRINCIPAL DO JOGO ---
 const game = {
@@ -916,6 +919,13 @@ function gainXP(amount) {
     }
 }
 
+function planetDifficulty(planet) {
+    return 1 + Math.max(0, (planet?.requiredLevel || 1) - 1) * 0.22;
+}
+function marketItemPrice(item, planet = game.currentPlanet) {
+    return Math.round(item.price * (1 + Math.max(0, (planet?.requiredLevel || 1) - 1) * 0.18));
+}
+
 // --- GERAÇÃO ALEATÓRIA DE UM NOVO UNIVERSO ---
 function generateRandomWorld() {
     const placed = [];
@@ -991,9 +1001,9 @@ function spawnEnemyNearPlayer() {
         enemies.push({
             x: ex, y: ey, vx: 0, vy: 0, angle: 0,
             radius: 20,
-            hp: 65 + player.level * 10,
-            maxHp: 65 + player.level * 10,
-            speed: 135, damage: 12,
+            hp: Math.round((65 + p.requiredLevel * 18) * planetDifficulty(p)),
+            maxHp: Math.round((65 + p.requiredLevel * 18) * planetDifficulty(p)),
+            speed: 115 + p.requiredLevel * 4, damage: Math.round(10 * planetDifficulty(p)),
             fireTimer: Math.random() * 2,
             type: 'ALIEN_BEAST',
             name: p.enemyName, color: p.enemyColor,
@@ -1063,6 +1073,10 @@ function populateSpace() {
 }
 
 function enterPlanet(planet) {
+    if (player.level < planet.requiredLevel) {
+        showToast(`NÍVEL INSUFICIENTE! ${planet.name} exige nível ${planet.requiredLevel}. Seu nível: ${player.level}.`, 'text-rose-400');
+        return;
+    }
     game.mode = 'PLANET';
     game.currentPlanet = planet;
     bullets = [];
@@ -1077,6 +1091,8 @@ function enterPlanet(planet) {
     player.y = 430;
     player.vx = 0;
     player.vy = 0;
+
+    const difficulty = planetDifficulty(planet);
 
     // NPC Comerciante/Cientista Aliado perto da área de pouso
     if (planet.market) {
@@ -1128,10 +1144,10 @@ function enterPlanet(planet) {
             vy: 0,
             angle: 0,
             radius: 20,
-            hp: 65 + player.level * 10,
-            maxHp: 65 + player.level * 10,
-            speed: 135,
-            damage: 12,
+            hp: Math.round((65 + planet.requiredLevel * 18) * difficulty),
+            maxHp: Math.round((65 + planet.requiredLevel * 18) * difficulty),
+            speed: 115 + planet.requiredLevel * 4,
+            damage: Math.round(10 * difficulty),
             fireTimer: Math.random() * 2,
             type: 'ALIEN_BEAST',
             name: planet.enemyName,
@@ -1149,10 +1165,10 @@ function enterPlanet(planet) {
             vy: 0,
             angle: Math.PI / 2,
             radius: 44,
-            hp: 420 + player.level * 40,
-            maxHp: 420 + player.level * 40,
-            speed: 95,
-            damage: 22,
+            hp: Math.round((360 + planet.requiredLevel * 75) * difficulty),
+            maxHp: Math.round((360 + planet.requiredLevel * 75) * difficulty),
+            speed: 85 + planet.requiredLevel * 3,
+            damage: Math.round(18 * difficulty),
             fireTimer: 1.2,
             type: 'BOSS',
             name: planet.bossName,
@@ -1207,14 +1223,15 @@ function renderMarket(type) {
  MARKET_ITEMS.filter(item=>type==='GERAL'||item.category===type).forEach(item=>{
   const owned=item.kind==='ship'?player.shipSkin===item.color:item.kind==='alien'?player.alienSkin===item.color:item.kind==='shipModel'?player.shipModel===item.model:false;
   const card=document.createElement('div'); card.className='bg-slate-900/90 border border-cyan-500/25 p-4 rounded-xl flex flex-col justify-between gap-3';
-  const label=owned?'EQUIPADO':player.credits>=item.price?'COMPRAR':'CRÉDITOS INSUFICIENTES';
-  card.innerHTML='<div><div class="font-sci font-bold text-cyan-300">'+item.name+'</div><p class="text-xs text-slate-300 mt-2">'+item.desc+'</p></div><div class="flex justify-between items-center gap-2"><span class="text-amber-400 font-bold">🪙 '+item.price+'</span><button class="btn-sci rounded-lg px-3 py-2 text-xs font-sci font-bold bg-gradient-to-r from-cyan-600 to-emerald-600 text-white disabled:opacity-40" '+(owned||player.credits<item.price?'disabled':'')+'>'+label+'</button></div>';
+  const label=owned?'EQUIPADO':player.credits>=price?'COMPRAR':'CRÉDITOS INSUFICIENTES';
+  card.innerHTML='<div><div class="font-sci font-bold text-cyan-300">'+item.name+'</div><p class="text-xs text-slate-300 mt-2">'+item.desc+'</p></div><div class="flex justify-between items-center gap-2"><span class="text-amber-400 font-bold">🪙 '+price+'</span><button class="btn-sci rounded-lg px-3 py-2 text-xs font-sci font-bold bg-gradient-to-r from-cyan-600 to-emerald-600 text-white disabled:opacity-40" '+(owned||player.credits<price?'disabled':'')+'>'+label+'</button></div>';
   card.querySelector('button').addEventListener('click',()=>buyMarketItem(item)); list.appendChild(card);
  });
 }
 function buyMarketItem(item) {
- if(player.credits<item.price)return;
- player.credits-=item.price;
+  const price=marketItemPrice(item);
+  if(player.credits<price)return;
+  player.credits-=price;
  if(item.kind==='weapon')player.weaponBonus+=item.bonus;
  if(item.kind==='ship')player.shipSkin=item.color;
  if(item.kind==='shipModel')player.shipModel=item.model;
@@ -1682,7 +1699,9 @@ function checkContextualInteraction() {
         for (const planet of PLANETS_DATA) {
             if (Math.hypot(player.x - planet.x, player.y - planet.y) < planet.radius + 55) {
                 activeInteractable = { type: 'LAND', planet };
-                prompt.textContent = `Pressione [E] para pousar em ${planet.name} (${planet.subtitle})`;
+                prompt.textContent = player.level >= planet.requiredLevel
+                    ? `[E] Pousar: ${planet.name} • Requer nível ${planet.requiredLevel}`
+                    : `BLOQUEADO: ${planet.name} • Requer nível ${planet.requiredLevel} (seu nível: ${player.level})`;
                 prompt.classList.remove('hidden');
                 return;
             }
