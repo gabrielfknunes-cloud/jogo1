@@ -957,7 +957,7 @@ function spawnEnemyNearPlayer() {
             xpReward: isHeavy ? 55 : 25,
             creditReward: isHeavy ? 35 : 15
         });
-    } else if (game.currentPlanet) {
+    } else if (game.currentPlanet && !game.currentPlanet.cleared) {
         do {
             ex = player.x + (Math.random() - 0.5) * 1250;
             ey = player.y + (Math.random() - 0.5) * 1250;
@@ -1090,8 +1090,8 @@ function enterPlanet(planet) {
         });
     }
 
-    // Inimigos nativos do planeta
-    for (let i = 0; i < 20; i++) {
+    // Inimigos nativos só aparecem enquanto o guardião do planeta não foi derrotado.
+    if (!planet.cleared) for (let i = 0; i < 20; i++) {
         let ex, ey;
         do {
             ex = (Math.random() - 0.5) * (game.planetWorldSize - 260);
