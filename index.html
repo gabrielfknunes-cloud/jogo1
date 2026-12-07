@@ -727,6 +727,8 @@ const player = {
 let bullets = [];
 let enemies = [];
 let asteroids = [];
+let enemyRespawnTimers = [];
+let asteroidRespawnTimers = [];
 let pickups = [];
 let particles = [];
 let floatingTexts = [];
@@ -915,16 +917,80 @@ function gainXP(amount) {
 }
 
 // --- POPULAÇÃO DO MUNDO ESPACIAL E PLANETÁRIO ---
+function spawnAsteroidNearPlayer() {
+    let ax, ay;
+    do {
+        ax = player.x + (Math.random() - 0.5) * 9000;
+        ay = player.y + (Math.random() - 0.5) * 9000;
+    } while (Math.hypot(ax - player.x, ay - player.y) < 700);
+    asteroids.push({
+        x: ax, y: ay,
+        vx: (Math.random() - 0.5) * 25,
+        vy: (Math.random() - 0.5) * 25,
+        radius: Math.random() * 24 + 18,
+        hp: 45,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 1.2
+    });
+}
+
+function spawnEnemyNearPlayer() {
+    let ex, ey;
+    if (game.mode === 'SPACE') {
+        do {
+            ex = player.x + (Math.random() - 0.5) * 10000;
+            ey = player.y + (Math.random() - 0.5) * 10000;
+        } while (Math.hypot(ex - player.x, ey - player.y) < 650);
+        const isHeavy = Math.random() < 0.25;
+        enemies.push({
+            x: ex, y: ey, vx: 0, vy: 0,
+            angle: Math.random() * Math.PI * 2,
+            radius: isHeavy ? 28 : 19,
+            hp: isHeavy ? 130 : 55,
+            maxHp: isHeavy ? 130 : 55,
+            speed: isHeavy ? 115 : 175,
+            damage: isHeavy ? 18 : 10,
+            fireTimer: Math.random() * 2,
+            type: isHeavy ? 'CRUISER' : 'PIRATE',
+            name: isHeavy ? 'Cruzador Pirata' : 'Caça Pirata',
+            color: isHeavy ? '#f43f5e' : '#fb923c',
+            xpReward: isHeavy ? 55 : 25,
+            creditReward: isHeavy ? 35 : 15
+        });
+    } else if (game.currentPlanet) {
+        do {
+            ex = player.x + (Math.random() - 0.5) * 1250;
+            ey = player.y + (Math.random() - 0.5) * 1250;
+        } while (Math.hypot(ex - player.x, ey - player.y) < 350 ||
+                 Math.abs(ex) > game.planetWorldSize / 2 - 80 ||
+                 Math.abs(ey) > game.planetWorldSize / 2 - 80);
+        const p = game.currentPlanet;
+        enemies.push({
+            x: ex, y: ey, vx: 0, vy: 0, angle: 0,
+            radius: 20,
+            hp: 65 + player.level * 10,
+            maxHp: 65 + player.level * 10,
+            speed: 135, damage: 12,
+            fireTimer: Math.random() * 2,
+            type: 'ALIEN_BEAST',
+            name: p.enemyName, color: p.enemyColor,
+            xpReward: 30, creditReward: 18
+        });
+    }
+}
+
 function populateSpace() {
     enemies = [];
     asteroids = [];
+    enemyRespawnTimers = [];
+    asteroidRespawnTimers = [];
     pickups = [];
     bullets = [];
     planetObstacles = [];
     merchantNPC = null;
 
     // Gerar Asteroides ricos em minerais
-    for (let i = 0; i < 45; i++) {
+    for (let i = 0; i < 70; i++) {
         let ax, ay;
         do {
             ax = player.x + (Math.random() - 0.5) * 9000;
@@ -944,7 +1010,7 @@ function populateSpace() {
     }
 
     // Gerar Piratas Espaciais e Sentinelas
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 28; i++) {
         let ex, ey;
         do {
             ex = player.x + (Math.random() - 0.5) * 10000;
@@ -1025,7 +1091,7 @@ function enterPlanet(planet) {
     }
 
     // Inimigos nativos do planeta
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 20; i++) {
         let ex, ey;
         do {
             ex = (Math.random() - 0.5) * (game.planetWorldSize - 260);
@@ -1419,6 +1485,7 @@ function update(dt) {
                             spawnParticles(ast.x, ast.y, '#cbd5e1', 15, 140);
                             pickups.push({ x: ast.x, y: ast.y, type: Math.random() < 0.4 ? 'CRYSTAL' : 'CREDIT', value: 12 });
                             asteroids.splice(j, 1);
+                            asteroidRespawnTimers.push(5);
                         }
                         hit = true;
                         break;
@@ -1457,17 +1524,36 @@ function update(dt) {
         }
     }
 
-    // --- ATUALIZAR ASTEROIDES ---
+    // --- ATUALIZAR ASTEROIDES E REAPARECIMENTO ---
     asteroids.forEach(ast => {
         ast.x += ast.vx * dt;
         ast.y += ast.vy * dt;
         ast.rot += ast.rotSpeed * dt;
     });
 
+    // Cada asteroide destruído retorna após 5 segundos.
+    for (let i = asteroidRespawnTimers.length - 1; i >= 0; i--) {
+        asteroidRespawnTimers[i] -= dt;
+        if (asteroidRespawnTimers[i] <= 0 && game.mode === 'SPACE') {
+            spawnAsteroidNearPlayer();
+            asteroidRespawnTimers.splice(i, 1);
+        }
+    }
+
+    // Inimigos derrotados reaparecem após 5 segundos.
+    for (let i = enemyRespawnTimers.length - 1; i >= 0; i--) {
+        enemyRespawnTimers[i] -= dt;
+        if (enemyRespawnTimers[i] <= 0) {
+            spawnEnemyNearPlayer();
+            enemyRespawnTimers.splice(i, 1);
+        }
+    }
+
     // --- ATUALIZAR INIMIGOS E IA ---
     for (let i = enemies.length - 1; i >= 0; i--) {
         const en = enemies[i];
         if (en.hp <= 0) {
+            if (en.type !== 'BOSS') enemyRespawnTimers.push(5);
             enemies.splice(i, 1);
             continue;
         }
@@ -2108,11 +2194,35 @@ function drawMinimap() {
         miniCtx.fill();
     });
 
-    // Jogador no radar
+    // Marcador do jogador: nave apontada pela direção atual ou alienígena no planeta.
+    const px = cx + player.x * scale;
+    const py = cy + player.y * scale;
+    miniCtx.save();
+    miniCtx.translate(px, py);
+    miniCtx.rotate(player.angle);
     miniCtx.fillStyle = '#00ff88';
-    miniCtx.beginPath();
-    miniCtx.arc(cx + player.x * scale, cy + player.y * scale, 3.5, 0, Math.PI * 2);
-    miniCtx.fill();
+    miniCtx.strokeStyle = '#ffffff';
+    miniCtx.lineWidth = 1.5;
+    if (game.mode === 'SPACE') {
+        miniCtx.beginPath();
+        miniCtx.moveTo(9, 0);
+        miniCtx.lineTo(-6, -5);
+        miniCtx.lineTo(-3, 0);
+        miniCtx.lineTo(-6, 5);
+        miniCtx.closePath();
+        miniCtx.fill();
+        miniCtx.stroke();
+    } else {
+        // Silhueta simples do alienígena vista no radar.
+        miniCtx.beginPath();
+        miniCtx.arc(0, 0, 5, 0, Math.PI * 2);
+        miniCtx.fill();
+        miniCtx.beginPath();
+        miniCtx.arc(0, -6, 3, 0, Math.PI * 2);
+        miniCtx.fill();
+        miniCtx.stroke();
+    }
+    miniCtx.restore();
 }
 
 // --- ATUALIZAÇÃO DA HUD HTML ---
