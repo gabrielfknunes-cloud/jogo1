@@ -90,7 +90,25 @@
         .animate-hero {
             animation: pulseSlow 4s infinite ease-in-out;
         }
-    </style>
+    
+        /* Controles touch: ficam visíveis em telas de celular */
+        .mobile-controls { display:none; position:fixed; inset:0; z-index:80; pointer-events:none; touch-action:none; }
+        .mobile-controls.active { display:block !important; }
+        .mobile-pad { position:absolute; bottom:max(22px, env(safe-area-inset-bottom)); width:132px; height:132px; border-radius:50%; border:3px solid rgba(0,243,255,.72); background:rgba(8,20,38,.68); box-shadow:0 0 24px rgba(0,243,255,.28), inset 0 0 18px rgba(0,243,255,.16); pointer-events:auto; touch-action:none; }
+        .mobile-stick { position:absolute; width:58px; height:58px; left:34px; top:34px; border-radius:50%; border:2px solid #9ff8ff; background:linear-gradient(145deg,rgba(0,243,255,.9),rgba(8,80,110,.95)); box-shadow:0 0 18px rgba(0,243,255,.65); pointer-events:none; }
+        .mobile-fire { position:absolute; bottom:max(44px, calc(env(safe-area-inset-bottom) + 18px)); width:94px; height:94px; border-radius:50%; border:3px solid rgba(255,110,145,.95); background:radial-gradient(circle,rgba(255,70,110,.96),rgba(100,12,45,.95)); color:white; font:900 13px Orbitron,sans-serif; letter-spacing:1px; box-shadow:0 0 26px rgba(255,42,95,.55),inset 0 0 12px rgba(255,255,255,.2); pointer-events:auto; touch-action:none; }
+        .mobile-controls:not(.swapped) .mobile-pad { left:18px; }
+        .mobile-controls:not(.swapped) .mobile-fire { right:22px; }
+        .mobile-controls.swapped .mobile-pad { left:auto; right:18px; }
+        .mobile-controls.swapped .mobile-fire { right:auto; left:22px; }
+        .mobile-controls button { -webkit-tap-highlight-color:transparent; user-select:none; }
+        .mobile-settings { position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(0,0,0,.82); }
+        .mobile-settings.open { display:flex !important; }
+        @media (max-width: 900px), (pointer:coarse) {
+            .mobile-controls.active { display:block !important; }
+            #btnMobileSettings { display:inline-flex !important; }
+        }
+\n    </style>
 </head>
 <body class="relative w-full h-full">
 
@@ -2226,7 +2244,7 @@ document.getElementById('btnStartGame').addEventListener('click', () => {
     document.getElementById('startScreen').classList.add('hidden');
     document.getElementById('gameHUD').classList.remove('hidden');
     game.started = true;
-    document.getElementById('mobileControls').classList.add('active');
+    document.getElementById('mobileControls').classList.add('active');\n    applyMobileControlLayout();
     populateSpace();
     updateHUD();
     showToast('Explore o espaço e pouse nos 4 planetas usando [E]!', 'text-cyan-300');
