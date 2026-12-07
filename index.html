@@ -680,7 +680,7 @@ const game = {
     paused: false,
     mode: 'SPACE', // 'SPACE' ou 'PLANET'
     currentPlanet: null,
-    worldRadius: 950000,
+    worldRadius: 480000,
     planetWorldSize: 1600,
     camera: { x: 0, y: 0 },
     shake: 0,
@@ -934,13 +934,13 @@ function generateRandomWorld() {
         let x = 0, y = 0, tries = 0;
         do {
             const angle = Math.random() * Math.PI * 2;
-            const distance = 18000 + Math.random() * (safeRadius - 18000);
+            const distance = 9000 + Math.random() * (safeRadius - 9000);
             x = Math.cos(angle) * distance;
             y = Math.sin(angle) * distance;
             tries++;
         } while (tries < 500 && (
-            Math.hypot(x, y) < 16000 ||
-            placed.some(pos => Math.hypot(x - pos.x, y - pos.y) < 26000)
+            Math.hypot(x, y) < 9000 ||
+            placed.some(pos => Math.hypot(x - pos.x, y - pos.y) < 15000)
         ));
         planet.x = x;
         planet.y = y;
