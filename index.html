@@ -90,25 +90,7 @@
         .animate-hero {
             animation: pulseSlow 4s infinite ease-in-out;
         }
-    
-        /* Controles touch: ficam visíveis em telas de celular */
-        .mobile-controls { display:none; position:fixed; inset:0; z-index:80; pointer-events:none; touch-action:none; }
-        .mobile-controls.active { display:block !important; }
-        .mobile-pad { position:absolute; bottom:max(22px, env(safe-area-inset-bottom)); width:132px; height:132px; border-radius:50%; border:3px solid rgba(0,243,255,.72); background:rgba(8,20,38,.68); box-shadow:0 0 24px rgba(0,243,255,.28), inset 0 0 18px rgba(0,243,255,.16); pointer-events:auto; touch-action:none; }
-        .mobile-stick { position:absolute; width:58px; height:58px; left:34px; top:34px; border-radius:50%; border:2px solid #9ff8ff; background:linear-gradient(145deg,rgba(0,243,255,.9),rgba(8,80,110,.95)); box-shadow:0 0 18px rgba(0,243,255,.65); pointer-events:none; }
-        .mobile-fire { position:absolute; bottom:max(44px, calc(env(safe-area-inset-bottom) + 18px)); width:94px; height:94px; border-radius:50%; border:3px solid rgba(255,110,145,.95); background:radial-gradient(circle,rgba(255,70,110,.96),rgba(100,12,45,.95)); color:white; font:900 13px Orbitron,sans-serif; letter-spacing:1px; box-shadow:0 0 26px rgba(255,42,95,.55),inset 0 0 12px rgba(255,255,255,.2); pointer-events:auto; touch-action:none; }
-        .mobile-controls:not(.swapped) .mobile-pad { left:18px; }
-        .mobile-controls:not(.swapped) .mobile-fire { right:22px; }
-        .mobile-controls.swapped .mobile-pad { left:auto; right:18px; }
-        .mobile-controls.swapped .mobile-fire { right:auto; left:22px; }
-        .mobile-controls button { -webkit-tap-highlight-color:transparent; user-select:none; }
-        .mobile-settings { position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(0,0,0,.82); }
-        .mobile-settings.open { display:flex !important; }
-        @media (max-width: 900px), (pointer:coarse) {
-            .mobile-controls.active { display:block !important; }
-            #btnMobileSettings { display:inline-flex !important; }
-        }
-\n    </style>
+    </style>
 </head>
 <body class="relative w-full h-full">
 
@@ -239,26 +221,7 @@
         </div>
     </div>
 
-
-    <!-- CONTROLES TOUCH PARA CELULAR -->
-    <div id="mobileControls" class="mobile-controls" aria-label="Controles para celular">
-        <div id="mobileJoystick" class="mobile-pad"><div id="mobileStick" class="mobile-stick"></div></div>
-        <button id="mobileFire" class="mobile-fire" type="button">ATIRAR</button>
-    </div>
-
-    <!-- CONFIGURAÇÃO DOS CONTROLES MOBILE -->
-    <div id="mobileSettings" class="mobile-settings">
-        <div class="glass-panel glow-cyan rounded-2xl p-5 w-full max-w-sm">
-            <h2 class="font-sci text-cyan-300 text-lg font-bold mb-3">CONTROLES DO CELULAR</h2>
-            <p class="text-slate-300 text-sm mb-4">Escolha em qual lado ficam os controles de movimento e disparo.</p>
-            <div class="flex gap-3">
-                <button id="layoutDefault" class="btn-sci flex-1 rounded-xl p-3 bg-cyan-500/20 border border-cyan-400 text-cyan-200 font-bold text-xs">JOYSTICK ESQUERDA<br>ATIRAR DIREITA</button>
-                <button id="layoutSwapped" class="btn-sci flex-1 rounded-xl p-3 bg-purple-500/20 border border-purple-400 text-purple-200 font-bold text-xs">ATIRAR ESQUERDA<br>JOYSTICK DIREITA</button>
-            </div>
-            <button id="closeMobileSettings" class="btn-sci mt-4 w-full rounded-xl p-3 bg-slate-800 text-white font-bold">FECHAR</button>
-        </div>
-    </div>
-\n    <!-- MODAL DO MANUAL COMPLETO (FUNCIONALIDADES, PLANETAS, INIMIGOS, ARMAS) -->
+    <!-- MODAL DO MANUAL COMPLETO (FUNCIONALIDADES, PLANETAS, INIMIGOS, ARMAS) -->
     <div id="manualModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
         <div class="glass-panel glow-cyan rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden">
             <div class="p-4 sm:p-5 border-b border-cyan-500/30 flex justify-between items-center bg-slate-900/90">
@@ -398,7 +361,6 @@
 
                 <!-- Botões de Ação Rápida -->
                 <div class="flex items-center gap-2">
-                    <button id="btnMobileSettings" class="btn-sci glass-panel px-3 py-1.5 rounded-lg text-xs font-sci font-bold text-cyan-300">📱 CONTROLES</button>
                     <button id="btnOpenUpgrade" class="btn-sci glass-panel px-3 py-1.5 rounded-lg text-xs font-sci font-bold text-amber-300 border-amber-400/50 hover:bg-amber-950/50">
                         ⚙️ UPGRADES [U]
                     </button>
@@ -727,9 +689,6 @@ let landedShipPos = { x: 0, y: 0 };
 // Controles de Input
 const keys = {};
 const mouse = { x: width / 2, y: height / 2, down: false };
-let mobileMoveX = 0, mobileMoveY = 0, mobileShoot = false;
-let mobileJoystickPointer = null;
-let mobileControlsSwapped = localStorage.getItem('xenoMobileControlsSwapped') === 'true';
 
 // --- INICIALIZAÇÃO DE ESTRELAS DE FUNDO ---
 function initStars() {
@@ -1081,7 +1040,7 @@ function fireWeapon() {
     const dmgMult = 1 + (player.upgrades.damage - 1) * 0.25;
     const worldMouseX = mouse.x + game.camera.x - width / 2;
     const worldMouseY = mouse.y + game.camera.y - height / 2;
-    const aimAngle = mobileShoot ? player.angle : Math.atan2(worldMouseY - player.y, worldMouseX - player.x);
+    const aimAngle = Math.atan2(worldMouseY - player.y, worldMouseX - player.x);
     player.angle = aimAngle;
 
     if (player.weapon === 0) {
@@ -1241,8 +1200,6 @@ function update(dt) {
     if (keys['KeyS'] || keys['ArrowDown']) moveY += 1;
     if (keys['KeyA'] || keys['ArrowLeft']) moveX -= 1;
     if (keys['KeyD'] || keys['ArrowRight']) moveX += 1;
-    moveX += mobileMoveX;
-    moveY += mobileMoveY;
 
     if (moveX !== 0 || moveY !== 0) {
         const len = Math.hypot(moveX, moveY);
@@ -1308,22 +1265,13 @@ function update(dt) {
         });
     }
 
-    // Mira automática no inimigo mais próximo durante o disparo pelo celular.
-    if (mobileShoot && enemies.length) {
-        let target = enemies[0], nearest = Infinity;
-        for (const enemy of enemies) {
-            const d = Math.hypot(enemy.x - player.x, enemy.y - player.y);
-            if (d < nearest) { nearest = d; target = enemy; }
-        }
-        player.angle = Math.atan2(target.y - player.y, target.x - player.x);
-    } else if (!('ontouchstart' in window)) {
-        const worldMouseX = mouse.x + game.camera.x - width / 2;
-        const worldMouseY = mouse.y + game.camera.y - height / 2;
-        player.angle = Math.atan2(worldMouseY - player.y, worldMouseX - player.x);
-    }
+    // Rotação apontando para o mouse
+    const worldMouseX = mouse.x + game.camera.x - width / 2;
+    const worldMouseY = mouse.y + game.camera.y - height / 2;
+    player.angle = Math.atan2(worldMouseY - player.y, worldMouseX - player.x);
 
     // Disparo contínuo
-    if (mouse.down || keys['Space'] || mobileShoot) {
+    if (mouse.down || keys['Space']) {
         fireWeapon();
     }
 
@@ -2244,7 +2192,6 @@ document.getElementById('btnStartGame').addEventListener('click', () => {
     document.getElementById('startScreen').classList.add('hidden');
     document.getElementById('gameHUD').classList.remove('hidden');
     game.started = true;
-    document.getElementById('mobileControls').classList.add('active');\n    applyMobileControlLayout();
     populateSpace();
     updateHUD();
     showToast('Explore o espaço e pouse nos 4 planetas usando [E]!', 'text-cyan-300');
@@ -2278,63 +2225,6 @@ document.getElementById('btnAudioToggle').addEventListener('click', (e) => {
     sfx.muted = !sfx.muted;
     e.target.textContent = sfx.muted ? '🔇' : '🔊';
 });
-
-
-function applyMobileControlLayout() {
-    const controls = document.getElementById('mobileControls');
-    controls.classList.toggle('swapped', mobileControlsSwapped);
-    document.getElementById('layoutDefault').classList.toggle('ring-2', !mobileControlsSwapped);
-    document.getElementById('layoutSwapped').classList.toggle('ring-2', mobileControlsSwapped);
-}
-function updateMobileJoystick(e) {
-    const base = document.getElementById('mobileJoystick');
-    const rect = base.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-    let dx = e.clientX - cx, dy = e.clientY - cy;
-    const max = 42, len = Math.hypot(dx, dy);
-    if (len > max) { dx = dx / len * max; dy = dy / len * max; }
-    mobileMoveX = dx / max;
-    mobileMoveY = dy / max;
-    const stick = document.getElementById('mobileStick');
-    stick.style.transform = `translate(${dx}px,${dy}px)`;
-}
-function resetMobileJoystick() {
-    mobileMoveX = 0; mobileMoveY = 0; mobileJoystickPointer = null;
-    document.getElementById('mobileStick').style.transform = 'translate(0,0)';
-}
-const mobileJoystick = document.getElementById('mobileJoystick');
-mobileJoystick.addEventListener('pointerdown', e => {
-    e.preventDefault(); mobileJoystickPointer = e.pointerId;
-    mobileJoystick.setPointerCapture(e.pointerId); updateMobileJoystick(e);
-});
-mobileJoystick.addEventListener('pointermove', e => {
-    if (e.pointerId === mobileJoystickPointer) { e.preventDefault(); updateMobileJoystick(e); }
-});
-mobileJoystick.addEventListener('pointerup', e => { if (e.pointerId === mobileJoystickPointer) resetMobileJoystick(); });
-mobileJoystick.addEventListener('pointercancel', resetMobileJoystick);
-const mobileFireButton = document.getElementById('mobileFire');
-mobileFireButton.addEventListener('pointerdown', e => { e.preventDefault(); mobileShoot = true; mobileFireButton.setPointerCapture(e.pointerId); });
-mobileFireButton.addEventListener('pointerup', e => { e.preventDefault(); mobileShoot = false; });
-mobileFireButton.addEventListener('pointercancel', () => { mobileShoot = false; });
-mobileFireButton.addEventListener('lostpointercapture', () => { mobileShoot = false; });
-
-document.getElementById('btnMobileSettings').addEventListener('click', () => {
-    document.getElementById('mobileSettings').classList.add('open');
-});
-document.getElementById('closeMobileSettings').addEventListener('click', () => {
-    document.getElementById('mobileSettings').classList.remove('open');
-});
-document.getElementById('layoutDefault').addEventListener('click', () => {
-    mobileControlsSwapped = false;
-    localStorage.setItem('xenoMobileControlsSwapped', 'false');
-    applyMobileControlLayout();
-});
-document.getElementById('layoutSwapped').addEventListener('click', () => {
-    mobileControlsSwapped = true;
-    localStorage.setItem('xenoMobileControlsSwapped', 'true');
-    applyMobileControlLayout();
-});
-applyMobileControlLayout();
 
 // --- LOOP PRINCIPAL DE ANIMAÇÃO ---
 function gameLoop(timestamp) {
