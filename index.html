@@ -221,7 +221,26 @@
         </div>
     </div>
 
-    <!-- MODAL DO MANUAL COMPLETO (FUNCIONALIDADES, PLANETAS, INIMIGOS, ARMAS) -->
+
+    <!-- CONTROLES TOUCH PARA CELULAR -->
+    <div id="mobileControls" class="mobile-controls" aria-label="Controles para celular">
+        <div id="mobileJoystick" class="mobile-pad"><div id="mobileStick" class="mobile-stick"></div></div>
+        <button id="mobileFire" class="mobile-fire" type="button">ATIRAR</button>
+    </div>
+
+    <!-- CONFIGURAÇÃO DOS CONTROLES MOBILE -->
+    <div id="mobileSettings" class="mobile-settings">
+        <div class="glass-panel glow-cyan rounded-2xl p-5 w-full max-w-sm">
+            <h2 class="font-sci text-cyan-300 text-lg font-bold mb-3">CONTROLES DO CELULAR</h2>
+            <p class="text-slate-300 text-sm mb-4">Escolha em qual lado ficam os controles de movimento e disparo.</p>
+            <div class="flex gap-3">
+                <button id="layoutDefault" class="btn-sci flex-1 rounded-xl p-3 bg-cyan-500/20 border border-cyan-400 text-cyan-200 font-bold text-xs">JOYSTICK ESQUERDA<br>ATIRAR DIREITA</button>
+                <button id="layoutSwapped" class="btn-sci flex-1 rounded-xl p-3 bg-purple-500/20 border border-purple-400 text-purple-200 font-bold text-xs">ATIRAR ESQUERDA<br>JOYSTICK DIREITA</button>
+            </div>
+            <button id="closeMobileSettings" class="btn-sci mt-4 w-full rounded-xl p-3 bg-slate-800 text-white font-bold">FECHAR</button>
+        </div>
+    </div>
+\n    <!-- MODAL DO MANUAL COMPLETO (FUNCIONALIDADES, PLANETAS, INIMIGOS, ARMAS) -->
     <div id="manualModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
         <div class="glass-panel glow-cyan rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden">
             <div class="p-4 sm:p-5 border-b border-cyan-500/30 flex justify-between items-center bg-slate-900/90">
@@ -361,6 +380,7 @@
 
                 <!-- Botões de Ação Rápida -->
                 <div class="flex items-center gap-2">
+                    <button id="btnMobileSettings" class="btn-sci glass-panel px-3 py-1.5 rounded-lg text-xs font-sci font-bold text-cyan-300">📱 CONTROLES</button>
                     <button id="btnOpenUpgrade" class="btn-sci glass-panel px-3 py-1.5 rounded-lg text-xs font-sci font-bold text-amber-300 border-amber-400/50 hover:bg-amber-950/50">
                         ⚙️ UPGRADES [U]
                     </button>
@@ -689,6 +709,9 @@ let landedShipPos = { x: 0, y: 0 };
 // Controles de Input
 const keys = {};
 const mouse = { x: width / 2, y: height / 2, down: false };
+let mobileMoveX = 0, mobileMoveY = 0, mobileShoot = false;
+let mobileJoystickPointer = null;
+let mobileControlsSwapped = localStorage.getItem('xenoMobileControlsSwapped') === 'true';
 
 // --- INICIALIZAÇÃO DE ESTRELAS DE FUNDO ---
 function initStars() {
@@ -2225,6 +2248,63 @@ document.getElementById('btnAudioToggle').addEventListener('click', (e) => {
     sfx.muted = !sfx.muted;
     e.target.textContent = sfx.muted ? '🔇' : '🔊';
 });
+
+
+function applyMobileControlLayout() {
+    const controls = document.getElementById('mobileControls');
+    controls.classList.toggle('swapped', mobileControlsSwapped);
+    document.getElementById('layoutDefault').classList.toggle('ring-2', !mobileControlsSwapped);
+    document.getElementById('layoutSwapped').classList.toggle('ring-2', mobileControlsSwapped);
+}
+function updateMobileJoystick(e) {
+    const base = document.getElementById('mobileJoystick');
+    const rect = base.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+    let dx = e.clientX - cx, dy = e.clientY - cy;
+    const max = 42, len = Math.hypot(dx, dy);
+    if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+    mobileMoveX = dx / max;
+    mobileMoveY = dy / max;
+    const stick = document.getElementById('mobileStick');
+    stick.style.transform = `translate(${dx}px,${dy}px)`;
+}
+function resetMobileJoystick() {
+    mobileMoveX = 0; mobileMoveY = 0; mobileJoystickPointer = null;
+    document.getElementById('mobileStick').style.transform = 'translate(0,0)';
+}
+const mobileJoystick = document.getElementById('mobileJoystick');
+mobileJoystick.addEventListener('pointerdown', e => {
+    e.preventDefault(); mobileJoystickPointer = e.pointerId;
+    mobileJoystick.setPointerCapture(e.pointerId); updateMobileJoystick(e);
+});
+mobileJoystick.addEventListener('pointermove', e => {
+    if (e.pointerId === mobileJoystickPointer) { e.preventDefault(); updateMobileJoystick(e); }
+});
+mobileJoystick.addEventListener('pointerup', e => { if (e.pointerId === mobileJoystickPointer) resetMobileJoystick(); });
+mobileJoystick.addEventListener('pointercancel', resetMobileJoystick);
+const mobileFireButton = document.getElementById('mobileFire');
+mobileFireButton.addEventListener('pointerdown', e => { e.preventDefault(); mobileShoot = true; mobileFireButton.setPointerCapture(e.pointerId); });
+mobileFireButton.addEventListener('pointerup', e => { e.preventDefault(); mobileShoot = false; });
+mobileFireButton.addEventListener('pointercancel', () => { mobileShoot = false; });
+mobileFireButton.addEventListener('lostpointercapture', () => { mobileShoot = false; });
+
+document.getElementById('btnMobileSettings').addEventListener('click', () => {
+    document.getElementById('mobileSettings').classList.add('open');
+});
+document.getElementById('closeMobileSettings').addEventListener('click', () => {
+    document.getElementById('mobileSettings').classList.remove('open');
+});
+document.getElementById('layoutDefault').addEventListener('click', () => {
+    mobileControlsSwapped = false;
+    localStorage.setItem('xenoMobileControlsSwapped', 'false');
+    applyMobileControlLayout();
+});
+document.getElementById('layoutSwapped').addEventListener('click', () => {
+    mobileControlsSwapped = true;
+    localStorage.setItem('xenoMobileControlsSwapped', 'true');
+    applyMobileControlLayout();
+});
+applyMobileControlLayout();
 
 // --- LOOP PRINCIPAL DE ANIMAÇÃO ---
 function gameLoop(timestamp) {
