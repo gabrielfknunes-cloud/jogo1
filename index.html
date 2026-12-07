@@ -452,6 +452,18 @@
         </div>
     </div>
 
+    <!-- MERCADO GALÁCTICO -->
+    <div id="marketModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+        <div class="glass-panel glow-cyan rounded-2xl max-w-4xl w-full max-h-[88vh] overflow-hidden flex flex-col">
+            <div class="p-4 border-b border-cyan-500/40 flex justify-between items-center bg-slate-900/90">
+                <div><h2 id="marketTitle" class="text-xl font-sci font-bold text-cyan-300">MERCADO GALÁCTICO</h2><p class="text-xs text-slate-300">Armas, naves, pinturas e aparências especiais</p></div>
+                <button id="btnCloseMarket" class="px-3 py-1.5 rounded-lg bg-rose-500/20 border border-rose-500/50 text-rose-300 font-sci text-xs">FECHAR [ESC]</button>
+            </div>
+            <div class="p-3 flex justify-between bg-slate-950/70 text-sm font-bold"><span class="text-amber-400">🪙 Créditos: <span id="marketCredits">0</span></span><span class="text-cyan-300">Estação comercial segura</span></div>
+            <div id="marketList" class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto"></div>
+        </div>
+    </div>
+
     <!-- MODAL DE VITÓRIA / GAME OVER -->
     <div id="endModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
         <div class="glass-panel glow-cyan rounded-2xl max-w-md w-full p-6 text-center">
@@ -626,13 +638,37 @@ const PLANETS_DATA = [
     }
 ];
 
+// --- PLANETAS PROCEDURAIS E ESTAÇÕES COMERCIAIS ---
+const EXTRA_PLANET_NAMES = ['VORAX','ELYSIUM','THALASSA','MORVANE','AURELION','NEXARA','DRAVOS','PELAGUS','ORIONIS','VELKOR','SIRYON','KALDARA','MYR','OBLIVION','TERRA NOVA','ZEPHYR','ARKON','LUMEN','VANTH','CRONOS','NIVARA','PYRUS','SOLARA','UMBRA','TITANIS','AETHRA','KORVUS','NEBULON','XANTHE','RHEA','DUSKAR','LYRIA','MALACHOR','QUORUM','VIREN','ASTRA'];
+const PLANET_PALETTES = [
+ ['#22c55e','#14532d','#071b12','#123d27','Predador','#84cc16','GUARDIÃO VERDE','#a3e635'],
+ ['#38bdf8','#075985','#061725','#10364d','Rastejante Glacial','#7dd3fc','TITÃ DO GELO','#bae6fd'],
+ ['#f97316','#7c2d12','#1c0a06','#3b150c','Elemental de Cinzas','#fb923c','COLOSSO ÍGNEO','#ef4444'],
+ ['#c084fc','#581c87','#160824','#32124d','Androide Perdido','#e879f9','NÚCLEO SOMBRIO','#d946ef'],
+ ['#eab308','#713f12','#191405','#40310b','Escorpião Solar','#facc15','REI DAS DUNAS','#fde047'],
+ ['#14b8a6','#134e4a','#041a18','#0d3934','Fera Abissal','#2dd4bf','ABISMO VIVO','#5eead4']
+];
+for (let i=0;i<EXTRA_PLANET_NAMES.length;i++) {
+ const c=PLANET_PALETTES[i%PLANET_PALETTES.length]; let px,py,tries=0;
+ do { px=(Math.random()-0.5)*1350000; py=(Math.random()-0.5)*1350000; tries++; }
+ while(tries<80 && PLANETS_DATA.some(p=>Math.hypot(px-p.x,py-p.y)<12500));
+ PLANETS_DATA.push({id:'frontier-'+i,name:EXTRA_PLANET_NAMES[i]+(i%3===0?' PRIME':'-'+(i+7)),subtitle:['Deserto de Cristal','Floresta Alienígena','Oceano Profundo','Montanhas Vulcânicas','Ruínas Antigas','Planícies de Energia'][i%6],x:px,y:py,radius:90+Math.random()*55,colorMain:c[0],colorSec:c[1],groundBg:c[2],groundGrid:c[3],enemyName:c[4],enemyColor:c[5],bossName:c[6],bossColor:c[7],artifactName:'Relíquia '+EXTRA_PLANET_NAMES[i],cleared:false});
+}
+const MARKET_PLANETS = [
+ {id:'market-forge',name:'FORGE-7',subtitle:'Planeta-Forja • Arsenal e armas',x:5200,y:1800,radius:118,colorMain:'#f59e0b',colorSec:'#78350f',groundBg:'#1c1005',groundGrid:'#49300d',market:true,marketType:'ARMAS'},
+ {id:'market-shipyard',name:'VANGUARD DOCKS',subtitle:'Planeta-Estaleiro • Naves e motores',x:-6200,y:4200,radius:132,colorMain:'#38bdf8',colorSec:'#1e3a8a',groundBg:'#061326',groundGrid:'#12345b',market:true,marketType:'NAVES'},
+ {id:'market-style',name:'MIRAGE-IX',subtitle:'Planeta-Boutique • Skins e visuais',x:3600,y:-6900,radius:108,colorMain:'#e879f9',colorSec:'#701a75',groundBg:'#1b0820',groundGrid:'#4a1554',market:true,marketType:'VISUAIS'},
+ {id:'market-central',name:'NEXUS CENTRAL',subtitle:'Capital comercial • Comércio geral',x:-8500,y:-5200,radius:145,colorMain:'#2dd4bf',colorSec:'#115e59',groundBg:'#041a19',groundGrid:'#0d4540',market:true,marketType:'GERAL'}
+];
+MARKET_PLANETS.forEach(p=>PLANETS_DATA.push({...p,cleared:true}));
+
 // --- ESTADO PRINCIPAL DO JOGO ---
 const game = {
     started: false,
     paused: false,
     mode: 'SPACE', // 'SPACE' ou 'PLANET'
     currentPlanet: null,
-    worldRadius: 2400,
+    worldRadius: 950000,
     planetWorldSize: 1600,
     camera: { x: 0, y: 0 },
     shake: 0,
@@ -659,6 +695,9 @@ const player = {
     credits: 60,
     crystals: 3,
     artifacts: 0,
+    weaponBonus: 0,
+    shipSkin: '#1e3a8a',
+    alienSkin: '#10b981',
     // Armas e Combate
     weapon: 0, // 0: Plasma, 1: Sônico, 2: Antimatéria
     fireCooldown: 0,
@@ -878,8 +917,8 @@ function populateSpace() {
     for (let i = 0; i < 45; i++) {
         let ax, ay;
         do {
-            ax = (Math.random() - 0.5) * game.worldRadius * 1.8;
-            ay = (Math.random() - 0.5) * game.worldRadius * 1.8;
+            ax = player.x + (Math.random() - 0.5) * 9000;
+            ay = player.y + (Math.random() - 0.5) * 9000;
         } while (Math.hypot(ax, ay) < 280);
 
         asteroids.push({
@@ -898,8 +937,8 @@ function populateSpace() {
     for (let i = 0; i < 16; i++) {
         let ex, ey;
         do {
-            ex = (Math.random() - 0.5) * game.worldRadius * 1.7;
-            ey = (Math.random() - 0.5) * game.worldRadius * 1.7;
+            ex = player.x + (Math.random() - 0.5) * 10000;
+            ey = player.y + (Math.random() - 0.5) * 10000;
         } while (Math.hypot(ex - player.x, ey - player.y) < 450);
 
         const isHeavy = i % 4 === 0;
@@ -941,6 +980,16 @@ function enterPlanet(planet) {
     player.vy = 0;
 
     // NPC Comerciante/Cientista Aliado perto da área de pouso
+    if (planet.market) {
+        merchantNPC = null;
+        game.paused = true;
+        openMarket(planet);
+        sfx.warp();
+        showToast('Estação comercial encontrada: ' + planet.name, 'text-cyan-300');
+        updateHUD();
+        return;
+    }
+
     merchantNPC = {
         x: -130,
         y: 440,
@@ -1033,11 +1082,54 @@ function exitPlanetToSpace() {
     updateHUD();
 }
 
+
+const MARKET_ITEMS = [
+ {id:'weapon-pulse',category:'ARMAS',name:'Canhão de Pulso MK-II',desc:'Aumenta permanentemente o poder das armas.',price:180,kind:'weapon',bonus:0.25},
+ {id:'weapon-nova',category:'ARMAS',name:'Emissor Nova',desc:'Módulo avançado de dano para o arsenal.',price:320,kind:'weapon',bonus:0.4},
+ {id:'weapon-quantum',category:'ARMAS',name:'Ruptor Quântico',desc:'Tecnologia rara que fortalece os disparos.',price:520,kind:'weapon',bonus:0.65},
+ {id:'ship-blue',category:'NAVES',name:'Pintura Azul Nebular',desc:'Visual azul brilhante para a Vanguard-X.',price:140,kind:'ship',color:'#2563eb'},
+ {id:'ship-gold',category:'NAVES',name:'Pintura Dourada Solar',desc:'Acabamento dourado para sua nave.',price:280,kind:'ship',color:'#f59e0b'},
+ {id:'ship-red',category:'NAVES',name:'Pintura Rubi de Combate',desc:'Visual vermelho para a nave.',price:360,kind:'ship',color:'#dc2626'},
+ {id:'skin-mint',category:'VISUAIS',name:'Skin Biofluorescente',desc:'Aparência verde-clara para Zyx.',price:160,kind:'alien',color:'#4ade80'},
+ {id:'skin-violet',category:'VISUAIS',name:'Skin Cósmica Violeta',desc:'Aparência violeta para Zyx.',price:300,kind:'alien',color:'#c084fc'},
+ {id:'skin-ice',category:'VISUAIS',name:'Skin Criogênica',desc:'Aparência azul-gelo para Zyx.',price:420,kind:'alien',color:'#7dd3fc'}
+];
+function openMarket(planet) {
+ document.getElementById('marketTitle').textContent=planet.name+' • MERCADO '+(planet.marketType||'GALÁCTICO');
+ renderMarket(planet.marketType);
+ document.getElementById('marketModal').classList.remove('hidden');
+}
+function renderMarket(type) {
+ document.getElementById('marketCredits').textContent=player.credits;
+ const list=document.getElementById('marketList'); list.innerHTML='';
+ MARKET_ITEMS.filter(item=>type==='GERAL'||item.category===type).forEach(item=>{
+  const owned=item.kind==='ship'?player.shipSkin===item.color:item.kind==='alien'?player.alienSkin===item.color:false;
+  const card=document.createElement('div'); card.className='bg-slate-900/90 border border-cyan-500/25 p-4 rounded-xl flex flex-col justify-between gap-3';
+  const label=owned?'EQUIPADO':player.credits>=item.price?'COMPRAR':'CRÉDITOS INSUFICIENTES';
+  card.innerHTML='<div><div class="font-sci font-bold text-cyan-300">'+item.name+'</div><p class="text-xs text-slate-300 mt-2">'+item.desc+'</p></div><div class="flex justify-between items-center gap-2"><span class="text-amber-400 font-bold">🪙 '+item.price+'</span><button class="btn-sci rounded-lg px-3 py-2 text-xs font-sci font-bold bg-gradient-to-r from-cyan-600 to-emerald-600 text-white disabled:opacity-40" '+(owned||player.credits<item.price?'disabled':'')+'>'+label+'</button></div>';
+  card.querySelector('button').addEventListener('click',()=>buyMarketItem(item)); list.appendChild(card);
+ });
+}
+function buyMarketItem(item) {
+ if(player.credits<item.price)return;
+ player.credits-=item.price;
+ if(item.kind==='weapon')player.weaponBonus+=item.bonus;
+ if(item.kind==='ship')player.shipSkin=item.color;
+ if(item.kind==='alien')player.alienSkin=item.color;
+ sfx.pickup(); showToast(item.name+' adquirido!','text-emerald-300');
+ renderMarket(game.currentPlanet?game.currentPlanet.marketType:'GERAL'); updateHUD();
+}
+function closeMarket() {
+ const modal=document.getElementById('marketModal');
+ if(!modal||modal.classList.contains('hidden'))return;
+ modal.classList.add('hidden'); game.paused=false;
+}
+
 // --- SISTEMA DE DISPARO E PARTÍCULAS ---
 function fireWeapon() {
     if (player.fireCooldown > 0) return;
 
-    const dmgMult = 1 + (player.upgrades.damage - 1) * 0.25;
+    const dmgMult = 1 + (player.upgrades.damage - 1) * 0.25 + player.weaponBonus;
     const worldMouseX = mouse.x + game.camera.x - width / 2;
     const worldMouseY = mouse.y + game.camera.y - height / 2;
     const aimAngle = Math.atan2(worldMouseY - player.y, worldMouseX - player.x);
@@ -1542,14 +1634,7 @@ function drawSpaceBackground() {
     });
     ctx.globalAlpha = 1;
 
-    // Fronteira do setor espacial
-    ctx.strokeStyle = 'rgba(0, 243, 255, 0.25)';
-    ctx.lineWidth = 4;
-    ctx.setLineDash([20, 15]);
-    ctx.beginPath();
-    ctx.arc(0, 0, game.worldRadius, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    // Sem borda visível: o espaço parece aberto e quase infinito.
 }
 
 function drawPlanets() {
@@ -1776,7 +1861,7 @@ function drawPlayer() {
 
     if (game.mode === 'SPACE') {
         // --- NAVE ESPACIAL VANGUARD-X ---
-        ctx.fillStyle = '#1e3a8a';
+        ctx.fillStyle = player.shipSkin || '#1e3a8a';
         ctx.strokeStyle = '#00f3ff';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
@@ -1814,7 +1899,7 @@ function drawPlayer() {
         ctx.fillRect(20, 5, 7, 9);
 
         // Cabeça Alienígena Verde
-        ctx.fillStyle = '#10b981';
+        ctx.fillStyle = player.alienSkin || '#10b981';
         ctx.strokeStyle = '#6ee7b7';
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -2133,6 +2218,7 @@ window.addEventListener('keydown', e => {
     if (e.code === 'Escape') {
         document.getElementById('manualModal').classList.add('hidden');
         toggleUpgradeModal(false);
+        closeMarket();
     }
 });
 
@@ -2216,6 +2302,8 @@ document.getElementById('btnOpenUpgrade').addEventListener('click', () => {
 document.getElementById('btnCloseUpgrade').addEventListener('click', () => {
     toggleUpgradeModal(false);
 });
+
+document.getElementById('btnCloseMarket').addEventListener('click', closeMarket);
 
 document.getElementById('btnHeal').addEventListener('click', () => {
     healPlayer();
