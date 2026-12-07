@@ -1762,7 +1762,7 @@ function draw() {
 
 // Mostra uma seta apontando para o planeta desbloqueado mais próximo.
 function drawNextPlanetArrow() {
-    const available = PLANETS_DATA.filter(p => player.level >= p.requiredLevel);
+    const available = PLANETS_DATA.filter(p => player.level >= p.requiredLevel && !p.cleared);
     if (!available.length) return;
 
     const target = available
