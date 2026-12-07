@@ -934,7 +934,12 @@ function generateRandomWorld() {
         let x = 0, y = 0, tries = 0;
         do {
             const angle = Math.random() * Math.PI * 2;
-            const distance = 2000 + Math.random() * (safeRadius - 2000);
+            // Planetas de níveis baixos ficam em órbitas próximas do ponto inicial.
+            // Cada nível ocupa uma faixa progressivamente mais distante.
+            const level = Math.max(1, planet.requiredLevel || 1);
+            const ringStart = 2500 + (level - 1) * 9500;
+            const ringEnd = Math.min(ringStart + 8500, safeRadius);
+            const distance = ringStart + Math.random() * Math.max(0, ringEnd - ringStart);
             x = Math.cos(angle) * distance;
             y = Math.sin(angle) * distance;
             tries++;
