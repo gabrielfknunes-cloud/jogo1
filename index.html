@@ -204,7 +204,7 @@
                     ▶ INICIAR MISSÃO
                 </button>
                 <button id="btnToggleManual" class="btn-sci flex-1 py-3.5 px-6 rounded-xl glass-panel text-cyan-300 font-sci font-bold text-base tracking-wider hover:bg-cyan-950/60">
-                    📖 MANUAL & GUIA
+                    📚 ÍNDICE GALÁCTICO
                 </button>
             </div>
             <button id="btnContinueSaved" class="hidden btn-sci w-full max-w-md mb-5 py-3 px-6 rounded-xl border border-cyan-400/60 bg-cyan-950/70 text-cyan-200 font-sci font-bold">↻ CONTINUAR CAMPANHA SALVA</button>
@@ -235,68 +235,23 @@
     <div id="manualModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
         <div class="glass-panel glow-cyan rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden">
             <div class="p-4 sm:p-5 border-b border-cyan-500/30 flex justify-between items-center bg-slate-900/90">
-                <h2 class="text-xl sm:text-2xl font-sci font-bold text-cyan-400">ENCICLOPÉDIA GALÁCTICA & CONTROLES</h2>
+                <h2 class="text-xl sm:text-2xl font-sci font-bold text-cyan-400">ÍNDICE GALÁCTICO</h2>
                 <button id="btnCloseManual" class="px-3 py-1.5 rounded-lg bg-rose-500/20 border border-rose-500/50 text-rose-300 hover:bg-rose-500/40 font-sci text-sm">
                     FECHAR [ESC]
                 </button>
             </div>
             
-            <div class="p-5 overflow-y-auto space-y-6 text-sm sm:text-base">
-                <!-- 1. Controles -->
-                <section>
-                    <h3 class="text-lg font-sci font-bold text-emerald-400 mb-2 border-b border-emerald-500/30 pb-1">1. CONTROLES & COMANDOS</h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-slate-200">
-                        <div class="bg-slate-900/70 p-2.5 rounded-lg border border-slate-700"><strong class="text-cyan-400">W, A, S, D ou Setas:</strong> Movimenta o alienígena nos planetas ou pilota a nave no espaço.</div>
-                        <div class="bg-slate-900/70 p-2.5 rounded-lg border border-slate-700"><strong class="text-cyan-400">Mouse + Clique Esq. (ou Espaço):</strong> Mira e dispara a arma ativa.</div>
-                        <div class="bg-slate-900/70 p-2.5 rounded-lg border border-slate-700"><strong class="text-cyan-400">Tecla 1:</strong> Seleciona o Canhão de Plasma. Cada disparo consome 10 de energia.</div>
-                        <div class="bg-slate-900/70 p-2.5 rounded-lg border border-slate-700"><strong class="text-cyan-400">Shift:</strong> Ativa o Dash / Propulsor Turbo para esquivar de projéteis.</div>
-                        <div class="bg-slate-900/70 p-2.5 rounded-lg border border-slate-700"><strong class="text-cyan-400">Tecla E:</strong> Pousa no planeta próximo, decola de volta ao espaço ou abre baús/comércio.</div>
-                        <div class="bg-slate-900/70 p-2.5 rounded-lg border border-slate-700"><strong class="text-cyan-400">Tecla H:</strong> Recupera vida somente quando você estiver em um planeta com mercado.</div>
+            <div class="p-5 overflow-y-auto space-y-5 text-sm sm:text-base">
+                <div class="rounded-xl border border-cyan-500/30 bg-slate-950/70 p-4">
+                    <div class="flex items-center justify-between gap-3 mb-2">
+                        <strong class="font-sci text-cyan-300">PROGRESSO DO ÍNDICE</strong>
+                        <span id="indexProgress" class="text-emerald-300 font-bold">0 / 0 descobertos</span>
                     </div>
-                </section>
-
-                <!-- 2. Arsenal -->
-                <section>
-                    <h3 class="text-lg font-sci font-bold text-amber-400 mb-2 border-b border-amber-500/30 pb-1">2. ARSENAL ALIENÍGENA & NAVE VANGUARD-X</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                        <div class="bg-slate-900/80 p-3 rounded-xl border border-cyan-500/40">
-                            <div class="font-sci font-bold text-cyan-300">[1] Blaster de Plasma</div>
-                            <p class="text-xs text-slate-300 mt-1">Disparo rápido e preciso de energia ionizada. Não consome energia extra. Ideal para alvos ágeis.</p>
-                        </div>
-                        <div class="bg-slate-900/80 p-3 rounded-xl border border-emerald-500/40">
-                            <div class="font-sci font-bold text-emerald-300">Comerciantes de civilizações</div>
-                            <p class="text-xs text-slate-300 mt-1">Dispara um leque de 3 ondas de choque simultâneas. Excelente para controlar enxames de inimigos.</p>
-                        </div>
-                        <div class="bg-slate-900/80 p-3 rounded-xl border border-purple-500/40">
-                            <div class="font-sci font-bold text-purple-300">Poções, armaduras e venda de relíquias</div>
-                            <p class="text-xs text-slate-300 mt-1">Lança esferas instáveis que causam explosão massiva em área. Consome energia do traje/nave.</p>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- 3. Planetas e Biomas -->
-                <section>
-                    <h3 class="text-lg font-sci font-bold text-purple-400 mb-2 border-b border-purple-500/30 pb-1">3. PLANETAS EXPLORÁVEIS & CHEFES GUARDIÕES</h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
-                        <div class="bg-emerald-950/40 p-3 rounded-xl border border-emerald-500/40">
-                            <strong class="text-emerald-400 font-sci">🌿 ZYLAR PRIME (Selva Bioluminescente)</strong>
-                            <p class="text-slate-300 mt-1">Rico em cristais orgânicos. Habitado por <em>Bestas Ácidas</em> e protegido pelo Chefe <strong>Rainha Esporo</strong>.</p>
-                        </div>
-                        <div class="bg-cyan-950/40 p-3 rounded-xl border border-cyan-500/40">
-                            <strong class="text-cyan-300 font-sci">❄️ KRYOS-9 (Mundo Glacial)</strong>
-                            <p class="text-slate-300 mt-1">Planeta congelado com tempestades de cristal. Habitado por <em>Golens de Gelo</em> e pelo Chefe <strong>Titã Criogênico</strong>.</p>
-                        </div>
-                        <div class="bg-orange-950/40 p-3 rounded-xl border border-orange-500/40">
-                            <strong class="text-orange-400 font-sci">🌋 IGNIS CORE (Núcleo Vulcânico)</strong>
-                            <p class="text-slate-300 mt-1">Rios de lava e rocha fundida. Habitado por <em>Elementais de Magma</em> e pelo Chefe <strong>Colosso Solar</strong>.</p>
-                        </div>
-                        <div class="bg-purple-950/40 p-3 rounded-xl border border-purple-500/40">
-                            <strong class="text-purple-400 font-sci">🛰️ NEBULA STATION (Setor Cibernético)</strong>
-                            <p class="text-slate-300 mt-1">Megaestrutura abandonada. Patrulhada por <em>Andróides Corrompidos</em> e pelo Chefe <strong>Núcleo Ômega</strong>.</p>
-                        </div>
-                    </div>
-                </section>
-            </div>
+                    <div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div id="indexProgressBar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400" style="width:0%"></div></div>
+                    <p class="text-xs text-slate-400 mt-2">Descubra mundos ao pousar, registre inimigos e chefes ao derrotá-los e adicione equipamentos ao índice comprando-os nos mercados.</p>
+                </div>
+                <div id="indexContent" class="space-y-6"></div>
+            </div>            </div>
         </div>
     </div>
 
@@ -445,7 +400,7 @@
                     <h3 class="font-sci text-sm text-cyan-200 mb-2">ÁUDIO E AJUDA</h3>
                     <div class="flex flex-wrap gap-2">
                         <button id="btnAudioToggle" class="btn-sci px-4 py-2 rounded-lg bg-slate-900 border border-cyan-500/40 text-cyan-200 font-bold">🔊 ÁUDIO: LIGADO</button>
-                        <button id="btnHelpIngame" class="btn-sci px-4 py-2 rounded-lg bg-slate-900 border border-slate-600 text-slate-200 font-bold">❓ COMO JOGAR</button>
+                        <button id="btnHelpIngame" class="btn-sci px-4 py-2 rounded-lg bg-slate-900 border border-slate-600 text-slate-200 font-bold">📚 ÍNDICE</button>
                     </div>
                 </section>
                 <section>
@@ -724,7 +679,7 @@ const player = {
     credits: 60,
     crystals: 3,
     artifacts: 0,
-    relics: [], speedBonus: 0, maxHpBuffTimer: 0, maxHpBuffAmount: 0,
+    relics: [], codexUnlocked: {}, speedBonus: 0, maxHpBuffTimer: 0, maxHpBuffAmount: 0,
     fireRateBuffTimer: 0, fireRateMultiplier: 1,
     powerBuffTimer: 0,
     powerBuffMultiplier: 1,
@@ -1130,6 +1085,7 @@ function enterPlanet(planet) {
         showToast(`NÍVEL INSUFICIENTE! ${planet.name} exige nível ${planet.requiredLevel}. Seu nível: ${player.level}.`, 'text-rose-400');
         return;
     }
+    unlockIndexEntry('planet', planet.id);
     game.mode = 'PLANET';
     game.currentPlanet = planet;
     bullets = [];
@@ -1272,7 +1228,57 @@ const MARKET_ITEMS = [
  {id:'engine-warp',category:'MOTORES',name:'Núcleo de Dobra Vórtice',desc:'Grande melhoria de velocidade.',price:620,kind:'engine',bonus:60},
  {id:'ship-leviathan',category:'NAVES',name:'Nave Leviatã Arclight',desc:'Modelo pesado de longo alcance.',price:1250,kind:'shipModel',model:'cruiser'},
  {id:'ship-wisp',category:'NAVES',name:'Nave Fantasma Wisp',desc:'Modelo leve e ágil.',price:1080,kind:'shipModel',model:'interceptor'}
+
 ];
+
+// --- ÍNDICE GALÁCTICO: DESCOBERTAS DA CAMPANHA ---
+function unlockIndexEntry(type, id) {
+    if (!id) return;
+    if (!player.codexUnlocked || typeof player.codexUnlocked !== 'object') player.codexUnlocked = {};
+    player.codexUnlocked[type + ':' + id] = true;
+}
+function renderGalacticIndex() {
+    const root = document.getElementById('indexContent');
+    if (!root) return;
+    if (!player.codexUnlocked || typeof player.codexUnlocked !== 'object') player.codexUnlocked = {};
+    const unlocked = player.codexUnlocked;
+    const uniqueEntries = values => [...new Set(values)];
+    const groups = [
+        {type:'planet', title:'🌍 MUNDOS VISITADOS', entries:PLANETS_DATA.map(p=>({id:p.id,name:p.name,desc:p.subtitle || 'Mundo desconhecido'}))},
+        {type:'enemy', title:'👾 INIMIGOS DERROTADOS', entries:uniqueEntries(PLANETS_DATA.filter(p=>p.enemyName).map(p=>p.enemyName).concat(['Caça Pirata','Cruzador Pirata'])).map(name=>({id:name,name,desc:'Inimigo registrado após ser derrotado.'}))},
+        {type:'boss', title:'☠️ CHEFES DERROTADOS', entries:uniqueEntries(PLANETS_DATA.filter(p=>p.bossName).map(p=>p.bossName)).map(name=>({id:name,name,desc:'Guardião registrado após ser derrotado.'}))},
+        {type:'ship', title:'🚀 NAVES ADQUIRIDAS', entries:MARKET_ITEMS.filter(i=>i.kind==='ship'||i.kind==='shipModel').map(i=>({id:i.id,name:i.name,desc:i.desc}))},
+        {type:'weapon', title:'⚡ ARMAS ADQUIRIDAS', entries:MARKET_ITEMS.filter(i=>i.kind==='weapon').map(i=>({id:i.id,name:i.name,desc:i.desc}))},
+        {type:'armor', title:'🛡️ ARMADURAS ADQUIRIDAS', entries:MARKET_ITEMS.filter(i=>i.kind==='armor').map(i=>({id:i.id,name:i.name,desc:i.desc}))}
+    ];
+    let total=0, count=0;
+    root.innerHTML='';
+    groups.forEach(group=>{
+        const section=document.createElement('section');
+        section.innerHTML='<h3 class="text-lg font-sci font-bold text-cyan-300 border-b border-cyan-500/30 pb-2 mb-3"></h3><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>';
+        section.querySelector('h3').textContent=group.title;
+        const grid=section.querySelector('div');
+        group.entries.forEach(entry=>{
+            const known=!!unlocked[group.type+':'+entry.id];
+            total++; if(known) count++;
+            const card=document.createElement('div');
+            card.className='rounded-lg border p-3 '+(known?'border-emerald-500/40 bg-emerald-950/25':'border-slate-700 bg-slate-900/70');
+            const title=document.createElement('div');
+            title.className='font-sci font-bold '+(known?'text-emerald-300':'text-slate-500');
+            title.textContent=known?entry.name:'??? • DESCONHECIDO';
+            const desc=document.createElement('p');
+            desc.className='text-xs mt-1 '+(known?'text-slate-300':'text-slate-500');
+            desc.textContent=known?entry.desc:'Ainda não registrado. Continue explorando para desbloquear.';
+            const status=document.createElement('div');
+            status.className='text-[10px] mt-2 font-bold '+(known?'text-emerald-400':'text-slate-500');
+            status.textContent=known?'✓ DESCOBERTO':'🔒 BLOQUEADO';
+            card.append(title,desc,status); grid.appendChild(card);
+        });
+        root.appendChild(section);
+    });
+    document.getElementById('indexProgress').textContent=count+' / '+total+' descobertos';
+    document.getElementById('indexProgressBar').style.width=(total?count/total*100:0)+'%';
+}
 function openMarket(planet) {
  document.getElementById('marketTitle').textContent=planet.name+' • MERCADO '+(planet.marketType||'GALÁCTICO');
  renderMarket(planet.marketType);
@@ -1310,6 +1316,7 @@ function buyMarketItem(item) {
  if(item.kind==='ship')player.shipSkin=item.color;
  if(item.kind==='shipModel')player.shipModel=item.model;
  if(item.kind==='alien')player.alienSkin=item.color;
+ if(['weapon','armor','ship','shipModel'].includes(item.kind)) unlockIndexEntry(item.kind === 'ship' || item.kind === 'shipModel' ? 'ship' : item.kind, item.id);
  sfx.pickup(); showToast(item.name+' adquirido!','text-emerald-300');
  renderMarket(game.currentPlanet?game.currentPlanet.marketType:'GERAL'); updateHUD();
 }
@@ -1367,6 +1374,7 @@ function damageEnemy(en, dmg) {
         sfx.explosion();
         spawnParticles(en.x, en.y, en.color, 20, 180);
         game.kills++;
+        unlockIndexEntry(en.type === 'BOSS' ? 'boss' : 'enemy', en.name || en.type);
         gainXP(en.xpReward);
 
         // Dropar créditos e cristais
@@ -2451,7 +2459,7 @@ function restartGame() {
         hp: 120, maxHp: 120,
         energy: 100, maxEnergy: 100,
         credits: 60, crystals: 3, artifacts: 0,
-        relics: [], speedBonus: 0, maxHpBuffTimer: 0, maxHpBuffAmount: 0, fireRateBuffTimer: 0, fireRateMultiplier: 1, powerBuffTimer: 0, powerBuffMultiplier: 1, armorBonus: 0,
+        relics: [], codexUnlocked: {}, speedBonus: 0, maxHpBuffTimer: 0, maxHpBuffAmount: 0, fireRateBuffTimer: 0, fireRateMultiplier: 1, powerBuffTimer: 0, powerBuffMultiplier: 1, armorBonus: 0,
         weaponBonus: 0, shipSkin: '#1e3a8a',
         shipModel: 'vanguard', alienSkin: '#10b981',
         weapon: 0, fireCooldown: 0, dashCooldown: 0, dashActive: 0, invuln: 0,
@@ -2731,6 +2739,7 @@ document.getElementById('btnStartGame').addEventListener('click', () => {
 });
 
 document.getElementById('btnToggleManual').addEventListener('click', () => {
+    renderGalacticIndex();
     document.getElementById('manualModal').classList.remove('hidden');
 });
 
