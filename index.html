@@ -163,7 +163,6 @@
     box-shadow: 0 0 12px rgba(0,243,255,.2);
   }
   .mobile-action:active { background: rgba(0,140,160,.85); }
-  #mobileFire { right: 145px; bottom: max(48px, calc(env(safe-area-inset-bottom) + 30px)); width: 62px; height: 62px; border-radius: 50%; color: #fff; border-color: #00ff88; }
   #mobileInteract { right: 145px; bottom: max(118px, calc(env(safe-area-inset-bottom) + 100px)); }
   #mobileBoost { right: 14px; bottom: max(148px, calc(env(safe-area-inset-bottom) + 130px)); }
   #mobileRadar { left: 142px; bottom: max(24px, env(safe-area-inset-bottom)); }
@@ -2956,9 +2955,6 @@ window.onload = function () {
     mouse.y=rect.height/2+(dy/len)*Math.min(150,Math.max(45,len))*scale;
   }, () => {});
 
-  const fire=document.getElementById('mobileFire');
-  fire.addEventListener('pointerdown', e => { e.preventDefault(); mouse.down=true; fire.setPointerCapture(e.pointerId); });
-  ['pointerup','pointercancel','lostpointercapture'].forEach(ev => fire.addEventListener(ev, () => mouse.down=false));
   const boost=document.getElementById('mobileBoost');
   boost.addEventListener('pointerdown', e => { e.preventDefault(); keys.ShiftLeft=true; boost.setPointerCapture(e.pointerId); });
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev => boost.addEventListener(ev, () => keys.ShiftLeft=false));
@@ -2975,7 +2971,6 @@ window.onload = function () {
 <div id="mobileControls" style="display:none" aria-label="Controles para celular">
   <div id="moveStick" class="mobile-stick"><span class="mobile-stick-label">MOVER</span></div>
   <div id="aimStick" class="mobile-stick"><span class="mobile-stick-label">MIRAR</span></div>
-  <button id="mobileFire" class="mobile-action">AÇÃO</button>
   <button id="mobileInteract" class="mobile-action">INTERAGIR</button>
   <button id="mobileBoost" class="mobile-action">TURBO</button>
   <button id="mobileRadar" class="mobile-action">RADAR</button>
