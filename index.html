@@ -207,6 +207,7 @@
                     📖 MANUAL & GUIA
                 </button>
             </div>
+            <button id="btnContinueSaved" class="hidden btn-sci w-full max-w-md mb-5 py-3 px-6 rounded-xl border border-cyan-400/60 bg-cyan-950/70 text-cyan-200 font-sci font-bold">↻ CONTINUAR CAMPANHA SALVA</button>
 
             <!-- RESUMO RÁPIDO DE TECLAS NA TELA INICIAL -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full max-w-3xl text-xs sm:text-sm">
@@ -388,7 +389,7 @@
             <!-- Radar / Minimapa (Canto Superior Direito) -->
             <div id="radarPanel" class="glass-panel rounded-xl p-1.5 flex flex-col items-center transition-all duration-200">
                 <canvas id="minimapCanvas" width="130" height="130" class="rounded-lg bg-slate-950/90 border border-cyan-500/30"></canvas>
-                <span id="radarLabel" class="text-[10px] font-sci text-cyan-400 mt-1 tracking-wider">RADAR TÁTICO [M]</span>
+                <span id="radarLabel" class="text-[10px] font-sci text-cyan-400 mt-1 tracking-wider">RADAR TÁTICO [R]</span>
             </div>
         </div>
 
@@ -448,6 +449,59 @@
             </div>
             <div class="p-3 flex justify-between bg-slate-950/70 text-sm font-bold"><span class="text-amber-400">🪙 Créditos: <span id="marketCredits">0</span></span><span class="text-cyan-300">Estação comercial segura</span></div>
             <div id="marketList" class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- MENU DURANTE A CAMPANHA -->
+    <div id="pauseMenuModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+        <div class="glass-panel glow-cyan rounded-2xl max-w-lg w-full p-6 text-center">
+            <h2 class="text-2xl font-sci font-black text-cyan-300 mb-2">MENU DA EXPEDIÇÃO</h2>
+            <p id="saveStatus" class="text-xs text-emerald-300 mb-5">Campanha salva neste dispositivo</p>
+            <div class="grid gap-3">
+                <button id="btnResumeGame" class="btn-sci py-3 rounded-xl bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 font-sci font-bold">CONTINUAR JOGANDO</button>
+                <button id="btnOpenSettings" class="btn-sci py-3 rounded-xl bg-cyan-500/15 border border-cyan-400/50 text-cyan-200 font-sci font-bold">CONFIGURAÇÕES</button>
+                <button id="btnSaveHome" class="btn-sci py-3 rounded-xl bg-purple-500/15 border border-purple-400/50 text-purple-200 font-sci font-bold">SALVAR E VOLTAR À TELA INICIAL</button>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-4">A campanha fica salva neste navegador e pode ser continuada pela tela inicial.</p>
+        </div>
+    </div>
+
+    <!-- CONFIGURAÇÕES -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+        <div class="glass-panel glow-cyan rounded-2xl max-w-xl w-full max-h-[88vh] overflow-y-auto p-5">
+            <div class="flex items-center justify-between mb-5">
+                <h2 class="text-xl font-sci font-black text-cyan-300">CONFIGURAÇÕES</h2>
+                <button id="btnCloseSettings" class="px-3 py-2 rounded-lg bg-rose-500/20 border border-rose-400/50 text-rose-200 text-xs font-bold">VOLTAR</button>
+            </div>
+            <div class="space-y-5">
+                <section>
+                    <div class="flex justify-between text-sm font-bold text-cyan-200"><label for="sensitivityRange">Sensibilidade do mouse</label><span id="sensitivityValue">1.0x</span></div>
+                    <input id="sensitivityRange" type="range" min="0.5" max="2.5" step="0.1" value="1" class="w-full mt-2 accent-cyan-400">
+                </section>
+                <section>
+                    <h3 class="font-sci text-sm text-cyan-200 mb-2">TECLAS</h3>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="rounded-lg bg-slate-950/70 p-2">W A S D / Setas — mover</div>
+                        <div class="rounded-lg bg-slate-950/70 p-2">Mouse — mirar</div>
+                        <div class="rounded-lg bg-slate-950/70 p-2">Clique esquerdo — disparar</div>
+                        <div class="rounded-lg bg-slate-950/70 p-2">E — pousar / interagir</div>
+                        <div class="rounded-lg bg-slate-950/70 p-2">R — ampliar radar</div>
+                        <div class="rounded-lg bg-slate-950/70 p-2">M — abrir menu</div>
+                        <div class="rounded-lg bg-slate-950/70 p-2">Shift — turbo</div>
+                        <div class="rounded-lg bg-slate-950/70 p-2">H — recuperar vida</div>
+                        <div class="rounded-lg bg-slate-950/70 p-2">U — melhorias</div>
+                        <div class="rounded-lg bg-slate-950/70 p-2">Esc — fechar janela</div>
+                    </div>
+                </section>
+                <section>
+                    <h3 class="font-sci text-sm text-cyan-200 mb-2">QUALIDADE GRÁFICA</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button id="btnQualityPixel" class="py-3 rounded-xl border border-slate-600 bg-slate-900 text-slate-200 font-sci font-bold">PIXEL</button>
+                        <button id="btnQualityUltra" class="py-3 rounded-xl border border-cyan-400 bg-cyan-500/20 text-cyan-100 font-sci font-bold">ULTRA</button>
+                    </div>
+                    <p id="qualityDescription" class="text-xs text-slate-400 mt-2">Ultra: imagem suave e efeitos completos.</p>
+                </section>
+            </div>
         </div>
     </div>
 
@@ -2380,6 +2434,113 @@ function restartGame() {
     updateHUD();
 }
 
+// --- SALVAMENTO DA CAMPANHA E CONFIGURAÇÕES ---
+const CAMPAIGN_SAVE_KEY = 'xenoOdysseyCampaignSave_v1';
+const GAME_SETTINGS_KEY = 'xenoOdysseySettings_v1';
+let gameSettings = { sensitivity: 1, quality: 'ultra' };
+
+function applyGameSettings() {
+    const canvasEl = document.getElementById('gameCanvas');
+    const pixel = gameSettings.quality === 'pixel';
+    canvasEl.style.imageRendering = pixel ? 'pixelated' : 'auto';
+    ctx.imageSmoothingEnabled = !pixel;
+    miniCtx.imageSmoothingEnabled = !pixel;
+    document.getElementById('sensitivityRange').value = gameSettings.sensitivity;
+    document.getElementById('sensitivityValue').textContent = Number(gameSettings.sensitivity).toFixed(1) + 'x';
+    document.getElementById('btnQualityPixel').className = pixel
+        ? 'py-3 rounded-xl border border-cyan-400 bg-cyan-500/20 text-cyan-100 font-sci font-bold'
+        : 'py-3 rounded-xl border border-slate-600 bg-slate-900 text-slate-200 font-sci font-bold';
+    document.getElementById('btnQualityUltra').className = !pixel
+        ? 'py-3 rounded-xl border border-cyan-400 bg-cyan-500/20 text-cyan-100 font-sci font-bold'
+        : 'py-3 rounded-xl border border-slate-600 bg-slate-900 text-slate-200 font-sci font-bold';
+    document.getElementById('qualityDescription').textContent = pixel
+        ? 'Pixel: visual em estilo pixelado e menos suavização.'
+        : 'Ultra: imagem suave e efeitos completos.';
+}
+function saveGameSettings() {
+    try { localStorage.setItem(GAME_SETTINGS_KEY, JSON.stringify(gameSettings)); } catch (err) {}
+}
+function saveCampaign() {
+    try {
+        const snapshot = {
+            version: 1,
+            player: JSON.parse(JSON.stringify(player)),
+            game: { mode: game.mode, currentPlanetId: game.currentPlanet ? game.currentPlanet.id : null,
+                camera: game.camera, kills: game.kills, worldRadius: game.worldRadius, planetWorldSize: game.planetWorldSize },
+            planets: PLANETS_DATA.map(p => JSON.parse(JSON.stringify(p))),
+            enemies, asteroids, enemyRespawnTimers, asteroidRespawnTimers, pickups, bullets,
+            planetObstacles, landedShipPos
+        };
+        localStorage.setItem(CAMPAIGN_SAVE_KEY, JSON.stringify(snapshot));
+        return true;
+    } catch (err) {
+        console.error('Falha ao salvar campanha:', err);
+        return false;
+    }
+}
+function hasSavedCampaign() {
+    try { return !!localStorage.getItem(CAMPAIGN_SAVE_KEY); } catch (err) { return false; }
+}
+function loadSavedCampaign() {
+    try {
+        const raw = localStorage.getItem(CAMPAIGN_SAVE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (!data || data.version !== 1 || !data.player || !Array.isArray(data.planets)) return false;
+        Object.assign(player, data.player);
+        const byId = new Map(data.planets.map(p => [p.id, p]));
+        PLANETS_DATA.forEach(p => { const saved = byId.get(p.id); if (saved) Object.assign(p, saved); });
+        game.mode = data.game.mode || 'SPACE';
+        game.currentPlanet = PLANETS_DATA.find(p => p.id === data.game.currentPlanetId) || null;
+        game.camera = data.game.camera || {x: player.x, y: player.y};
+        game.kills = data.game.kills || 0;
+        game.worldRadius = data.game.worldRadius || game.worldRadius;
+        game.planetWorldSize = data.game.planetWorldSize || game.planetWorldSize;
+        enemies = data.enemies || [];
+        asteroids = data.asteroids || [];
+        enemyRespawnTimers = data.enemyRespawnTimers || [];
+        asteroidRespawnTimers = data.asteroidRespawnTimers || [];
+        pickups = data.pickups || [];
+        bullets = data.bullets || [];
+        planetObstacles = data.planetObstacles || [];
+        landedShipPos = data.landedShipPos || {x:0,y:520};
+        particles = [];
+        floatingTexts = [];
+        merchantNPC = null;
+        game.started = true;
+        game.paused = false;
+        document.getElementById('startScreen').classList.add('hidden');
+        document.getElementById('gameHUD').classList.remove('hidden');
+        updateHUD();
+        showToast('Campanha carregada! Continue sua exploração.', 'text-emerald-300');
+        return true;
+    } catch (err) {
+        console.error('Falha ao carregar campanha:', err);
+        return false;
+    }
+}
+function openPauseMenu() {
+    if (!game.started || game.paused) return;
+    game.paused = true;
+    saveCampaign();
+    document.getElementById('saveStatus').textContent = 'Progresso salvo neste dispositivo';
+    document.getElementById('pauseMenuModal').classList.remove('hidden');
+}
+function closePauseMenu() {
+    document.getElementById('pauseMenuModal').classList.add('hidden');
+    game.paused = false;
+}
+function returnToStartScreen() {
+    saveCampaign();
+    document.getElementById('pauseMenuModal').classList.add('hidden');
+    document.getElementById('settingsModal').classList.add('hidden');
+    document.getElementById('gameHUD').classList.add('hidden');
+    document.getElementById('startScreen').classList.remove('hidden');
+    game.started = false;
+    game.paused = false;
+    document.getElementById('btnContinueSaved').classList.toggle('hidden', !hasSavedCampaign());
+}
+
 // --- EVENTOS DE TECLADO, MOUSE E UI ---
 window.addEventListener('keydown', e => {
     keys[e.code] = true;
@@ -2391,13 +2552,19 @@ window.addEventListener('keydown', e => {
         return;
     }
 
-    // Ampliar / reduzir radar [M]
-    if (e.code === 'KeyM' && !e.repeat) {
+    // Ampliar / reduzir radar [R]
+    if (e.code === 'KeyR' && !e.repeat) {
         const radarExpanded = miniCanvas.width === 300;
         miniCanvas.width = radarExpanded ? 130 : 300;
         miniCanvas.height = radarExpanded ? 130 : 300;
         document.getElementById('radarPanel').classList.toggle('radar-expanded', !radarExpanded);
-        document.getElementById('radarLabel').textContent = radarExpanded ? 'RADAR TÁTICO [M]' : 'RADAR AMPLIADO [M]';
+        document.getElementById('radarLabel').textContent = radarExpanded ? 'RADAR TÁTICO [R]' : 'RADAR AMPLIADO [R]';
+    }
+
+    // Menu da campanha [M]
+    if (e.code === 'KeyM' && !e.repeat) {
+        openPauseMenu();
+        return;
     }
 
     // Troca de armas [1, 2, 3]
@@ -2438,6 +2605,12 @@ window.addEventListener('keydown', e => {
         document.getElementById('manualModal').classList.add('hidden');
         toggleUpgradeModal(false);
         closeMarket();
+        if (!document.getElementById('settingsModal').classList.contains('hidden')) {
+            document.getElementById('settingsModal').classList.add('hidden');
+            if (game.started) document.getElementById('pauseMenuModal').classList.remove('hidden');
+        } else if (!document.getElementById('pauseMenuModal').classList.contains('hidden')) {
+            closePauseMenu();
+        }
     }
 });
 
@@ -2446,8 +2619,11 @@ window.addEventListener('keyup', e => {
 });
 
 canvas.addEventListener('mousemove', e => {
-    mouse.x = e.clientX;
-    mouse.y = e.clientY;
+    const rect = canvas.getBoundingClientRect();
+    const cx = rect.width / 2, cy = rect.height / 2;
+    const sensitivity = Number(gameSettings.sensitivity) || 1;
+    mouse.x = cx + (e.clientX - rect.left - cx) * sensitivity;
+    mouse.y = cy + (e.clientY - rect.top - cy) * sensitivity;
 });
 
 canvas.addEventListener('mousedown', e => {
@@ -2489,6 +2665,32 @@ function toggleUpgradeModal(show) {
         modal.classList.add('hidden');
     }
 }
+
+// Menu e configurações da campanha
+document.getElementById('btnResumeGame').addEventListener('click', closePauseMenu);
+document.getElementById('btnOpenSettings').addEventListener('click', () => {
+    document.getElementById('pauseMenuModal').classList.add('hidden');
+    document.getElementById('settingsModal').classList.remove('hidden');
+});
+document.getElementById('btnSaveHome').addEventListener('click', returnToStartScreen);
+document.getElementById('btnCloseSettings').addEventListener('click', () => {
+    document.getElementById('settingsModal').classList.add('hidden');
+    if (game.started) document.getElementById('pauseMenuModal').classList.remove('hidden');
+});
+document.getElementById('sensitivityRange').addEventListener('input', e => {
+    gameSettings.sensitivity = Number(e.target.value);
+    applyGameSettings();
+    saveGameSettings();
+});
+document.getElementById('btnQualityPixel').addEventListener('click', () => {
+    gameSettings.quality = 'pixel'; applyGameSettings(); saveGameSettings();
+});
+document.getElementById('btnQualityUltra').addEventListener('click', () => {
+    gameSettings.quality = 'ultra'; applyGameSettings(); saveGameSettings();
+});
+document.getElementById('btnContinueSaved').addEventListener('click', () => {
+    if (!loadSavedCampaign()) showToast('Não foi possível carregar o salvamento.', 'text-rose-300');
+});
 
 // Botões da Interface
 document.getElementById('btnStartGame').addEventListener('click', () => {
@@ -2550,8 +2752,14 @@ function gameLoop(timestamp) {
 }
 
 window.onload = function () {
+    try {
+        const storedSettings = localStorage.getItem(GAME_SETTINGS_KEY);
+        if (storedSettings) gameSettings = {...gameSettings, ...JSON.parse(storedSettings)};
+    } catch (err) {}
+    applyGameSettings();
     generateRandomWorld();
     populateSpace();
+    document.getElementById('btnContinueSaved').classList.toggle('hidden', !hasSavedCampaign());
     requestAnimationFrame(gameLoop);
 };
 </script>
