@@ -550,7 +550,7 @@
                 <div class="flex justify-between"><span>Créditos Acumulados:</span><strong id="statCredits" class="text-amber-400">0</strong></div>
             </div>
             <button onclick="restartGame()" class="btn-sci w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-sci font-extrabold tracking-wider">
-                JOGAR NOVAMENTE
+                VOLTAR AO ÚLTIMO SALVAMENTO
             </button>
         </div>
     </div>
@@ -2607,17 +2607,7 @@ function updateHUD() {
 
 // --- FIM DE JOGO E REINÍCIO ---
 function endGame(victory) {
-    // Ao ser derrotado, registra automaticamente a campanha para que ela
-    // continue disponível mesmo depois da tela de fim de jogo.
-    if (!victory && activeAccountEmail) {
-        const originalHp = player.hp;
-        player.hp = Math.max(1, player.hp);
-        const deathSaveSucceeded = saveCampaign();
-        player.hp = originalHp;
-        if (!deathSaveSucceeded) {
-            console.warn('Não foi possível atualizar o salvamento automático após a derrota.');
-        }
-    }
+    // A derrota não sobrescreve o último salvamento feito pelo jogador.
     game.paused = true;
     const modal = document.getElementById('endModal');
     document.getElementById('endIcon').textContent = victory ? '🏆' : '💥';
@@ -2634,11 +2624,20 @@ function endGame(victory) {
 }
 
 function restartGame() {
-    document.getElementById('endModal').classList.add('hidden');
-    document.getElementById('marketModal').classList.add('hidden');
+    // Renascer significa voltar exatamente ao último salvamento disponível.
+    if (hasSavedCampaign()) {
+        document.getElementById('endModal').classList.add('hidden');
+        document.getElementById('marketModal').classList.add('hidden');
+        if (loadSavedCampaign()) {
+            return;
+        }
+        showToast('Não foi possível carregar o último salvamento.', 'text-rose-300');
+        document.getElementById('endModal').classList.remove('hidden');
+        return;
+    }
 
-    // Um novo jogo apaga todo o progresso da partida anterior.
-    generateRandomWorld();
+    showToast('Você ainda não possui um salvamento. Faça um salvamento pelo menu durante a campanha.', 'text-rose-300');
+}
     Object.assign(player, {
         x: 0, y: 0, vx: 0, vy: 0, angle: 0,
         level: 1, xp: 0, xpNext: 100,
