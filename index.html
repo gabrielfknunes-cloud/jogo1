@@ -224,8 +224,8 @@
                     <span class="text-slate-300">Armas / Dash Turbo</span>
                 </div>
                 <div class="glass-panel p-2.5 rounded-lg flex flex-col items-center">
-                    <span class="text-purple-400 font-sci font-bold">[E] / [U] / [H]</span>
-                    <span class="text-slate-300">Pousar / Upgrades / Curar</span>
+                    <span class="text-purple-400 font-sci font-bold">[E] / [H]</span>
+                    <span class="text-slate-300">Pousar / Curar em mercados</span>
                 </div>
             </div>
         </div>
@@ -251,7 +251,7 @@
                         <div class="bg-slate-900/70 p-2.5 rounded-lg border border-slate-700"><strong class="text-cyan-400">Tecla 1:</strong> Seleciona o Canhão de Plasma. Cada disparo consome 10 de energia.</div>
                         <div class="bg-slate-900/70 p-2.5 rounded-lg border border-slate-700"><strong class="text-cyan-400">Shift:</strong> Ativa o Dash / Propulsor Turbo para esquivar de projéteis.</div>
                         <div class="bg-slate-900/70 p-2.5 rounded-lg border border-slate-700"><strong class="text-cyan-400">Tecla E:</strong> Pousa no planeta próximo, decola de volta ao espaço ou abre baús/comércio.</div>
-                        <div class="bg-slate-900/70 p-2.5 rounded-lg border border-slate-700"><strong class="text-cyan-400">Tecla U / Tecla H:</strong> [U] Abre oficina de Upgrades RPG | [H] Usa 1 Cristal para curar 40% de HP.</div>
+                        <div class="bg-slate-900/70 p-2.5 rounded-lg border border-slate-700"><strong class="text-cyan-400">Tecla H:</strong> Recupera vida somente quando você estiver em um planeta com mercado.</div>
                     </div>
                 </section>
 
@@ -2376,7 +2376,6 @@ function endGame(victory) {
 function restartGame() {
     document.getElementById('endModal').classList.add('hidden');
     document.getElementById('marketModal').classList.add('hidden');
-    document.getElementById('upgradeModal').classList.add('hidden');
 
     // Um novo jogo apaga todo o progresso da partida anterior.
     generateRandomWorld();
