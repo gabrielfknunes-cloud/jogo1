@@ -309,6 +309,25 @@
         </div>
     </div>
 
+    <!-- CADASTRO LOCAL E ESCOLHA DA VERSÃO -->
+    <div id="accountSetup" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#020611]/95 backdrop-blur-md">
+      <form id="accountForm" class="glass-panel glow-cyan w-full max-w-md rounded-2xl p-5 sm:p-7 text-center border border-cyan-400/50">
+        <div class="text-4xl mb-2">🚀</div>
+        <h2 class="font-sci text-xl sm:text-2xl font-black text-cyan-300 mb-2">IDENTIFICAÇÃO DO EXPLORADOR</h2>
+        <p class="text-xs sm:text-sm text-slate-300 mb-5">Crie seu perfil para iniciar sua jornada no XENO ODYSSEY.</p>
+        <label for="accountUsername" class="block text-left text-xs font-bold text-cyan-200 mb-1">NOME DE USUÁRIO</label>
+        <input id="accountUsername" name="username" required maxlength="24" autocomplete="nickname" placeholder="Digite seu nome de usuário" class="w-full mb-3 rounded-lg bg-slate-950 border border-cyan-500/40 px-3 py-3 text-white outline-none focus:border-cyan-300">
+        <label for="accountEmail" class="block text-left text-xs font-bold text-cyan-200 mb-1">E-MAIL</label>
+        <input id="accountEmail" name="email" type="email" required autocomplete="email" placeholder="seuemail@exemplo.com" class="w-full mb-4 rounded-lg bg-slate-950 border border-cyan-500/40 px-3 py-3 text-white outline-none focus:border-cyan-300">
+        <p class="text-xs font-bold text-emerald-300 mb-2">ESCOLHA A VERSÃO DO JOGO</p>
+        <div class="grid grid-cols-2 gap-3">
+          <button id="chooseMobile" type="button" class="btn-sci rounded-xl border border-cyan-400/60 bg-cyan-950/70 py-3 text-cyan-200 font-sci font-bold hover:bg-cyan-900">📱 MOBILE</button>
+          <button id="choosePC" type="button" class="btn-sci rounded-xl border border-emerald-400/60 bg-emerald-950/60 py-3 text-emerald-200 font-sci font-bold hover:bg-emerald-900">🖥️ PC</button>
+        </div>
+        <p id="accountNotice" class="text-[10px] text-slate-400 mt-4">O perfil fica salvo somente neste dispositivo. Este cadastro não cria uma conta online nem sincroniza dados entre aparelhos.</p>
+      </form>
+    </div>
+
     <!-- MODAL DO MANUAL COMPLETO (FUNCIONALIDADES, PLANETAS, INIMIGOS, ARMAS) -->
     <div id="manualModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
         <div class="glass-panel glow-cyan rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden">
@@ -2869,6 +2888,9 @@ document.getElementById('btnHomeSettings').addEventListener('click', () => {
 });
 
 // Botões da Interface
+document.getElementById('chooseMobile').addEventListener('click', () => saveAccountAndEnter('mobile'));
+document.getElementById('choosePC').addEventListener('click', () => saveAccountAndEnter('pc'));
+
 document.getElementById('btnStartGame').addEventListener('click', () => {
     sfx.init();
     sfx.warp();
@@ -2925,15 +2947,51 @@ window.onload = function () {
     generateRandomWorld();
     populateSpace();
     document.getElementById('btnContinueSaved').classList.toggle('hidden', !hasSavedCampaign());
+    try {
+        const profile = JSON.parse(localStorage.getItem('xenoOdysseyProfile') || 'null');
+        if (profile && profile.username && profile.email && (profile.platform === 'mobile' || profile.platform === 'pc')) {
+            applySelectedPlatform(profile.platform);
+            document.getElementById('accountSetup').classList.add('hidden');
+        } else {
+            document.getElementById('accountSetup').classList.remove('hidden');
+        }
+    } catch (err) {
+        document.getElementById('accountSetup').classList.remove('hidden');
+    }
     requestAnimationFrame(gameLoop);
 };
+
+function applySelectedPlatform(platform) {
+    document.body.classList.toggle('mobile-version', platform === 'mobile');
+    document.body.classList.toggle('pc-version', platform === 'pc');
+    const controls = document.getElementById('mobileControls');
+    if (controls) {
+        const touchDevice = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+        controls.style.display = platform === 'mobile' && touchDevice ? 'block' : 'none';
+    }
+}
+
+function saveAccountAndEnter(platform) {
+    const form = document.getElementById('accountForm');
+    if (!form.reportValidity()) return;
+    const username = document.getElementById('accountUsername').value.trim();
+    const email = document.getElementById('accountEmail').value.trim();
+    if (!username || !email) return;
+    try {
+        localStorage.setItem('xenoOdysseyProfile', JSON.stringify({ username, email, platform }));
+    } catch (err) {
+        showToast('Não foi possível salvar o perfil neste navegador.', 'text-rose-300');
+    }
+    applySelectedPlatform(platform);
+    document.getElementById('accountSetup').classList.add('hidden');
+}
 
 // --- CONTROLES TOUCH EXCLUSIVOS PARA CELULAR ---
 function setupMobileControls() {
   const mobile = window.matchMedia('(max-width: 900px)').matches && (navigator.maxTouchPoints > 0 || 'ontouchstart' in window);
   const layer = document.getElementById('mobileControls');
   if (!mobile || !layer) return;
-  layer.style.display = 'block';
+  layer.style.display = document.body.classList.contains('mobile-version') ? 'block' : 'none';
 
   const movementKeys = ['KeyW','KeyA','KeyS','KeyD'];
   function clearMovement() { movementKeys.forEach(k => keys[k] = false); }
