@@ -767,6 +767,7 @@ function selectWeapon(index) {
     player.weapon = index;
     for (let i = 0; i < 3; i++) {
         const slot = document.getElementById(`weaponSlot${i}`);
+        if (!slot) continue;
         if (i === index) {
             slot.classList.add('glow-cyan');
             slot.classList.remove('opacity-70');
@@ -1609,7 +1610,6 @@ function update(dt) {
     }
 
     if(player.powerBuffTimer>0)player.powerBuffTimer=Math.max(0,player.powerBuffTimer-dt);
-    player.energy=Math.min(player.maxEnergy,player.energy+5*dt);
 
     // --- PARTÍCULAS E TEXTOS FLUTUANTES ---
     for (let i = particles.length - 1; i >= 0; i--) {
