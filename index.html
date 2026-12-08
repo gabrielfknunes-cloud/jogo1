@@ -99,7 +99,97 @@
         .animate-hero {
             animation: pulseSlow 4s infinite ease-in-out;
         }
-    </style>
+    
+/* Interface exclusiva para celulares: não altera o layout desktop */
+@media (max-width: 900px) and (pointer: coarse) {
+  #gameHUD { padding: 8px; }
+  #gameHUD > div:first-child {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 6px;
+  }
+  #gameHUD > div:first-child > div:first-child {
+    width: min(58vw, 290px) !important;
+    padding: 7px !important;
+  }
+  #gameHUD > div:first-child > div:nth-child(2) {
+    gap: 5px !important;
+    align-items: flex-end;
+  }
+  #gameHUD > div:first-child > div:nth-child(2) > div:first-child {
+    padding: 6px 8px !important;
+    gap: 8px !important;
+  }
+  #btnHeal { font-size: 10px !important; padding: 7px 9px !important; }
+  #radarPanel { padding: 3px !important; }
+  #minimapCanvas { width: 76px !important; height: 76px !important; }
+  #radarPanel.radar-expanded #minimapCanvas { width: 150px !important; height: 150px !important; }
+  #radarLabel { font-size: 8px !important; }
+  #gameHUD > div:last-child { display: none !important; }
+  #interactionPrompt { margin-bottom: 112px !important; font-size: 11px !important; padding: 8px 10px !important; }
+  #mobileControls {
+    display: block !important;
+    position: fixed; inset: 0; z-index: 25;
+    pointer-events: none;
+    font-family: 'Orbitron', sans-serif;
+  }
+  .mobile-stick {
+    position: absolute; bottom: max(18px, env(safe-area-inset-bottom));
+    width: 116px; height: 116px; border-radius: 50%;
+    border: 2px solid rgba(0,243,255,.55);
+    background: rgba(5,15,30,.48); backdrop-filter: blur(5px);
+    box-shadow: 0 0 18px rgba(0,243,255,.18);
+    pointer-events: auto; touch-action: none;
+  }
+  #moveStick { left: 14px; }
+  #aimStick { right: 14px; }
+  .mobile-stick::after {
+    content: ''; position: absolute; width: 42px; height: 42px;
+    left: 35px; top: 35px; border-radius: 50%;
+    background: rgba(0,243,255,.32); border: 2px solid #00f3ff;
+    box-shadow: 0 0 12px rgba(0,243,255,.4);
+  }
+  .mobile-stick-label {
+    position: absolute; width: 100%; bottom: -19px; left: 0;
+    text-align: center; color: #9defff; font-size: 8px; letter-spacing: 1px;
+  }
+  .mobile-action {
+    position: absolute; pointer-events: auto; touch-action: none;
+    min-width: 54px; min-height: 48px; padding: 7px;
+    border-radius: 13px; border: 1px solid rgba(0,243,255,.65);
+    background: rgba(5,18,35,.88); color: #bffaff;
+    font: 800 9px 'Orbitron', sans-serif;
+    box-shadow: 0 0 12px rgba(0,243,255,.2);
+  }
+  .mobile-action:active { background: rgba(0,140,160,.85); }
+  #mobileFire { right: 145px; bottom: max(48px, calc(env(safe-area-inset-bottom) + 30px)); width: 62px; height: 62px; border-radius: 50%; color: #fff; border-color: #00ff88; }
+  #mobileInteract { right: 145px; bottom: max(118px, calc(env(safe-area-inset-bottom) + 100px)); }
+  #mobileBoost { right: 14px; bottom: max(148px, calc(env(safe-area-inset-bottom) + 130px)); }
+  #mobileRadar { left: 142px; bottom: max(24px, env(safe-area-inset-bottom)); }
+  #mobileMenu { left: 142px; bottom: max(80px, calc(env(safe-area-inset-bottom) + 56px)); }
+  #mobileHeal { left: 142px; bottom: max(136px, calc(env(safe-area-inset-bottom) + 112px)); }
+  #startScreen { padding: 12px !important; }
+  #startScreen h1 { font-size: clamp(28px, 9vw, 42px) !important; }
+  #startScreen p { font-size: 14px !important; line-height: 1.35; }
+  #startScreen .w-64 { width: 190px !important; height: 130px !important; }
+  #manualModal > div, #settingsModal > div, #pauseMenuModal > div, #marketModal > div {
+    max-height: 92dvh !important; overflow-y: auto !important;
+  }
+}
+@media (max-width: 900px) and (pointer: coarse) and (orientation: portrait) {
+  #mobileControls::before {
+    content: 'Gire o celular para jogar na horizontal';
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    padding: 10px 14px; border-radius: 10px;
+    color: #bffaff; background: rgba(3,10,22,.88);
+    border: 1px solid rgba(0,243,255,.45); font: 10px 'Orbitron', sans-serif;
+    text-align: center; width: max-content; max-width: 80vw;
+    opacity: 0; pointer-events: none;
+  }
+}
+
+</style>
 </head>
 <body class="relative w-full h-full">
 
@@ -2823,6 +2913,75 @@ window.onload = function () {
     document.getElementById('btnContinueSaved').classList.toggle('hidden', !hasSavedCampaign());
     requestAnimationFrame(gameLoop);
 };
+
+// --- CONTROLES TOUCH EXCLUSIVOS PARA CELULAR ---
+(function setupMobileControls() {
+  const mobile = window.matchMedia('(max-width: 900px) and (pointer: coarse)').matches;
+  const layer = document.getElementById('mobileControls');
+  if (!mobile || !layer) return;
+  layer.style.display = 'block';
+
+  const movementKeys = ['KeyW','KeyA','KeyS','KeyD'];
+  function clearMovement() { movementKeys.forEach(k => keys[k] = false); }
+  function tapKey(code) {
+    window.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true }));
+    window.dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true }));
+  }
+  function bindStick(id, onMove, onRelease) {
+    const el = document.getElementById(id);
+    let pointer = null;
+    const center = () => ({ x: el.getBoundingClientRect().left + el.clientWidth/2, y: el.getBoundingClientRect().top + el.clientHeight/2 });
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault(); pointer = e.pointerId; el.setPointerCapture(pointer);
+      const c = center(); onMove(e.clientX-c.x, e.clientY-c.y);
+    });
+    el.addEventListener('pointermove', e => {
+      if (pointer !== e.pointerId) return;
+      e.preventDefault(); const c = center(); onMove(e.clientX-c.x, e.clientY-c.y);
+    });
+    const end = e => { if (pointer !== e.pointerId) return; pointer = null; onRelease(); };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  }
+  bindStick('moveStick', (dx,dy) => {
+    const max=38, dead=10, x=Math.max(-1,Math.min(1,dx/max)), y=Math.max(-1,Math.min(1,dy/max));
+    clearMovement();
+    if (Math.abs(x)>0.22 && Math.abs(dx)>dead) keys[x<0?'KeyA':'KeyD']=true;
+    if (Math.abs(y)>0.22 && Math.abs(dy)>dead) keys[y<0?'KeyW':'KeyS']=true;
+  }, clearMovement);
+  bindStick('aimStick', (dx,dy) => {
+    const len=Math.hypot(dx,dy);
+    if (len<7) return;
+    const rect=canvas.getBoundingClientRect(), scale=Math.min(1,len/38);
+    mouse.x=rect.width/2+(dx/len)*Math.min(150,Math.max(45,len))*scale;
+    mouse.y=rect.height/2+(dy/len)*Math.min(150,Math.max(45,len))*scale;
+  }, () => {});
+
+  const fire=document.getElementById('mobileFire');
+  fire.addEventListener('pointerdown', e => { e.preventDefault(); mouse.down=true; fire.setPointerCapture(e.pointerId); });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev => fire.addEventListener(ev, () => mouse.down=false));
+  const boost=document.getElementById('mobileBoost');
+  boost.addEventListener('pointerdown', e => { e.preventDefault(); keys.ShiftLeft=true; boost.setPointerCapture(e.pointerId); });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev => boost.addEventListener(ev, () => keys.ShiftLeft=false));
+  document.getElementById('mobileInteract').addEventListener('click', () => tapKey('KeyE'));
+  document.getElementById('mobileRadar').addEventListener('click', () => tapKey('KeyR'));
+  document.getElementById('mobileMenu').addEventListener('click', () => tapKey('KeyM'));
+  document.getElementById('mobileHeal').addEventListener('click', () => healPlayer());
+  window.addEventListener('blur', () => { clearMovement(); keys.ShiftLeft=false; mouse.down=false; });
+})();
+
 </script>
+
+<!-- Controles touch: exibidos apenas em celulares -->
+<div id="mobileControls" style="display:none" aria-label="Controles para celular">
+  <div id="moveStick" class="mobile-stick"><span class="mobile-stick-label">MOVER</span></div>
+  <div id="aimStick" class="mobile-stick"><span class="mobile-stick-label">MIRAR</span></div>
+  <button id="mobileFire" class="mobile-action">AÇÃO</button>
+  <button id="mobileInteract" class="mobile-action">INTERAGIR</button>
+  <button id="mobileBoost" class="mobile-action">TURBO</button>
+  <button id="mobileRadar" class="mobile-action">RADAR</button>
+  <button id="mobileMenu" class="mobile-action">MENU</button>
+  <button id="mobileHeal" class="mobile-action">CURA</button>
+</div>
+
 </body>
 </html>
