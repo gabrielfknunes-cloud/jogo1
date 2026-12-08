@@ -696,6 +696,8 @@ let floatingTexts = [];
 let stars = [];
 let planetObstacles = [];
 let merchantNPC = null;
+let marketBuildings = [];
+let activeMarketFilter = 'GERAL';
 let landedShipPos = { x: 0, y: 0 };
 
 // Controles de Input
@@ -1084,18 +1086,23 @@ function enterPlanet(planet) {
 
     const difficulty = planetDifficulty(planet);
 
-    // NPC Comerciante/Cientista Aliado perto da área de pouso
-    if (planet.market || planet.civilization) {
-        merchantNPC=null;
-        if(!planet.marketStock){const pool=MARKET_ITEMS.filter(item=>item.category==='GERAL'||item.category===planet.marketType);planet.marketStock=pool.filter(()=>Math.random()<0.72).map(item=>item.id);if(planet.marketStock.length<4)planet.marketStock=pool.slice(0,6).map(item=>item.id);}
-        game.paused=true; openMarket(planet);
+    // Planetas comerciais: o jogador explora a cidade e visita cada loja.
+    merchantNPC = null;
+    marketBuildings = [];
+    if (planet.market || planet.civilization || planet.marketOnly) {
+        const shops = [
+            { id:'armor', name:'ARMADURAS', filter:'ARMADURAS', x:-430, y:-250, color:'#38bdf8', awning:'#2563eb' },
+            { id:'weapons', name:'ARMAS', filter:'ARMAS', x:-210, y:-470, color:'#fbbf24', awning:'#b45309' },
+            { id:'ships', name:'NAVES', filter:'NAVES', x:220, y:-440, color:'#e2e8f0', awning:'#64748b' },
+            { id:'upgrades', name:'MELHORIAS', filter:'MELHORIAS', x:-430, y:40, color:'#c4b5fd', awning:'#7c3aed' },
+            { id:'potions', name:'POÇÕES', filter:'POCOES', x:250, y:80, color:'#86efac', awning:'#16a34a' },
+            { id:'visuals', name:'VISUAIS', filter:'VISUAIS', x:0, y:-680, color:'#f9a8d4', awning:'#be185d' }
+        ];
+        marketBuildings = shops.map(shop => ({...shop, width:190, height:130}));
+        if (!planet.marketStock) planet.marketStock = MARKET_ITEMS.map(item=>item.id);
         sfx.warp();
-        showToast('Estação comercial encontrada: ' + planet.name, 'text-cyan-300');
-        updateHUD();
-        return;
+        showToast('Bem-vindo a ' + planet.name + '! Explore a cidade e visite as lojas.', 'text-cyan-300');
     }
-
-    merchantNPC=null;
 
     // Obstáculos naturais (cristais gigantes, rochas alienígenas)
     for (let i = 0; i < 28; i++) {
@@ -1260,16 +1267,26 @@ function renderGalacticIndex() {
     document.getElementById('indexProgress').textContent=count+' / '+total+' descobertos';
     document.getElementById('indexProgressBar').style.width=(total?count/total*100:0)+'%';
 }
-function openMarket(planet) {
- document.getElementById('marketTitle').textContent=planet.name+' • MERCADO '+(planet.marketType||'GALÁCTICO');
- renderMarket(planet.marketType);
+function marketShopMatches(item, type) {
+ if (type === 'ARMAS') return item.kind === 'weapon';
+ if (type === 'ARMADURAS') return item.kind === 'armor';
+ if (type === 'NAVES') return item.kind === 'ship' || item.kind === 'shipModel';
+ if (type === 'MELHORIAS') return item.kind === 'engine';
+ if (type === 'POCOES') return ['healPotion','powerPotion','maxHpPotion','fireRatePotion'].includes(item.kind);
+ if (type === 'VISUAIS') return item.kind === 'alien';
+ return type === 'GERAL' || item.category === type || item.category === 'GERAL';
+}
+function openMarket(type, shopName) {
+ activeMarketFilter = type || 'GERAL';
+ document.getElementById('marketTitle').textContent = (game.currentPlanet ? game.currentPlanet.name : 'MERCADO') + ' • ' + (shopName || 'LOJA');
+ renderMarket(activeMarketFilter);
  document.getElementById('marketModal').classList.remove('hidden');
 }
 function renderMarket(type) {
  document.getElementById('marketCredits').textContent=player.credits;
  const list=document.getElementById('marketList'); list.innerHTML='';
  const activePlanet=game.currentPlanet; const stock=activePlanet&&activePlanet.marketStock?activePlanet.marketStock:null;
- MARKET_ITEMS.filter(item=>(!stock||stock.includes(item.id))&&(type==='GERAL'||item.category===type||item.category==='GERAL')).forEach(item=>{
+ MARKET_ITEMS.filter(item=>(!stock||stock.includes(item.id))&&marketShopMatches(item,type)).forEach(item=>{
   const price=marketItemPrice(item);
   const owned=item.kind==='ship'?player.shipSkin===item.color:item.kind==='alien'?player.alienSkin===item.color:item.kind==='shipModel'?player.shipModel===item.model:false;
   const card=document.createElement('div'); card.className='bg-slate-900/90 border border-cyan-500/25 p-4 rounded-xl flex flex-col justify-between gap-3';
@@ -1299,7 +1316,7 @@ function buyMarketItem(item) {
  if(item.kind==='alien')player.alienSkin=item.color;
  if(['weapon','armor','ship','shipModel'].includes(item.kind)) unlockIndexEntry(item.kind === 'ship' || item.kind === 'shipModel' ? 'ship' : item.kind, item.id);
  sfx.pickup(); showToast(item.name+' adquirido!','text-emerald-300');
- renderMarket(game.currentPlanet?game.currentPlanet.marketType:'GERAL'); updateHUD();
+ renderMarket(activeMarketFilter); updateHUD();
 }
 function closeMarket() {
  const modal=document.getElementById('marketModal');
@@ -1727,11 +1744,13 @@ function checkContextualInteraction() {
             prompt.classList.remove('hidden');
             return;
         }
-        if (merchantNPC && Math.hypot(player.x - merchantNPC.x, player.y - merchantNPC.y) < 70) {
-            activeInteractable = { type: 'MERCHANT' };
-            prompt.textContent = `Pressione [E] para negociar com ${merchantNPC.name}`;
-            prompt.classList.remove('hidden');
-            return;
+        for (const shop of marketBuildings) {
+            if (Math.hypot(player.x - shop.x, player.y - (shop.y + 20)) < 125) {
+                activeInteractable = { type: 'SHOP', shop };
+                prompt.textContent = `[E] Entrar na loja: ${shop.name}`;
+                prompt.classList.remove('hidden');
+                return;
+            }
         }
     }
 
@@ -1754,6 +1773,7 @@ function draw() {
         drawAsteroids();
     } else {
         drawPlanetTerrain();
+        drawMarketShops();
         drawPlanetObstacles();
         drawLandedShip();
         if (game.currentPlanet && game.currentPlanet.civilization) drawMerchantNPC();
@@ -1990,6 +2010,40 @@ function drawPlanetTerrain() {
     ctx.strokeRect(-half, -half, game.planetWorldSize, game.planetWorldSize);
 }
 
+function drawMarketShops() {
+    if (!marketBuildings.length) return;
+    marketBuildings.forEach(shop => {
+        const x=shop.x, y=shop.y;
+        ctx.save();
+        // Sombra e estrutura da loja
+        ctx.fillStyle='rgba(25,18,30,0.35)';
+        ctx.fillRect(x-92,y-4,190,142);
+        ctx.fillStyle='#8b746b';
+        ctx.fillRect(x-88,y-112,176,112);
+        ctx.fillStyle='#b99a82';
+        ctx.fillRect(x-78,y-102,156,92);
+        ctx.fillStyle='#554b59';
+        ctx.fillRect(x-88,y-112,176,12);
+        // Porta e vitrines
+        ctx.fillStyle='#263448'; ctx.fillRect(x-18,y-64,38,54);
+        ctx.fillStyle='#83c5d5'; ctx.fillRect(x-70,y-72,38,32);
+        ctx.fillStyle='#83c5d5'; ctx.fillRect(x+34,y-72,38,32);
+        ctx.strokeStyle='#334155'; ctx.lineWidth=4;
+        ctx.strokeRect(x-70,y-72,38,32); ctx.strokeRect(x+34,y-72,38,32);
+        // Toldinho listrado
+        ctx.fillStyle=shop.awning; ctx.fillRect(x-98,y-20,196,27);
+        for(let k=0;k<7;k++){ctx.fillStyle=k%2?'#f1e7d8':'rgba(255,255,255,.28)';ctx.fillRect(x-98+k*28,y-20,14,27);}
+        // Balcão e placa
+        ctx.fillStyle='#654638';ctx.fillRect(x-78,y+8,156,18);
+        ctx.fillStyle='#1e293b';ctx.fillRect(x-86,y-142,172,32);
+        ctx.strokeStyle=shop.color;ctx.lineWidth=2;ctx.strokeRect(x-86,y-142,172,32);
+        ctx.fillStyle=shop.color;ctx.font='bold 15px Orbitron';ctx.textAlign='center';ctx.fillText(shop.name,x,y-121);
+        // Produtos ilustrativos
+        ctx.fillStyle=shop.color;
+        for(let k=0;k<4;k++){ctx.fillRect(x-60+k*38,y-4-(k%2)*9,18,10);}
+        ctx.restore();
+    });
+}
 function drawPlanetObstacles() {
     const p = game.currentPlanet;
     planetObstacles.forEach(obs => {
@@ -2617,8 +2671,9 @@ window.addEventListener('keydown', e => {
             enterPlanet(activeInteractable.planet);
         } else if (activeInteractable.type === 'TAKEOFF') {
             exitPlanetToSpace();
-        } else if (activeInteractable.type === 'MERCHANT') {
-            if(game.currentPlanet && (game.currentPlanet.market || game.currentPlanet.civilization)){game.paused=true;openMarket(game.currentPlanet);}
+        } else if (activeInteractable.type === 'SHOP') {
+            game.paused = true;
+            openMarket(activeInteractable.shop.filter, activeInteractable.shop.name);
         }
     }
 
