@@ -1611,9 +1611,6 @@ function update(dt) {
     if(player.powerBuffTimer>0)player.powerBuffTimer=Math.max(0,player.powerBuffTimer-dt);
     player.energy=Math.min(player.maxEnergy,player.energy+5*dt);
 
-    if(player.powerBuffTimer>0)player.powerBuffTimer=Math.max(0,player.powerBuffTimer-dt);
-    player.energy=Math.min(player.maxEnergy,player.energy+5*dt);
-
     // --- PARTÍCULAS E TEXTOS FLUTUANTES ---
     for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i];
@@ -2319,8 +2316,7 @@ function restartGame() {
         hp: 120, maxHp: 120,
         energy: 100, maxEnergy: 100,
         credits: 60, crystals: 3, artifacts: 0,
-        relics: [], powerBuffTimer: 0, powerBuffMultiplier: 1, armorBonus: 0, relics: [],
-        powerBuffTimer: 0, powerBuffMultiplier: 1, armorBonus: 0,
+        relics: [], powerBuffTimer: 0, powerBuffMultiplier: 1, armorBonus: 0,
         weaponBonus: 0, shipSkin: '#1e3a8a',
         shipModel: 'vanguard', alienSkin: '#10b981',
         weapon: 0, fireCooldown: 0, dashCooldown: 0, dashActive: 0, invuln: 0,
