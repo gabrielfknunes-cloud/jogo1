@@ -818,6 +818,8 @@ let landedShipPos = { x: 0, y: 0 };
 
 // Controles de Input
 const keys = {};
+// Vetor analógico contínuo exclusivo da versão mobile (movimento em 360 graus).
+const mobileMoveVector = { x: 0, y: 0 };
 const mouse = { x: width / 2, y: height / 2, down: false };
 
 // --- INICIALIZAÇÃO DE ESTRELAS DE FUNDO ---
@@ -1548,15 +1550,20 @@ function update(dt) {
     // Movimentação do Jogador (Nave ou Alienígena)
     let moveX = 0;
     let moveY = 0;
-    if (keys['KeyW'] || keys['ArrowUp']) moveY -= 1;
-    if (keys['KeyS'] || keys['ArrowDown']) moveY += 1;
-    if (keys['KeyA'] || keys['ArrowLeft']) moveX -= 1;
-    if (keys['KeyD'] || keys['ArrowRight']) moveX += 1;
-
-    if (moveX !== 0 || moveY !== 0) {
-        const len = Math.hypot(moveX, moveY);
-        moveX /= len;
-        moveY /= len;
+    if (document.body.classList.contains('mobile-version')) {
+        // Analógico com direção e intensidade graduais, sem limitar a 8 direções.
+        moveX = mobileMoveVector.x;
+        moveY = mobileMoveVector.y;
+    } else {
+        if (keys['KeyW'] || keys['ArrowUp']) moveY -= 1;
+        if (keys['KeyS'] || keys['ArrowDown']) moveY += 1;
+        if (keys['KeyA'] || keys['ArrowLeft']) moveX -= 1;
+        if (keys['KeyD'] || keys['ArrowRight']) moveX += 1;
+        if (moveX !== 0 || moveY !== 0) {
+            const len = Math.hypot(moveX, moveY);
+            moveX /= len;
+            moveY /= len;
+        }
     }
 
     const baseSpeed = game.mode === 'SPACE' ? 310 : 235;
@@ -3028,11 +3035,24 @@ function setupMobileControls() {
     el.addEventListener('lostpointercapture', end);
   }
   bindStick('moveStick', (dx,dy) => {
-    const max=38, dead=7, x=Math.max(-1,Math.min(1,dx/max)), y=Math.max(-1,Math.min(1,dy/max));
+    const deadZone = 5;
+    const maxDistance = 38;
+    const distance = Math.hypot(dx,dy);
+    if (distance < deadZone) {
+      mobileMoveVector.x = 0;
+      mobileMoveVector.y = 0;
+      return;
+    }
+    // Mantém qualquer ângulo (360°) e regula a velocidade conforme a inclinação.
+    const strength = Math.min(1, (distance-deadZone)/(maxDistance-deadZone));
+    mobileMoveVector.x = (dx/distance) * strength;
+    mobileMoveVector.y = (dy/distance) * strength;
     clearMovement();
-    if (Math.abs(x)>0.22 && Math.abs(dx)>dead) keys[x<0?'KeyA':'KeyD']=true;
-    if (Math.abs(y)>0.22 && Math.abs(dy)>dead) keys[y<0?'KeyW':'KeyS']=true;
-  }, clearMovement);
+  }, () => {
+    mobileMoveVector.x = 0;
+    mobileMoveVector.y = 0;
+    clearMovement();
+  });
 
   const boost=document.getElementById('mobileBoost');
   boost.addEventListener('pointerdown', e => { e.preventDefault(); keys.ShiftLeft=true; boost.setPointerCapture(e.pointerId); });
@@ -3045,7 +3065,7 @@ function setupMobileControls() {
   fire.addEventListener('pointerdown', e => { e.preventDefault(); const rect=canvas.getBoundingClientRect(); mouse.x=rect.width*0.82; mouse.y=rect.height*0.5; mouse.down=true; fire.setPointerCapture(e.pointerId); });
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev => fire.addEventListener(ev, () => mouse.down=false));
   document.addEventListener('contextmenu', e => { if (layer.contains(e.target)) e.preventDefault(); });
-  window.addEventListener('blur', () => { clearMovement(); keys.ShiftLeft=false; mouse.down=false; });
+  window.addEventListener('blur', () => { clearMovement(); mobileMoveVector.x=0; mobileMoveVector.y=0; keys.ShiftLeft=false; mouse.down=false; });
 }
 document.addEventListener('DOMContentLoaded', setupMobileControls);
 
