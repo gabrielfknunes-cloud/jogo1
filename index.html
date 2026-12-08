@@ -101,7 +101,7 @@
         }
     
 /* Interface exclusiva para celulares: não altera o layout desktop */
-@media (max-width: 900px) and (pointer: coarse) {
+@media (max-width: 900px) {
   #gameHUD { padding: 8px; }
   #gameHUD > div:first-child {
     display: grid !important;
@@ -146,6 +146,7 @@
   .mobile-stick::after {
     content: ''; position: absolute; width: 42px; height: 42px;
     left: 35px; top: 35px; border-radius: 50%;
+    pointer-events: none;
     background: rgba(0,243,255,.32); border: 2px solid #00f3ff;
     box-shadow: 0 0 12px rgba(0,243,255,.4);
   }
@@ -175,7 +176,7 @@
     max-height: 92dvh !important; overflow-y: auto !important;
   }
 }
-@media (max-width: 900px) and (pointer: coarse) and (orientation: portrait) {
+@media (max-width: 900px) and (orientation: portrait) {
   #mobileControls::before {
     content: 'Gire o celular para jogar na horizontal';
     position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
@@ -2914,7 +2915,7 @@ window.onload = function () {
 
 // --- CONTROLES TOUCH EXCLUSIVOS PARA CELULAR ---
 (function setupMobileControls() {
-  const mobile = window.matchMedia('(max-width: 900px) and (pointer: coarse)').matches;
+  const mobile = window.matchMedia('(max-width: 900px)').matches && (navigator.maxTouchPoints > 0 || 'ontouchstart' in window);
   const layer = document.getElementById('mobileControls');
   if (!mobile || !layer) return;
   layer.style.display = 'block';
@@ -2928,20 +2929,33 @@ window.onload = function () {
   function bindStick(id, onMove, onRelease) {
     const el = document.getElementById(id);
     let pointer = null;
+    const knob = document.createElement('span');
+    Object.assign(knob.style, {position:'absolute', width:'42px', height:'42px', left:'35px', top:'35px', borderRadius:'50%', background:'rgba(0,243,255,.32)', border:'2px solid #00f3ff', boxShadow:'0 0 12px rgba(0,243,255,.4)', pointerEvents:'none', zIndex:'2'});
+    el.appendChild(knob);
     const center = () => ({ x: el.getBoundingClientRect().left + el.clientWidth/2, y: el.getBoundingClientRect().top + el.clientHeight/2 });
+    const move = (x,y) => {
+      const d=Math.hypot(x,y), limit=34, scale=d>limit?limit/d:1;
+      knob.style.transform='translate('+ (x*scale) +'px,'+(y*scale)+'px)';
+      onMove(x,y);
+    };
     el.addEventListener('pointerdown', e => {
-      e.preventDefault(); pointer = e.pointerId; el.setPointerCapture(pointer);
-      const c = center(); onMove(e.clientX-c.x, e.clientY-c.y);
+      e.preventDefault(); pointer = e.pointerId;
+      if (el.setPointerCapture) el.setPointerCapture(pointer);
+      const c = center(); move(e.clientX-c.x, e.clientY-c.y);
     });
     el.addEventListener('pointermove', e => {
       if (pointer !== e.pointerId) return;
-      e.preventDefault(); const c = center(); onMove(e.clientX-c.x, e.clientY-c.y);
+      e.preventDefault(); const c = center(); move(e.clientX-c.x, e.clientY-c.y);
     });
-    const end = e => { if (pointer !== e.pointerId) return; pointer = null; onRelease(); };
+    const end = e => {
+      if (pointer !== e.pointerId) return;
+      pointer = null; knob.style.transform='translate(0px,0px)'; onRelease();
+    };
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    el.addEventListener('lostpointercapture', end);
   }
   bindStick('moveStick', (dx,dy) => {
-    const max=38, dead=10, x=Math.max(-1,Math.min(1,dx/max)), y=Math.max(-1,Math.min(1,dy/max));
+    const max=38, dead=7, x=Math.max(-1,Math.min(1,dx/max)), y=Math.max(-1,Math.min(1,dy/max));
     clearMovement();
     if (Math.abs(x)>0.22 && Math.abs(dx)>dead) keys[x<0?'KeyA':'KeyD']=true;
     if (Math.abs(y)>0.22 && Math.abs(dy)>dead) keys[y<0?'KeyW':'KeyS']=true;
@@ -2954,6 +2968,7 @@ window.onload = function () {
   document.getElementById('mobileRadar').addEventListener('click', () => tapKey('KeyR'));
   document.getElementById('mobileMenu').addEventListener('click', () => tapKey('KeyM'));
   document.getElementById('mobileHeal').addEventListener('click', () => healPlayer());
+  document.addEventListener('contextmenu', e => { if (layer.contains(e.target)) e.preventDefault(); });
   window.addEventListener('blur', () => { clearMovement(); keys.ShiftLeft=false; mouse.down=false; });
 })();
 
