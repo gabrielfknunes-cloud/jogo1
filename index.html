@@ -1319,7 +1319,8 @@ function enterPlanet(planet) {
             { id:'ships', name:'NAVES', filter:'NAVES', x:220, y:-440, color:'#e2e8f0', awning:'#64748b' },
             { id:'upgrades', name:'MELHORIAS', filter:'MELHORIAS', x:-430, y:40, color:'#c4b5fd', awning:'#7c3aed' },
             { id:'potions', name:'POÇÕES', filter:'POCOES', x:250, y:80, color:'#86efac', awning:'#16a34a' },
-            { id:'visuals', name:'VISUAIS', filter:'VISUAIS', x:0, y:-680, color:'#f9a8d4', awning:'#be185d' }
+            { id:'visuals', name:'VISUAIS', filter:'VISUAIS', x:0, y:-680, color:'#f9a8d4', awning:'#be185d' },
+            { id:'relics', name:'RELÍQUIAS', filter:'RELIQUIAS', x:450, y:-250, color:'#c084fc', awning:'#7e22ce' }
         ];
         marketBuildings = shops.map(shop => ({...shop, width:190, height:130}));
         if (!planet.marketStock) planet.marketStock = MARKET_ITEMS.map(item=>item.id);
@@ -1497,6 +1498,7 @@ function marketShopMatches(item, type) {
  if (type === 'MELHORIAS') return item.kind === 'engine';
  if (type === 'POCOES') return ['healPotion','powerPotion','maxHpPotion','fireRatePotion'].includes(item.kind);
  if (type === 'VISUAIS') return item.kind === 'alien';
+ if (type === 'RELIQUIAS') return false;
  return type === 'GERAL' || item.category === type || item.category === 'GERAL';
 }
 function openMarket(type, shopName) {
@@ -1508,6 +1510,46 @@ function openMarket(type, shopName) {
 function renderMarket(type) {
  document.getElementById('marketCredits').textContent=player.credits;
  const list=document.getElementById('marketList'); list.innerHTML='';
+ if (type === 'RELIQUIAS') {
+  const heading=document.createElement('div');
+  heading.className='sm:col-span-2 bg-purple-950/40 border border-purple-400/30 rounded-xl p-4';
+  heading.innerHTML='<b class="font-sci text-purple-300">COMPRAMOS RELÍQUIAS DE CHEFES</b><p class="text-xs text-slate-300 mt-1">Venda aqui as relíquias únicas recuperadas após derrotar os chefes dos planetas.</p>';
+  list.appendChild(heading);
+  const relics=player.relics || [];
+  if (!relics.length) {
+   const empty=document.createElement('p');
+   empty.className='sm:col-span-2 text-center text-slate-400 p-6';
+   empty.textContent='Você ainda não possui relíquias para vender. Derrote um chefe e recolha a relíquia que ele deixar.';
+   list.appendChild(empty);
+  } else {
+   relics.forEach((relic,index)=>{
+    const row=document.createElement('div');
+    row.className='bg-slate-900/90 border border-purple-400/30 p-4 rounded-xl flex items-center justify-between gap-3';
+    const info=document.createElement('div');
+    const name=document.createElement('div');
+    name.className='font-sci font-bold text-purple-200';
+    name.textContent=relic;
+    const desc=document.createElement('p');
+    desc.className='text-xs text-slate-400 mt-1';
+    desc.textContent='Relíquia exclusiva de um chefe derrotado';
+    info.append(name,desc);
+    const btn=document.createElement('button');
+    btn.className='btn-sci px-3 py-2 rounded-lg text-xs font-sci bg-purple-700 text-white';
+    btn.textContent='VENDER • 250 🪙';
+    btn.onclick=()=>{
+     player.relics.splice(index,1);
+     player.credits+=250;
+     sfx.pickup();
+     showToast(relic+' vendida por 250 créditos!','text-purple-300');
+     renderMarket(type);
+     updateHUD();
+    };
+    row.append(info,btn);
+    list.appendChild(row);
+   });
+  }
+  return;
+ }
  MARKET_ITEMS.filter(item=>marketShopMatches(item,type)).forEach(item=>{
   const price=marketItemPrice(item);
   const owned=item.kind==='ship'?player.shipSkin===item.color:item.kind==='alien'?player.alienSkin===item.color:item.kind==='shipModel'?player.shipModel===item.model:false;
@@ -1516,11 +1558,7 @@ function renderMarket(type) {
   card.innerHTML='<div><div class="font-sci font-bold text-cyan-300">'+item.name+'</div><p class="text-xs text-slate-300 mt-2">'+item.desc+'</p></div><div class="flex justify-between items-center gap-2"><span class="text-amber-400 font-bold">🪙 '+price+'</span><button class="btn-sci rounded-lg px-3 py-2 text-xs font-sci font-bold bg-gradient-to-r from-cyan-600 to-emerald-600 text-white disabled:opacity-40" '+(owned||player.credits<price?'disabled':'')+'>'+label+'</button></div>';
   card.querySelector('button').addEventListener('click',()=>buyMarketItem(item)); list.appendChild(card);
  });
- if(player.relics && player.relics.length){
-  const panel=document.createElement('div');panel.className='sm:col-span-2 bg-purple-950/50 border border-purple-400/40 p-4 rounded-xl';
-  panel.innerHTML='<b class="text-purple-300">RELÍQUIAS DOS GUARDIÕES</b><p class="text-xs text-slate-300 mb-2">Cada relíquia pode ser vendida por 250 créditos.</p>';
-  player.relics.forEach((relic,index)=>{const row=document.createElement('div');row.className='flex justify-between items-center py-2';const name=document.createElement('span');name.textContent=relic;const btn=document.createElement('button');btn.className='btn-sci px-3 py-2 rounded-lg text-xs bg-purple-700';btn.textContent='VENDER • 250 🪙';btn.onclick=()=>{player.relics.splice(index,1);player.credits+=250;renderMarket(type);updateHUD();};row.append(name,btn);panel.appendChild(row);});list.appendChild(panel);
- }
+
 }
 function buyMarketItem(item) {
   const price=marketItemPrice(item);
