@@ -691,7 +691,8 @@ const player = {
     credits: 60,
     crystals: 3,
     artifacts: 0,
-    relics: [],
+    relics: [], speedBonus: 0, maxHpBuffTimer: 0, maxHpBuffAmount: 0,
+    fireRateBuffTimer: 0, fireRateMultiplier: 1,
     powerBuffTimer: 0,
     powerBuffMultiplier: 1,
     armorBonus: 0,
@@ -939,11 +940,13 @@ function generateRandomWorld() {
         planet.x = x;
         planet.y = y;
         if (planet.id && planet.id.startsWith('frontier-')) {
-            planet.civilization = Math.random() < 0.32;
-            const materials = ['AREIA DOURADA','GRANITO NEGRO','QUARTZO LUMINOSO','BASALTO','TERRA VERMELHA','PEDRA OBSIDIANA','CRISTAIS DE XYLAR','ROCHA LUNAR','GELO FRATURADO'];
-            planet.surfaceType = materials[Math.floor(Math.random() * materials.length)];
+            const roll=Math.random(); planet.market=roll<0.32; planet.civilization=planet.market;
+            planet.hasEnemies=roll>=0.32&&roll<0.78; planet.hasBoss=planet.hasEnemies&&Math.random()<0.62;
+            const materials=['AREIA DOURADA','GRANITO NEGRO','QUARTZO LUMINOSO','BASALTO','TERRA VERMELHA','PEDRA OBSIDIANA','CRISTAIS DE XYLAR','ROCHA LUNAR','GELO FRATURADO'];
+            planet.surfaceType=materials[Math.floor(Math.random()*materials.length)];
+            const profiles=['ARMAS','ARMADURAS','NAVES','MOTORES','FLUIDOS','GERAL']; planet.marketType=profiles[Math.floor(Math.random()*profiles.length)];
         }
-        planet.cleared = !!planet.market || !!planet.civilization;
+        planet.cleared=!!planet.market||!!planet.civilization;
         placed.push({x, y});
     }
 }
@@ -1094,17 +1097,17 @@ function enterPlanet(planet) {
     const difficulty = planetDifficulty(planet);
 
     // NPC Comerciante/Cientista Aliado perto da área de pouso
-    if (planet.market) {
-        merchantNPC = null;
-        game.paused = true;
-        openMarket(planet);
+    if (planet.market || planet.civilization) {
+        merchantNPC=null;
+        if(!planet.marketStock){const pool=MARKET_ITEMS.filter(item=>item.category==='GERAL'||item.category===planet.marketType);planet.marketStock=pool.filter(()=>Math.random()<0.72).map(item=>item.id);if(planet.marketStock.length<4)planet.marketStock=pool.slice(0,6).map(item=>item.id);}
+        game.paused=true; openMarket(planet);
         sfx.warp();
         showToast('Estação comercial encontrada: ' + planet.name, 'text-cyan-300');
         updateHUD();
         return;
     }
 
-    merchantNPC = planet.civilization ? {x:-130,y:440,radius:22,name:'Comerciante de '+planet.name} : null;
+    merchantNPC=null;
 
     // Obstáculos naturais (cristais gigantes, rochas alienígenas)
     for (let i = 0; i < 28; i++) {
@@ -1124,7 +1127,7 @@ function enterPlanet(planet) {
     }
 
     // Inimigos nativos só aparecem enquanto o guardião do planeta não foi derrotado.
-    if (!planet.cleared && !planet.civilization) for (let i = 0; i < 20; i++) {
+    if (!planet.cleared && planet.hasEnemies !== false && !planet.civilization) for (let i = 0; i < 20; i++) {
         let ex, ey;
         do {
             ex = (Math.random() - 0.5) * (game.planetWorldSize - 260);
@@ -1152,7 +1155,7 @@ function enterPlanet(planet) {
     }
 
     // Chefe Guardião do Planeta (se ainda não foi derrotado)
-    if (!planet.cleared && !planet.civilization) {
+    if (!planet.cleared && planet.hasEnemies !== false && planet.hasBoss !== false && !planet.civilization) {
         enemies.push({
             x: 0,
             y: -480,            vx: 0,
@@ -1207,7 +1210,17 @@ const MARKET_ITEMS = [
  {id:'skin-ice',category:'VISUAIS',name:'Skin Criogênica',desc:'Aparência azul-gelo para Zyx.',price:420,kind:'alien',color:'#7dd3fc'},
  {id:'armor-plates',category:'GERAL',name:'Placas de Armadura',desc:'Reduz dano recebido permanentemente.',price:260,kind:'armor',bonus:3},
  {id:'potion-heal',category:'GERAL',name:'Poção de Vida',desc:'Recupera 55 pontos de vida.',price:90,kind:'healPotion'},
- {id:'potion-power',category:'GERAL',name:'Poção de Força',desc:'Aumenta o dano em 50% por 45 segundos.',price:130,kind:'powerPotion'}
+ {id:'potion-power',category:'FLUIDOS',name:'Fluido Berserker V-9',desc:'Aumenta o dano em 50% por 45 segundos.',price:130,kind:'powerPotion'},
+ {id:'potion-maxhp',category:'FLUIDOS',name:'Soro Vital Ômega',desc:'Aumenta a vida máxima em 40 por 60 segundos.',price:190,kind:'maxHpPotion'},
+ {id:'potion-fire',category:'FLUIDOS',name:'Catalisador de Íons',desc:'Aumenta a velocidade de disparo por 45 segundos.',price:170,kind:'fireRatePotion'},
+ {id:'armor-void',category:'ARMADURAS',name:'Couraça Nebular Aegis',desc:'Reduz o dano recebido.',price:430,kind:'armor',bonus:6},
+ {id:'armor-titan',category:'ARMADURAS',name:'Exoesqueleto Titã K-4',desc:'Proteção reforçada.',price:680,kind:'armor',bonus:10},
+ {id:'weapon-helix',category:'ARMAS',name:'Lança-Helix de Plasma',desc:'Aprimora permanentemente a potência.',price:610,kind:'weapon',bonus:0.55},
+ {id:'weapon-rift',category:'ARMAS',name:'Ruptor de Fenda Z-13',desc:'Tecnologia de dano avançada.',price:840,kind:'weapon',bonus:0.8},
+ {id:'engine-ion',category:'MOTORES',name:'Propulsor Íon-Fantasma',desc:'Aumenta a velocidade da nave.',price:390,kind:'engine',bonus:35},
+ {id:'engine-warp',category:'MOTORES',name:'Núcleo de Dobra Vórtice',desc:'Grande melhoria de velocidade.',price:620,kind:'engine',bonus:60},
+ {id:'ship-leviathan',category:'NAVES',name:'Nave Leviatã Arclight',desc:'Modelo pesado de longo alcance.',price:1250,kind:'shipModel',model:'cruiser'},
+ {id:'ship-wisp',category:'NAVES',name:'Nave Fantasma Wisp',desc:'Modelo leve e ágil.',price:1080,kind:'shipModel',model:'interceptor'}
 ];
 function openMarket(planet) {
  document.getElementById('marketTitle').textContent=planet.name+' • MERCADO '+(planet.marketType||'GALÁCTICO');
@@ -1217,7 +1230,8 @@ function openMarket(planet) {
 function renderMarket(type) {
  document.getElementById('marketCredits').textContent=player.credits;
  const list=document.getElementById('marketList'); list.innerHTML='';
- MARKET_ITEMS.filter(item=>type==='GERAL'||item.category===type).forEach(item=>{
+ const activePlanet=game.currentPlanet; const stock=activePlanet&&activePlanet.marketStock?activePlanet.marketStock:null;
+ MARKET_ITEMS.filter(item=>(!stock||stock.includes(item.id))&&(type==='GERAL'||item.category===type||item.category==='GERAL')).forEach(item=>{
   const price=marketItemPrice(item);
   const owned=item.kind==='ship'?player.shipSkin===item.color:item.kind==='alien'?player.alienSkin===item.color:item.kind==='shipModel'?player.shipModel===item.model:false;
   const card=document.createElement('div'); card.className='bg-slate-900/90 border border-cyan-500/25 p-4 rounded-xl flex flex-col justify-between gap-3';
@@ -1239,6 +1253,9 @@ function buyMarketItem(item) {
  if(item.kind==='armor')player.armorBonus+=item.bonus;
  if(item.kind==='healPotion')player.hp=Math.min(player.maxHp,player.hp+55);
  if(item.kind==='powerPotion'){player.powerBuffTimer=45;player.powerBuffMultiplier=1.5;}
+ if(item.kind==='maxHpPotion'){player.maxHp+=40;player.hp=Math.min(player.maxHp,player.hp+40);player.maxHpBuffTimer=60;player.maxHpBuffAmount=40;}
+ if(item.kind==='fireRatePotion'){player.fireRateBuffTimer=45;player.fireRateMultiplier=1.7;}
+ if(item.kind==='engine'){player.speedBonus=(player.speedBonus||0)+item.bonus;}
  if(item.kind==='ship')player.shipSkin=item.color;
  if(item.kind==='shipModel')player.shipModel=item.model;
  if(item.kind==='alien')player.alienSkin=item.color;
@@ -1259,7 +1276,7 @@ function fireWeapon() {
     const dmgMult=(1+(player.upgrades.damage-1)*.25+player.weaponBonus)*(player.powerBuffTimer>0?player.powerBuffMultiplier:1);
     const wx=mouse.x+game.camera.x-width/2,wy=mouse.y+game.camera.y-height/2;
     const angle=Math.atan2(wy-player.y,wx-player.x);player.angle=angle;
-    player.fireCooldown=.52;sfx.shootPlasma();
+    player.fireCooldown=.52/(player.fireRateBuffTimer>0?player.fireRateMultiplier:1);sfx.shootPlasma();
     bullets.push({x:player.x+Math.cos(angle)*24,y:player.y+Math.sin(angle)*24,vx:Math.cos(angle)*680,vy:Math.sin(angle)*680,radius:5,damage:Math.round(22*dmgMult),color:'#00f3ff',fromPlayer:true,explosive:false,life:1.2});
 }
 
@@ -1615,6 +1632,8 @@ function update(dt) {
     }
 
     if(player.powerBuffTimer>0)player.powerBuffTimer=Math.max(0,player.powerBuffTimer-dt);
+    if(player.fireRateBuffTimer>0)player.fireRateBuffTimer=Math.max(0,player.fireRateBuffTimer-dt);
+    if(player.maxHpBuffTimer>0){player.maxHpBuffTimer=Math.max(0,player.maxHpBuffTimer-dt);if(player.maxHpBuffTimer===0){player.maxHp=Math.max(1,player.maxHp-player.maxHpBuffAmount);player.hp=Math.min(player.hp,player.maxHp);player.maxHpBuffAmount=0;}}
 
     // --- PARTÍCULAS E TEXTOS FLUTUANTES ---
     for (let i = particles.length - 1; i >= 0; i--) {
@@ -2321,7 +2340,7 @@ function restartGame() {
         hp: 120, maxHp: 120,
         energy: 100, maxEnergy: 100,
         credits: 60, crystals: 3, artifacts: 0,
-        relics: [], powerBuffTimer: 0, powerBuffMultiplier: 1, armorBonus: 0,
+        relics: [], speedBonus: 0, maxHpBuffTimer: 0, maxHpBuffAmount: 0, fireRateBuffTimer: 0, fireRateMultiplier: 1, powerBuffTimer: 0, powerBuffMultiplier: 1, armorBonus: 0,
         weaponBonus: 0, shipSkin: '#1e3a8a',
         shipModel: 'vanguard', alienSkin: '#10b981',
         weapon: 0, fireCooldown: 0, dashCooldown: 0, dashActive: 0, invuln: 0,
