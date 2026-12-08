@@ -2638,41 +2638,6 @@ function restartGame() {
 
     showToast('Você ainda não possui um salvamento. Faça um salvamento pelo menu durante a campanha.', 'text-rose-300');
 }
-    Object.assign(player, {
-        x: 0, y: 0, vx: 0, vy: 0, angle: 0,
-        level: 1, xp: 0, xpNext: 100,
-        hp: 120, maxHp: 120,
-        energy: 100, maxEnergy: 100,
-        credits: 60, crystals: 3, artifacts: 0,
-        relics: [], codexUnlocked: {}, speedBonus: 0, maxHpBuffTimer: 0, maxHpBuffAmount: 0, fireRateBuffTimer: 0, fireRateMultiplier: 1, powerBuffTimer: 0, powerBuffMultiplier: 1, armorBonus: 0,
-        weaponBonus: 0, shipSkin: '#1e3a8a',
-        shipModel: 'vanguard', alienSkin: '#10b981',
-        weapon: 0, fireCooldown: 0, dashCooldown: 0, dashActive: 0, invuln: 0,
-        upgrades: { damage: 1, maxHp: 1, speed: 1, energy: 1 }
-    });
-    game.mode = 'SPACE';
-    game.currentPlanet = null;
-    game.kills = 0;
-    game.camera.x = 0;
-    game.camera.y = 0;
-    game.shake = 0;
-    game.paused = false;
-    bullets = [];
-    pickups = [];
-    particles = [];
-    floatingTexts = [];
-    enemies = [];
-    asteroids = [];
-    enemyRespawnTimers = [];
-    asteroidRespawnTimers = [];
-    planetObstacles = [];
-    merchantNPC = null;
-    Object.keys(keys).forEach(key => keys[key] = false);
-    selectWeapon(0);
-    populateSpace();
-    updateHUD();
-}
-
 // --- SALVAMENTO DA CAMPANHA E CONFIGURAÇÕES ---
 // O progresso é separado por e-mail. Não reutiliza as chaves antigas compartilhadas.
 let activeAccountEmail = null;
@@ -2989,6 +2954,11 @@ document.getElementById('btnHomeSettings').addEventListener('click', () => {
     document.getElementById('settingsModal').classList.remove('hidden');
 });
 
+// Evita que o formulário recarregue a página ao pressionar Enter.
+document.getElementById('accountForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+});
+
 // Botões da Interface
 document.getElementById('accountLoginTab').addEventListener('click', () => setAccountMode('login'));
 document.getElementById('accountRegisterTab').addEventListener('click', () => setAccountMode('register'));
@@ -3125,7 +3095,15 @@ function saveAccountAndEnter(platform) {
     try { localStorage.setItem('xenoOdysseyProfile', JSON.stringify({ ...account, platform })); } catch (err) {}
     applySelectedPlatform(platform);
     document.getElementById('btnContinueSaved').classList.toggle('hidden', !hasSavedCampaign());
+    // Após validar a conta e a plataforma, exibe a tela inicial do jogo.
     document.getElementById('accountSetup').classList.add('hidden');
+    document.getElementById('startScreen').classList.remove('hidden');
+    document.getElementById('gameHUD').classList.add('hidden');
+    document.getElementById('endModal').classList.add('hidden');
+    game.started = false;
+    game.paused = false;
+    Object.keys(keys).forEach(key => keys[key] = false);
+    setupMobileControls();
 }
 
 // --- CONTROLES TOUCH EXCLUSIVOS PARA CELULAR ---
