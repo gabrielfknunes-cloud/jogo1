@@ -938,7 +938,12 @@ function generateRandomWorld() {
         ));
         planet.x = x;
         planet.y = y;
-        planet.cleared = !!planet.market;
+        if (planet.id && planet.id.startsWith('frontier-')) {
+            planet.civilization = Math.random() < 0.32;
+            const materials = ['AREIA DOURADA','GRANITO NEGRO','QUARTZO LUMINOSO','BASALTO','TERRA VERMELHA','PEDRA OBSIDIANA','CRISTAIS DE XYLAR','ROCHA LUNAR','GELO FRATURADO'];
+            planet.surfaceType = materials[Math.floor(Math.random() * materials.length)];
+        }
+        planet.cleared = !!planet.market || !!planet.civilization;
         placed.push({x, y});
     }
 }
