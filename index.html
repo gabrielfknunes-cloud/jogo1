@@ -251,7 +251,7 @@
                     <p class="text-xs text-slate-400 mt-2">Descubra mundos ao pousar, registre inimigos e chefes ao derrotá-los e adicione equipamentos ao índice comprando-os nos mercados.</p>
                 </div>
                 <div id="indexContent" class="space-y-6"></div>
-            </div>            </div>
+            </div>
         </div>
     </div>
 
@@ -2745,6 +2745,7 @@ document.getElementById('btnToggleManual').addEventListener('click', () => {
 
 document.getElementById('btnHelpIngame').addEventListener('click', () => {
     document.getElementById('settingsModal').classList.add('hidden');
+    renderGalacticIndex();
     document.getElementById('manualModal').classList.remove('hidden');
 });
 
