@@ -2700,18 +2700,44 @@ function saveGameSettings() {
 }
 function saveCampaign() {
     try {
+        const key = campaignSaveKey();
+        const explicitKey = campaignExplicitSaveKey();
+        if (!key || !explicitKey || !activeAccountEmail) {
+            console.error('Não há uma conta ativa para salvar a campanha.');
+            return false;
+        }
+
         const snapshot = {
             version: 1,
+            savedAt: Date.now(),
+            accountEmail: activeAccountEmail,
             player: JSON.parse(JSON.stringify(player)),
-            game: { mode: game.mode, currentPlanetId: game.currentPlanet ? game.currentPlanet.id : null,
-                camera: game.camera, kills: game.kills, worldRadius: game.worldRadius, planetWorldSize: game.planetWorldSize },
+            game: {
+                mode: game.mode,
+                currentPlanetId: game.currentPlanet ? game.currentPlanet.id : null,
+                camera: JSON.parse(JSON.stringify(game.camera)),
+                kills: game.kills,
+                worldRadius: game.worldRadius,
+                planetWorldSize: game.planetWorldSize
+            },
             planets: PLANETS_DATA.map(p => JSON.parse(JSON.stringify(p))),
-            enemies, asteroids, enemyRespawnTimers, asteroidRespawnTimers, pickups, bullets,
-            planetObstacles, landedShipPos
+            enemies: JSON.parse(JSON.stringify(enemies)),
+            asteroids: JSON.parse(JSON.stringify(asteroids)),
+            enemyRespawnTimers: JSON.parse(JSON.stringify(enemyRespawnTimers)),
+            asteroidRespawnTimers: JSON.parse(JSON.stringify(asteroidRespawnTimers)),
+            pickups: JSON.parse(JSON.stringify(pickups)),
+            bullets: JSON.parse(JSON.stringify(bullets)),
+            planetObstacles: JSON.parse(JSON.stringify(planetObstacles)),
+            landedShipPos: JSON.parse(JSON.stringify(landedShipPos))
         };
-        const key = campaignSaveKey();
-        if (!key) return false;
-        localStorage.setItem(key, JSON.stringify(snapshot));
+
+        const serialized = JSON.stringify(snapshot);
+        localStorage.setItem(key, serialized);
+        // Confirma que o navegador armazenou exatamente o salvamento.
+        if (localStorage.getItem(key) !== serialized) {
+            throw new Error('A confirmação do salvamento falhou.');
+        }
+        localStorage.setItem(explicitKey, 'true');
         return true;
     } catch (err) {
         console.error('Falha ao salvar campanha:', err);
@@ -2789,9 +2815,10 @@ function exitToStartWithoutSaving() {
 
 function returnToStartScreen() {
     const saved = saveCampaign();
-    if (saved) {
-        try { const explicitKey = campaignExplicitSaveKey();
-            if (explicitKey) localStorage.setItem(explicitKey, 'true'); } catch (err) {}
+    if (!saved) {
+        document.getElementById('saveStatus').textContent = 'Falha ao salvar. A campanha continua aberta.';
+        showToast('Não foi possível salvar. Verifique o espaço disponível no navegador e tente novamente.', 'text-rose-300');
+        return;
     }
     document.getElementById('pauseMenuModal').classList.add('hidden');
     document.getElementById('settingsModal').classList.add('hidden');
@@ -2799,7 +2826,9 @@ function returnToStartScreen() {
     document.getElementById('startScreen').classList.remove('hidden');
     game.started = false;
     game.paused = false;
+    Object.keys(keys).forEach(key => keys[key] = false);
     document.getElementById('btnContinueSaved').classList.toggle('hidden', !hasSavedCampaign());
+    showToast('Campanha salva! Você pode continuar pela tela inicial.', 'text-emerald-300');
 }
 
 // --- EVENTOS DE TECLADO, MOUSE E UI ---
