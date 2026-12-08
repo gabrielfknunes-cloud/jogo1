@@ -482,6 +482,7 @@
             <p id="saveStatus" class="text-xs text-emerald-300 mb-5">Campanha salva neste dispositivo</p>
             <div class="grid gap-3">
                 <button id="btnResumeGame" class="btn-sci py-3 rounded-xl bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 font-sci font-bold">CONTINUAR JOGANDO</button>
+                <button id="btnSaveContinue" class="btn-sci py-3 rounded-xl bg-cyan-500/20 border border-cyan-400/60 text-cyan-100 font-sci font-bold">SALVAR E CONTINUAR</button>
                 <button id="btnOpenSettings" class="btn-sci py-3 rounded-xl bg-cyan-500/15 border border-cyan-400/50 text-cyan-200 font-sci font-bold">CONFIGURAÇÕES</button>
                 <button id="btnSaveHome" class="btn-sci py-3 rounded-xl bg-purple-500/15 border border-purple-400/50 text-purple-200 font-sci font-bold">SALVAR E VOLTAR À TELA INICIAL</button>
             </div>
@@ -2898,6 +2899,15 @@ canvas.addEventListener('touchcancel', () => { mouse.down = false; }, { passive:
 
 // Menu e configurações da campanha
 document.getElementById('btnResumeGame').addEventListener('click', closePauseMenu);
+document.getElementById('btnSaveContinue').addEventListener('click', () => {
+    if (saveCampaign()) {
+        closePauseMenu();
+        showToast('Campanha salva! Você continua de onde parou.', 'text-emerald-300');
+    } else {
+        document.getElementById('saveStatus').textContent = 'Não foi possível salvar. Tente novamente.';
+        showToast('Falha ao salvar a campanha.', 'text-rose-300');
+    }
+});
 document.getElementById('btnOpenSettings').addEventListener('click', () => {
     document.getElementById('pauseMenuModal').classList.add('hidden');
     document.getElementById('settingsModal').classList.remove('hidden');
