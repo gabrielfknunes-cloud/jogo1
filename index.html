@@ -309,22 +309,30 @@
         </div>
     </div>
 
-    <!-- CADASTRO LOCAL E ESCOLHA DA VERSÃO -->
+    <!-- ENTRADA / CADASTRO DE CONTA -->
     <div id="accountSetup" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#020611]/95 backdrop-blur-md">
       <form id="accountForm" class="glass-panel glow-cyan w-full max-w-md rounded-2xl p-5 sm:p-7 text-center border border-cyan-400/50">
         <div class="text-4xl mb-2">🚀</div>
-        <h2 class="font-sci text-xl sm:text-2xl font-black text-cyan-300 mb-2">IDENTIFICAÇÃO DO EXPLORADOR</h2>
-        <p class="text-xs sm:text-sm text-slate-300 mb-5">Crie seu perfil para iniciar sua jornada no XENO ODYSSEY.</p>
-        <label for="accountUsername" class="block text-left text-xs font-bold text-cyan-200 mb-1">NOME DE USUÁRIO</label>
-        <input id="accountUsername" name="username" required maxlength="24" autocomplete="nickname" placeholder="Digite seu nome de usuário" class="w-full mb-3 rounded-lg bg-slate-950 border border-cyan-500/40 px-3 py-3 text-white outline-none focus:border-cyan-300">
+        <h2 class="font-sci text-xl sm:text-2xl font-black text-cyan-300 mb-2">XENO ODYSSEY</h2>
+        <p class="text-xs sm:text-sm text-slate-300 mb-4">Entre na sua conta ou crie um novo explorador.</p>
+        <div class="grid grid-cols-2 gap-2 mb-4">
+          <button id="accountLoginTab" type="button" class="rounded-lg border border-cyan-400 bg-cyan-950 py-2 text-cyan-200 font-sci text-xs font-bold">ENTRAR</button>
+          <button id="accountRegisterTab" type="button" class="rounded-lg border border-slate-600 bg-slate-900 py-2 text-slate-300 font-sci text-xs font-bold">NOVA CONTA</button>
+        </div>
+        <div id="registerNameWrap" class="hidden">
+          <label for="accountUsername" class="block text-left text-xs font-bold text-cyan-200 mb-1">NOME DE USUÁRIO</label>
+          <input id="accountUsername" name="username" maxlength="24" autocomplete="nickname" placeholder="Digite seu nome de usuário" class="w-full mb-3 rounded-lg bg-slate-950 border border-cyan-500/40 px-3 py-3 text-white outline-none focus:border-cyan-300">
+        </div>
         <label for="accountEmail" class="block text-left text-xs font-bold text-cyan-200 mb-1">E-MAIL</label>
         <input id="accountEmail" name="email" type="email" required autocomplete="email" placeholder="seuemail@exemplo.com" class="w-full mb-4 rounded-lg bg-slate-950 border border-cyan-500/40 px-3 py-3 text-white outline-none focus:border-cyan-300">
-        <p class="text-xs font-bold text-emerald-300 mb-2">ESCOLHA A VERSÃO DO JOGO</p>
+        <p id="accountModeText" class="text-xs text-slate-300 mb-3">Digite o e-mail cadastrado para entrar.</p>
+        <p class="text-xs font-bold text-emerald-300 mb-2">ESCOLHA A VERSÃO</p>
         <div class="grid grid-cols-2 gap-3">
           <button id="chooseMobile" type="button" class="btn-sci rounded-xl border border-cyan-400/60 bg-cyan-950/70 py-3 text-cyan-200 font-sci font-bold hover:bg-cyan-900">📱 MOBILE</button>
           <button id="choosePC" type="button" class="btn-sci rounded-xl border border-emerald-400/60 bg-emerald-950/60 py-3 text-emerald-200 font-sci font-bold hover:bg-emerald-900">🖥️ PC</button>
         </div>
-        <p id="accountNotice" class="text-[10px] text-slate-400 mt-4">O perfil fica salvo somente neste dispositivo. Este cadastro não cria uma conta online nem sincroniza dados entre aparelhos.</p>
+        <p id="accountNotice" class="text-[10px] text-slate-400 mt-4">Contas locais deste navegador. O acesso não é protegido por senha e não sincroniza entre dispositivos.</p>
+        <p id="accountError" class="text-xs text-rose-300 mt-3" role="alert"></p>
       </form>
     </div>
 
@@ -2895,6 +2903,8 @@ document.getElementById('btnHomeSettings').addEventListener('click', () => {
 });
 
 // Botões da Interface
+document.getElementById('accountLoginTab').addEventListener('click', () => setAccountMode('login'));
+document.getElementById('accountRegisterTab').addEventListener('click', () => setAccountMode('register'));
 document.getElementById('chooseMobile').addEventListener('click', () => saveAccountAndEnter('mobile'));
 document.getElementById('choosePC').addEventListener('click', () => saveAccountAndEnter('pc'));
 
@@ -2954,17 +2964,11 @@ window.onload = function () {
     generateRandomWorld();
     populateSpace();
     document.getElementById('btnContinueSaved').classList.toggle('hidden', !hasSavedCampaign());
-    try {
-        const profile = JSON.parse(localStorage.getItem('xenoOdysseyProfile') || 'null');
-        if (profile && profile.username && profile.email && (profile.platform === 'mobile' || profile.platform === 'pc')) {
-            applySelectedPlatform(profile.platform);
-            document.getElementById('accountSetup').classList.add('hidden');
-        } else {
-            document.getElementById('accountSetup').classList.remove('hidden');
-        }
-    } catch (err) {
-        document.getElementById('accountSetup').classList.remove('hidden');
-    }
+    // Sempre solicitar identificação ao abrir/recarregar o jogo.
+    document.getElementById('accountSetup').classList.remove('hidden');
+    document.getElementById('accountEmail').value = '';
+    document.getElementById('accountUsername').value = '';
+    setAccountMode('login');
     requestAnimationFrame(gameLoop);
 };
 
@@ -2978,17 +2982,58 @@ function applySelectedPlatform(platform) {
     }
 }
 
+let accountMode = 'login';
+function readLocalAccounts() {
+    try { return JSON.parse(localStorage.getItem('xenoOdysseyAccounts') || '{}'); }
+    catch (err) { return {}; }
+}
+function setAccountMode(mode) {
+    accountMode = mode;
+    const registering = mode === 'register';
+    document.getElementById('registerNameWrap').classList.toggle('hidden', !registering);
+    document.getElementById('accountUsername').required = registering;
+    document.getElementById('accountLoginTab').className = registering
+      ? 'rounded-lg border border-slate-600 bg-slate-900 py-2 text-slate-300 font-sci text-xs font-bold'
+      : 'rounded-lg border border-cyan-400 bg-cyan-950 py-2 text-cyan-200 font-sci text-xs font-bold';
+    document.getElementById('accountRegisterTab').className = registering
+      ? 'rounded-lg border border-cyan-400 bg-cyan-950 py-2 text-cyan-200 font-sci text-xs font-bold'
+      : 'rounded-lg border border-slate-600 bg-slate-900 py-2 text-slate-300 font-sci text-xs font-bold';
+    document.getElementById('accountModeText').textContent = registering
+      ? 'Para criar uma conta, informe um nome de usuário e um e-mail ainda não cadastrado.'
+      : 'Para entrar, informe o e-mail de uma conta já criada neste navegador.';
+    document.getElementById('accountError').textContent = '';
+}
 function saveAccountAndEnter(platform) {
     const form = document.getElementById('accountForm');
-    if (!form.reportValidity()) return;
-    const username = document.getElementById('accountUsername').value.trim();
-    const email = document.getElementById('accountEmail').value.trim();
-    if (!username || !email) return;
-    try {
-        localStorage.setItem('xenoOdysseyProfile', JSON.stringify({ username, email, platform }));
-    } catch (err) {
-        showToast('Não foi possível salvar o perfil neste navegador.', 'text-rose-300');
+    const emailInput = document.getElementById('accountEmail');
+    const usernameInput = document.getElementById('accountUsername');
+    if (!emailInput.reportValidity()) return;
+    const email = emailInput.value.trim().toLowerCase();
+    const accounts = readLocalAccounts();
+    let account;
+    if (accountMode === 'register') {
+        const username = usernameInput.value.trim();
+        if (!username) { usernameInput.reportValidity(); return; }
+        if (accounts[email]) {
+            document.getElementById('accountError').textContent = 'Este e-mail já possui uma conta. Use a opção ENTRAR.';
+            return;
+        }
+        account = { username, email };
+        accounts[email] = account;
+        try {
+            localStorage.setItem('xenoOdysseyAccounts', JSON.stringify(accounts));
+        } catch (err) {
+            document.getElementById('accountError').textContent = 'Não foi possível salvar a conta neste navegador.';
+            return;
+        }
+    } else {
+        account = accounts[email];
+        if (!account) {
+            document.getElementById('accountError').textContent = 'Conta não encontrada neste navegador. Escolha NOVA CONTA para cadastrar.';
+            return;
+        }
     }
+    try { localStorage.setItem('xenoOdysseyProfile', JSON.stringify({ ...account, platform })); } catch (err) {}
     applySelectedPlatform(platform);
     document.getElementById('accountSetup').classList.add('hidden');
 }
