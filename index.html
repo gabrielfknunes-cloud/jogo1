@@ -691,6 +691,10 @@ const player = {
     credits: 60,
     crystals: 3,
     artifacts: 0,
+    relics: [],
+    powerBuffTimer: 0,
+    powerBuffMultiplier: 1,
+    armorBonus: 0,
     weaponBonus: 0,
     shipSkin: '#1e3a8a',
     shipModel: 'vanguard',
@@ -1246,7 +1250,7 @@ function fireWeapon() {
     if(player.fireCooldown>0)return;
     if(player.energy<10){showToast('Energia insuficiente! O disparo custa 10 ⚡.','text-amber-400');return;}
     player.energy-=10;
-    const dmgMult=1+(player.upgrades.damage-1)*.25+player.weaponBonus;
+    const dmgMult=(1+(player.upgrades.damage-1)*.25+player.weaponBonus)*(player.powerBuffTimer>0?player.powerBuffMultiplier:1);
     const wx=mouse.x+game.camera.x-width/2,wy=mouse.y+game.camera.y-height/2;
     const angle=Math.atan2(wy-player.y,wx-player.x);player.angle=angle;
     player.fireCooldown=.52;sfx.shootPlasma();
@@ -1603,6 +1607,9 @@ function update(dt) {
             pickups.splice(i, 1);
         }
     }
+
+    if(player.powerBuffTimer>0)player.powerBuffTimer=Math.max(0,player.powerBuffTimer-dt);
+    player.energy=Math.min(player.maxEnergy,player.energy+5*dt);
 
     if(player.powerBuffTimer>0)player.powerBuffTimer=Math.max(0,player.powerBuffTimer-dt);
     player.energy=Math.min(player.maxEnergy,player.energy+5*dt);
@@ -2311,7 +2318,8 @@ function restartGame() {
         level: 1, xp: 0, xpNext: 100,
         hp: 120, maxHp: 120,
         energy: 100, maxEnergy: 100,
-        credits: 60, crystals: 3, artifacts: 0, relics: [],
+        credits: 60, crystals: 3, artifacts: 0,
+        relics: [], powerBuffTimer: 0, powerBuffMultiplier: 1, armorBonus: 0, relics: [],
         powerBuffTimer: 0, powerBuffMultiplier: 1, armorBonus: 0,
         weaponBonus: 0, shipSkin: '#1e3a8a',
         shipModel: 'vanguard', alienSkin: '#10b981',
