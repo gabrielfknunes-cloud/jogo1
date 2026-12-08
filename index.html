@@ -363,25 +363,12 @@
                         <span>💎</span>
                         <span id="hudCrystals">2</span>
                     </div>
-                    <div class="flex items-center gap-1.5 text-purple-400" title="Artefatos Antigos Coletados">
-                        <span>🔮</span>
-                        <span id="hudArtifacts">0 / 4</span>
-                    </div>
                 </div>
 
                 <!-- Botões de Ação Rápida -->
                 <div class="flex items-center gap-2">
-                    <button id="btnOpenUpgrade" class="btn-sci glass-panel px-3 py-1.5 rounded-lg text-xs font-sci font-bold text-amber-300 border-amber-400/50 hover:bg-amber-950/50">
-                        ⚙️ UPGRADES [U]
-                    </button>
                     <button id="btnHeal" class="btn-sci glass-panel px-3 py-1.5 rounded-lg text-xs font-sci font-bold text-emerald-300 border-emerald-400/50 hover:bg-emerald-950/50">
                         💉 CURAR [H]
-                    </button>
-                    <button id="btnAudioToggle" class="btn-sci glass-panel px-2.5 py-1.5 rounded-lg text-xs font-bold text-cyan-300">
-                        🔊
-                    </button>
-                    <button id="btnHelpIngame" class="btn-sci glass-panel px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300">
-                        ❓
                     </button>
                 </div>
             </div>
@@ -412,30 +399,6 @@
                 <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
                     <div id="dashBar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400" style="width: 100%"></div>
                 </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL DE UPGRADES RPG & OFICINA ESPACIAL [TECLA U] -->
-    <div id="upgradeModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-        <div class="glass-panel glow-purple rounded-2xl max-w-2xl w-full overflow-hidden">
-            <div class="p-4 border-b border-purple-500/40 flex justify-between items-center bg-slate-900/90">
-                <div>
-                    <h2 class="text-xl font-sci font-bold text-purple-300">OFICINA DE MELHORIAS RPG</h2>
-                    <p class="text-xs text-slate-300">Aprimore o traje alienígena de Zyx e a nave estelar Vanguard-X</p>
-                </div>
-                <button id="btnCloseUpgrade" class="px-3 py-1.5 rounded-lg bg-rose-500/20 border border-rose-500/50 text-rose-300 hover:bg-rose-500/40 font-sci text-xs">
-                    FECHAR [U / ESC]
-                </button>
-            </div>
-
-            <div class="p-4 bg-slate-950/60 flex justify-around border-b border-slate-800 text-sm font-bold">
-                <span class="text-amber-400">🪙 Créditos: <span id="upgCredits">0</span></span>
-                <span class="text-cyan-300">💎 Cristais: <span id="upgCrystals">0</span></span>
-            </div>
-
-            <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-h-[65vh] overflow-y-auto" id="upgradeList">
-                <!-- Preenchido dinamicamente via JS -->
             </div>
         </div>
     </div>
@@ -479,6 +442,13 @@
                     <input id="sensitivityRange" type="range" min="0.5" max="2.5" step="0.1" value="1" class="w-full mt-2 accent-cyan-400">
                 </section>
                 <section>
+                    <h3 class="font-sci text-sm text-cyan-200 mb-2">ÁUDIO E AJUDA</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <button id="btnAudioToggle" class="btn-sci px-4 py-2 rounded-lg bg-slate-900 border border-cyan-500/40 text-cyan-200 font-bold">🔊 ÁUDIO: LIGADO</button>
+                        <button id="btnHelpIngame" class="btn-sci px-4 py-2 rounded-lg bg-slate-900 border border-slate-600 text-slate-200 font-bold">❓ COMO JOGAR</button>
+                    </div>
+                </section>
+                <section>
                     <h3 class="font-sci text-sm text-cyan-200 mb-2">TECLAS</h3>
                     <div class="grid grid-cols-2 gap-2 text-xs">
                         <div class="rounded-lg bg-slate-950/70 p-2">W A S D / Setas — mover</div>
@@ -487,9 +457,8 @@
                         <div class="rounded-lg bg-slate-950/70 p-2">E — pousar / interagir</div>
                         <div class="rounded-lg bg-slate-950/70 p-2">R — ampliar radar</div>
                         <div class="rounded-lg bg-slate-950/70 p-2">M — abrir menu</div>
-                        <div class="rounded-lg bg-slate-950/70 p-2">Shift — turbo</div>
-                        <div class="rounded-lg bg-slate-950/70 p-2">H — recuperar vida</div>
-                        <div class="rounded-lg bg-slate-950/70 p-2">U — melhorias</div>
+                        <div class="rounded-lg bg-slate-950/70 p-2">Segurar Shift — turbo (consome energia)</div>
+                        <div class="rounded-lg bg-slate-950/70 p-2">H — curar (somente em mercado)</div>
                         <div class="rounded-lg bg-slate-950/70 p-2">Esc — fechar janela</div>
                     </div>
                 </section>
@@ -930,6 +899,10 @@ function buyUpgrade(key) {
 }
 
 function healPlayer() {
+    if (game.mode !== 'PLANET' || !game.currentPlanet || !(game.currentPlanet.market || game.currentPlanet.civilization)) {
+        showToast('A recuperação de vida só está disponível em planetas com mercado!', 'text-amber-300');
+        return;
+    }
     if (player.hp >= player.maxHp) {
         showToast('Integridade já está no máximo!', 'text-cyan-300');
         return;
@@ -1425,6 +1398,13 @@ function update(dt) {
     if (player.fireCooldown > 0) player.fireCooldown -= dt;
     if (player.dashCooldown > 0) player.dashCooldown -= dt;
     if (player.dashActive > 0) player.dashActive -= dt;
+    const turboHeld = !!(keys['ShiftLeft'] || keys['ShiftRight']);
+    if (turboHeld && player.energy > 0 && !game.paused) {
+        player.energy = Math.max(0, player.energy - 28 * dt);
+        player.dashActive = 0.12;
+    } else if (!turboHeld || player.energy <= 0) {
+        player.dashActive = 0;
+    }
     if (player.invuln > 0) player.invuln -= dt;
     if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 25);
 
@@ -2360,7 +2340,8 @@ function updateHUD() {
 
     document.getElementById('hudCredits').textContent = player.credits;
     document.getElementById('hudCrystals').textContent = player.crystals;
-    document.getElementById('hudArtifacts').textContent = `${player.artifacts} / 4`;
+    const healButton = document.getElementById('btnHeal');
+    healButton.classList.toggle('hidden', !(game.mode === 'PLANET' && game.currentPlanet && (game.currentPlanet.market || game.currentPlanet.civilization)));
 
     // Barra de Dash
     const dashBar = document.getElementById('dashBar');
@@ -2570,14 +2551,6 @@ window.addEventListener('keydown', e => {
     // Troca de armas [1, 2, 3]
     if (e.code === 'Digit1') selectWeapon(0);
 
-    // Dash / Turbo [Shift]
-    if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && player.dashCooldown <= 0 && !game.paused) {
-        player.dashActive = 0.25;
-        player.dashCooldown = 2.2;
-        sfx.warp();
-        spawnParticles(player.x, player.y, '#00ff88', 14, 160);
-    }
-
     // Interação contextual [E]
     if (e.code === 'KeyE' && !game.paused && activeInteractable) {
         if (activeInteractable.type === 'LAND') {
@@ -2585,7 +2558,7 @@ window.addEventListener('keydown', e => {
         } else if (activeInteractable.type === 'TAKEOFF') {
             exitPlanetToSpace();
         } else if (activeInteractable.type === 'MERCHANT') {
-            if(game.currentPlanet && game.currentPlanet.civilization){game.paused=true;openMarket(game.currentPlanet);}else{toggleUpgradeModal(true);}
+            if(game.currentPlanet && (game.currentPlanet.market || game.currentPlanet.civilization)){game.paused=true;openMarket(game.currentPlanet);}
         }
     }
 
@@ -2594,16 +2567,9 @@ window.addEventListener('keydown', e => {
         healPlayer();
     }
 
-    // Abrir/Fechar Upgrades [U]
-    if (e.code === 'KeyU') {
-        const upgModal = document.getElementById('upgradeModal');
-        toggleUpgradeModal(upgModal.classList.contains('hidden'));
-    }
-
     // Fechar modais [ESC]
     if (e.code === 'Escape') {
         document.getElementById('manualModal').classList.add('hidden');
-        toggleUpgradeModal(false);
         closeMarket();
         if (!document.getElementById('settingsModal').classList.contains('hidden')) {
             document.getElementById('settingsModal').classList.add('hidden');
@@ -2616,6 +2582,7 @@ window.addEventListener('keydown', e => {
 
 window.addEventListener('keyup', e => {
     keys[e.code] = false;
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') player.dashActive = 0;
 });
 
 canvas.addEventListener('mousemove', e => {
@@ -2653,18 +2620,6 @@ canvas.addEventListener('touchmove', e => {
 canvas.addEventListener('touchend', () => {
     mouse.down = false;
 });
-
-function toggleUpgradeModal(show) {
-    const modal = document.getElementById('upgradeModal');
-    if (show) {
-        game.paused = true;
-        renderUpgrades();
-        modal.classList.remove('hidden');
-    } else {
-        game.paused = false;
-        modal.classList.add('hidden');
-    }
-}
 
 // Menu e configurações da campanha
 document.getElementById('btnResumeGame').addEventListener('click', closePauseMenu);
@@ -2709,19 +2664,12 @@ document.getElementById('btnToggleManual').addEventListener('click', () => {
 });
 
 document.getElementById('btnHelpIngame').addEventListener('click', () => {
+    document.getElementById('settingsModal').classList.add('hidden');
     document.getElementById('manualModal').classList.remove('hidden');
 });
 
 document.getElementById('btnCloseManual').addEventListener('click', () => {
     document.getElementById('manualModal').classList.add('hidden');
-});
-
-document.getElementById('btnOpenUpgrade').addEventListener('click', () => {
-    toggleUpgradeModal(true);
-});
-
-document.getElementById('btnCloseUpgrade').addEventListener('click', () => {
-    toggleUpgradeModal(false);
 });
 
 document.getElementById('btnCloseMarket').addEventListener('click', closeMarket);
@@ -2732,7 +2680,7 @@ document.getElementById('btnHeal').addEventListener('click', () => {
 
 document.getElementById('btnAudioToggle').addEventListener('click', (e) => {
     sfx.muted = !sfx.muted;
-    e.target.textContent = sfx.muted ? '🔇' : '🔊';
+    e.target.textContent = sfx.muted ? '🔇 ÁUDIO: DESLIGADO' : '🔊 ÁUDIO: LIGADO';
 });
 
 // --- LOOP PRINCIPAL DE ANIMAÇÃO ---
