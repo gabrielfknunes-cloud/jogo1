@@ -1543,10 +1543,18 @@ function update(dt) {
     if (player.dashCooldown > 0) player.dashCooldown -= dt;
     if (player.dashActive > 0) player.dashActive -= dt;
     const turboHeld = !!(keys['ShiftLeft'] || keys['ShiftRight']);
-    if (turboHeld && player.energy > 0 && !game.paused) {
-        player.energy = Math.max(0, player.energy - 28 * dt);
-        player.dashActive = 0.12;
-    } else if (!turboHeld || player.energy <= 0) {
+    // O turbo consome 20 pontos de energia por segundo. Ao zerar,
+    // fica bloqueado até o jogador soltar e pressionar novamente.
+    if (!turboHeld) player.turboExhausted = false;
+    if (turboHeld && !player.turboExhausted && player.energy > 0 && !game.paused) {
+        player.energy = Math.max(0, player.energy - 20 * dt);
+        if (player.energy <= 0) {
+            player.dashActive = 0;
+            player.turboExhausted = true;
+        } else {
+            player.dashActive = 0.12;
+        }
+    } else {
         player.dashActive = 0;
     }
     if (player.invuln > 0) player.invuln -= dt;
