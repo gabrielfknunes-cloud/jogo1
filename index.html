@@ -1717,8 +1717,55 @@ function update(dt) {
                 }
             }
         } else {
-            // Projétil inimigo contra o jogador
-            if (Math.hypot(b.x - player.x, b.y - player.y) < b.radius + player.radius) {
+            // Projéteis também colidem com asteroides, pedras e outros inimigos.
+            if (game.mode === 'SPACE') {
+                for (let j = asteroids.length - 1; j >= 0; j--) {
+                    const ast = asteroids[j];
+                    if (Math.hypot(b.x - ast.x, b.y - ast.y) < b.radius + ast.radius) {
+                        ast.hp -= b.damage;
+                        spawnParticles(b.x, b.y, '#94a3b8', 4, 65);
+                        if (ast.hp <= 0) {
+                            sfx.explosion();
+                            spawnParticles(ast.x, ast.y, '#cbd5e1', 15, 140);
+                            pickups.push({ x: ast.x, y: ast.y, type: Math.random() < 0.4 ? 'CRYSTAL' : 'CREDIT', value: 12 });
+                            asteroids.splice(j, 1);
+                            asteroidRespawnTimers.push(5);
+                        }
+                        hit = true;
+                        break;
+                    }
+                }
+            }
+            if (!hit && game.mode === 'PLANET') {
+                for (let j = planetObstacles.length - 1; j >= 0; j--) {
+                    const obs = planetObstacles[j];
+                    if (Math.hypot(b.x - obs.x, b.y - obs.y) < b.radius + obs.radius) {
+                        if (obs.isCrystalNode) {
+                            obs.hp -= b.damage;
+                            spawnParticles(b.x, b.y, '#00f3ff', 5, 75);
+                            if (obs.hp <= 0) {
+                                sfx.pickup();
+                                pickups.push({ x: obs.x, y: obs.y, type: 'CRYSTAL', value: 1 });
+                                planetObstacles.splice(j, 1);
+                            }
+                        }
+                        hit = true;
+                        break;
+                    }
+                }
+            }
+            if (!hit) {
+                for (let j = enemies.length - 1; j >= 0; j--) {
+                    const target = enemies[j];
+                    if (Math.hypot(b.x - target.x, b.y - target.y) < b.radius + target.radius) {
+                        damageEnemy(target, b.damage);
+                        hit = true;
+                        break;
+                    }
+                }
+            }
+            // O disparo inimigo também pode atingir o jogador.
+            if (!hit && Math.hypot(b.x - player.x, b.y - player.y) < b.radius + player.radius) {
                 damagePlayer(b.damage);
                 hit = true;
             }
@@ -1800,6 +1847,66 @@ function update(dt) {
                         life: 1.8
                     });
                 });
+            }
+        }
+    }
+
+    // --- COLISÕES FÍSICAS ENTRE INIMIGOS, ASTEROIDES E PEDRAS ---
+    // Inimigos não atravessam asteroides nem pedras do planeta.
+    for (let i = enemies.length - 1; i >= 0; i--) {
+        const en = enemies[i];
+        if (game.mode === 'SPACE') {
+            for (const ast of asteroids) {
+                const dx = en.x - ast.x, dy = en.y - ast.y;
+                const d = Math.hypot(dx, dy) || 0.001;
+                const minD = en.radius + ast.radius;
+                if (d < minD) {
+                    const push = (minD - d) * 0.55;
+                    en.x += dx / d * push;
+                    en.y += dy / d * push;
+                    ast.x -= dx / d * push * 0.35;
+                    ast.y -= dy / d * push * 0.35;
+                }
+            }
+            // Asteroides também se empurram quando se chocam.
+            for (let j = 0; j < i; j++) {
+                const other = enemies[j];
+                const dx = en.x - other.x, dy = en.y - other.y;
+                const d = Math.hypot(dx, dy) || 0.001;
+                const minD = en.radius + other.radius;
+                if (d < minD) {
+                    const push = (minD - d) * 0.5;
+                    en.x += dx / d * push;
+                    en.y += dy / d * push;
+                    other.x -= dx / d * push;
+                    other.y -= dy / d * push;
+                }
+            }
+        } else if (game.mode === 'PLANET') {
+            for (const obs of planetObstacles) {
+                const dx = en.x - obs.x, dy = en.y - obs.y;
+                const d = Math.hypot(dx, dy) || 0.001;
+                const minD = en.radius + obs.radius;
+                if (d < minD) {
+                    en.x = obs.x + dx / d * minD;
+                    en.y = obs.y + dy / d * minD;
+                }
+            }
+        }
+    }
+
+    if (game.mode === 'SPACE') {
+        for (let i = asteroids.length - 1; i >= 0; i--) {
+            for (let j = i - 1; j >= 0; j--) {
+                const a = asteroids[i], b = asteroids[j];
+                const dx = a.x - b.x, dy = a.y - b.y;
+                const d = Math.hypot(dx, dy) || 0.001;
+                const minD = a.radius + b.radius;
+                if (d < minD) {
+                    const push = (minD - d) * 0.5;
+                    a.x += dx / d * push; a.y += dy / d * push;
+                    b.x -= dx / d * push; b.y -= dy / d * push;
+                }
             }
         }
     }
