@@ -399,30 +399,8 @@
 
         <!-- BARRA INFERIOR: SELETOR DE ARMAS E DASH -->
         <div class="flex flex-wrap items-end justify-between gap-2">
-            <!-- Seletor de Armas -->
-            <div class="flex gap-2 pointer-events-auto mx-auto sm:mx-0">
-                <button onclick="selectWeapon(0)" id="weaponSlot0" class="glass-panel glow-cyan px-3 py-2 rounded-xl flex flex-col items-start w-28 sm:w-36 transition-all">
-                    <div class="flex justify-between w-full text-xs font-sci font-bold text-cyan-300">
-                        <span>[1] PLASMA</span>
-                        <span>∞</span>
-                    </div>
-                    <span class="text-[11px] text-slate-300">Blaster Rápido</span>
-                </button>
-                <button onclick="selectWeapon(1)" id="weaponSlot1" class="glass-panel px-3 py-2 rounded-xl flex flex-col items-start w-28 sm:w-36 opacity-70 transition-all">
-                    <div class="flex justify-between w-full text-xs font-sci font-bold text-emerald-300">
-                        <span>[2] SÔNICO</span>
-                        <span>3x</span>
-                    </div>
-                    <span class="text-[11px] text-slate-300">Onda Dispersa</span>
-                </button>
-                <button onclick="selectWeapon(2)" id="weaponSlot2" class="glass-panel px-3 py-2 rounded-xl flex flex-col items-start w-28 sm:w-36 opacity-70 transition-all">
-                    <div class="flex justify-between w-full text-xs font-sci font-bold text-purple-300">
-                        <span>[3] ANTIMAT.</span>
-                        <span>-25 ⚡</span>
-                    </div>
-                    <span class="text-[11px] text-slate-300">Explosão Área</span>
-                </button>
-            </div>
+            <!-- Arma única -->
+            <div class="flex gap-2 pointer-events-auto mx-auto sm:mx-0"><div id="weaponSlot0" class="glass-panel glow-cyan px-4 py-2 rounded-xl w-40"><div class="flex justify-between text-xs font-sci font-bold text-cyan-300"><span>[1] PLASMA</span><span>10 ⚡</span></div><span class="text-[11px] text-slate-300">Disparo pesado e lento</span></div></div>
 
             <!-- Indicador de Dash / Propulsor -->
             <div class="glass-panel px-3 py-2 rounded-xl hidden sm:flex flex-col w-40">
@@ -584,6 +562,7 @@ const PLANETS_DATA = [
         colorSec: '#064e3b',
         groundBg: '#061a14',
         groundGrid: '#0d3326',
+        surfaceType: 'MUSGO E TERRA',
         enemyName: 'Besta Ácida',
         enemyColor: '#84cc16',
         bossName: 'RAINHA ESPORO',
@@ -602,6 +581,7 @@ const PLANETS_DATA = [
         colorSec: '#0c4a6e',
         groundBg: '#071926',
         groundGrid: '#0f344d',
+        surfaceType: 'GELO E QUARTZO',
         enemyName: 'Golem de Gelo',
         enemyColor: '#7dd3fc',
         bossName: 'TITÃ CRIOGÊNICO',
@@ -620,6 +600,7 @@ const PLANETS_DATA = [
         colorSec: '#7c2d12',
         groundBg: '#1c0a06',
         groundGrid: '#3b150c',
+        surfaceType: 'ROCHA VULCÂNICA',
         enemyName: 'Elemental de Magma',
         enemyColor: '#fb923c',
         bossName: 'COLOSSO SOLAR',
@@ -638,6 +619,7 @@ const PLANETS_DATA = [
         colorSec: '#4c1d95',
         groundBg: '#120824',
         groundGrid: '#27124d',
+        surfaceType: 'GRANITO CRISTALINO',
         enemyName: 'Andróide Corrompido',
         enemyColor: '#e879f9',
         bossName: 'NÚCLEO ÔMEGA',
@@ -661,7 +643,9 @@ for (let i=0;i<EXTRA_PLANET_NAMES.length;i++) {
  const c=PLANET_PALETTES[i%PLANET_PALETTES.length]; let px,py,tries=0;
  do { px=(Math.random()-0.5)*1350000; py=(Math.random()-0.5)*1350000; tries++; }
  while(tries<80 && PLANETS_DATA.some(p=>Math.hypot(px-p.x,py-p.y)<12500));
- PLANETS_DATA.push({id:'frontier-'+i,name:EXTRA_PLANET_NAMES[i]+(i%3===0?' PRIME':'-'+(i+7)),subtitle:['Deserto de Cristal','Floresta Alienígena','Oceano Profundo','Montanhas Vulcânicas','Ruínas Antigas','Planícies de Energia'][i%6],x:px,y:py,radius:90+Math.random()*55,colorMain:c[0],colorSec:c[1],groundBg:c[2],groundGrid:c[3],enemyName:c[4],enemyColor:c[5],bossName:c[6],bossColor:c[7],artifactName:'Relíquia '+EXTRA_PLANET_NAMES[i],cleared:false});
+ const isCivilization=Math.random()<0.32;
+ const materials=['AREIA DOURADA','GRANITO NEGRO','QUARTZO LUMINOSO','BASALTO','TERRA VERMELHA','PEDRA OBSIDIANA','CRISTAIS DE XYLAR','ROCHA LUNAR','GELO FRATURADO'];
+ PLANETS_DATA.push({id:'frontier-'+i,name:EXTRA_PLANET_NAMES[i]+(i%3===0?' PRIME':'-'+(i+7)),subtitle:isCivilization?'Civilização comercial':['Deserto de Cristal','Floresta Alienígena','Oceano Profundo','Montanhas Vulcânicas','Ruínas Antigas','Planícies de Energia'][i%6],x:px,y:py,radius:90+Math.random()*55,colorMain:c[0],colorSec:c[1],groundBg:c[2],groundGrid:c[3],surfaceType:materials[Math.floor(Math.random()*materials.length)],civilization:isCivilization,marketType:'GERAL',enemyName:c[4],enemyColor:c[5],bossName:c[6],bossColor:c[7],artifactName:'Relíquia '+EXTRA_PLANET_NAMES[i],cleared:isCivilization});
 }
 const MARKET_PLANETS = [
  {id:'market-forge',name:'FORGE-7',subtitle:'Planeta-Forja • Arsenal e armas',x:5200,y:1800,radius:118,colorMain:'#f59e0b',colorSec:'#78350f',groundBg:'#1c1005',groundGrid:'#49300d',market:true,marketType:'ARMAS'},
@@ -1110,12 +1094,7 @@ function enterPlanet(planet) {
         return;
     }
 
-    merchantNPC = {
-        x: -130,
-        y: 440,
-        radius: 22,
-        name: 'Mercador Galáctico Vex'
-    };
+    merchantNPC = planet.civilization ? {x:-130,y:440,radius:22,name:'Comerciante de '+planet.name} : null;
 
     // Obstáculos naturais (cristais gigantes, rochas alienígenas)
     for (let i = 0; i < 28; i++) {
@@ -1135,7 +1114,7 @@ function enterPlanet(planet) {
     }
 
     // Inimigos nativos só aparecem enquanto o guardião do planeta não foi derrotado.
-    if (!planet.cleared) for (let i = 0; i < 20; i++) {
+    if (!planet.cleared && !planet.civilization) for (let i = 0; i < 20; i++) {
         let ex, ey;
         do {
             ex = (Math.random() - 0.5) * (game.planetWorldSize - 260);
@@ -1163,7 +1142,7 @@ function enterPlanet(planet) {
     }
 
     // Chefe Guardião do Planeta (se ainda não foi derrotado)
-    if (!planet.cleared) {
+    if (!planet.cleared && !planet.civilization) {
         enemies.push({
             x: 0,
             y: -480,            vx: 0,
@@ -1252,76 +1231,14 @@ function closeMarket() {
 
 // --- SISTEMA DE DISPARO E PARTÍCULAS ---
 function fireWeapon() {
-    if (player.fireCooldown > 0) return;
-
-    const dmgMult = 1 + (player.upgrades.damage - 1) * 0.25 + player.weaponBonus;
-    const worldMouseX = mouse.x + game.camera.x - width / 2;
-    const worldMouseY = mouse.y + game.camera.y - height / 2;
-    const aimAngle = Math.atan2(worldMouseY - player.y, worldMouseX - player.x);
-    player.angle = aimAngle;
-
-    if (player.weapon === 0) {
-        // [1] Blaster de Plasma
-        player.fireCooldown = 0.16;
-        sfx.shootPlasma();
-        bullets.push({
-            x: player.x + Math.cos(aimAngle) * 24,
-            y: player.y + Math.sin(aimAngle) * 24,
-            vx: Math.cos(aimAngle) * 680,
-            vy: Math.sin(aimAngle) * 680,
-            radius: 5,
-            damage: Math.round(22 * dmgMult),
-            color: '#00f3ff',
-            fromPlayer: true,
-            explosive: false,
-            life: 1.2
-        });
-    } else if (player.weapon === 1) {
-        // [2] Rifle de Ondas Sônicas (Leque de 3 projéteis)
-        if (player.energy < 6) {
-            showToast('Energia insuficiente para Rifle Sônico!', 'text-amber-400');
-            return;
-        }
-        player.energy -= 6;
-        player.fireCooldown = 0.28;
-        sfx.shootSonic();
-        [-0.22, 0, 0.22].forEach(spread => {
-            const a = aimAngle + spread;
-            bullets.push({
-                x: player.x + Math.cos(a) * 24,
-                y: player.y + Math.sin(a) * 24,
-                vx: Math.cos(a) * 560,
-                vy: Math.sin(a) * 560,
-                radius: 6,
-                damage: Math.round(16 * dmgMult),
-                color: '#00ff88',
-                fromPlayer: true,
-                explosive: false,
-                life: 0.95
-            });
-        });
-    } else if (player.weapon === 2) {
-        // [3] Canhão de Antimatéria (Explosão em área)
-        if (player.energy < 25) {
-            showToast('Energia insuficiente (Requer 25 ⚡)!', 'text-purple-400');
-            return;
-        }
-        player.energy -= 25;
-        player.fireCooldown = 0.55;
-        sfx.shootAntimatter();
-        bullets.push({
-            x: player.x + Math.cos(aimAngle) * 26,
-            y: player.y + Math.sin(aimAngle) * 26,
-            vx: Math.cos(aimAngle) * 430,
-            vy: Math.sin(aimAngle) * 430,
-            radius: 11,
-            damage: Math.round(68 * dmgMult),
-            color: '#c084fc',
-            fromPlayer: true,
-            explosive: true,
-            life: 1.5
-        });
-    }
+    if(player.fireCooldown>0)return;
+    if(player.energy<10){showToast('Energia insuficiente! O disparo custa 10 ⚡.','text-amber-400');return;}
+    player.energy-=10;
+    const dmgMult=1+(player.upgrades.damage-1)*.25+player.weaponBonus;
+    const wx=mouse.x+game.camera.x-width/2,wy=mouse.y+game.camera.y-height/2;
+    const angle=Math.atan2(wy-player.y,wx-player.x);player.angle=angle;
+    player.fireCooldown=.52;sfx.shootPlasma();
+    bullets.push({x:player.x+Math.cos(angle)*24,y:player.y+Math.sin(angle)*24,vx:Math.cos(angle)*680,vy:Math.sin(angle)*680,radius:5,damage:Math.round(22*dmgMult),color:'#00f3ff',fromPlayer:true,explosive:false,life:1.2});
 }
 
 function spawnParticles(x, y, color, count = 12, speed = 150) {
@@ -1747,7 +1664,7 @@ function draw() {
         drawPlanetTerrain();
         drawPlanetObstacles();
         drawLandedShip();
-        drawMerchantNPC();
+        if (game.currentPlanet && game.currentPlanet.civilization) drawMerchantNPC();
     }
 
     drawPickups();
@@ -1916,22 +1833,12 @@ function drawPlanetTerrain() {
     ctx.fillStyle = p.groundBg;
     ctx.fillRect(-half, -half, game.planetWorldSize, game.planetWorldSize);
 
-    // Grade tática do solo alienígena
-    ctx.strokeStyle = p.groundGrid;
-    ctx.lineWidth = 1;
-    const step = 80;
-    for (let x = -half; x <= half; x += step) {
-        ctx.beginPath();
-        ctx.moveTo(x, -half);
-        ctx.lineTo(x, half);
-        ctx.stroke();
-    }
-    for (let y = -half; y <= half; y += step) {
-        ctx.beginPath();
-        ctx.moveTo(-half, y);
-        ctx.lineTo(half, y);
-        ctx.stroke();
-    }
+    // Textura natural do solo, sem quadriculado.
+    const seed=(p.id||'planet').split('').reduce((v,ch)=>v+ch.charCodeAt(0),0);let state=seed||1;
+    const rand=()=>{state=(state*16807)%2147483647;return(state-1)/2147483646;};
+    const material=p.surfaceType||'ROCHA ALIENÍGENA';
+    for(let i=0;i<560;i++){const x=-half+rand()*game.planetWorldSize,y=-half+rand()*game.planetWorldSize,size=2+rand()*(material.includes('AREIA')||material.includes('TERRA')?3:12);ctx.globalAlpha=.12+rand()*.22;ctx.fillStyle=[p.colorMain,'#d6d3d1','#64748b','#f1f5f9'][Math.floor(rand()*4)];if(material.includes('AREIA')||material.includes('TERRA')||material.includes('MUSGO')){ctx.beginPath();ctx.arc(x,y,size*.45,0,Math.PI*2);ctx.fill();}else{ctx.beginPath();ctx.moveTo(x-size,y-size*.3);ctx.lineTo(x-size*.2,y-size);ctx.lineTo(x+size,y-size*.2);ctx.lineTo(x+size*.4,y+size);ctx.lineTo(x-size*.6,y+size*.5);ctx.closePath();ctx.fill();}}
+    ctx.globalAlpha=1;ctx.fillStyle='rgba(255,255,255,.75)';ctx.font='bold 12px Orbitron';ctx.textAlign='left';ctx.fillText(material,-half+22,-half+30);
 
     // Borda energética da zona explorável
     ctx.strokeStyle = p.colorMain;
@@ -2439,8 +2346,6 @@ window.addEventListener('keydown', e => {
 
     // Troca de armas [1, 2, 3]
     if (e.code === 'Digit1') selectWeapon(0);
-    if (e.code === 'Digit2') selectWeapon(1);
-    if (e.code === 'Digit3') selectWeapon(2);
 
     // Dash / Turbo [Shift]
     if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && player.dashCooldown <= 0 && !game.paused) {
