@@ -673,12 +673,22 @@ for (let i=0;i<EXTRA_PLANET_NAMES.length;i++) {
 const MARKET_PLANETS = [
  {id:'market-forge',name:'FORGE-7',subtitle:'Planeta-Forja • Arsenal e armas',x:5200,y:1800,radius:118,colorMain:'#f59e0b',colorSec:'#78350f',groundBg:'#1c1005',groundGrid:'#49300d',market:true,marketType:'ARMAS'},
  {id:'market-shipyard',name:'VANGUARD DOCKS',subtitle:'Planeta-Estaleiro • Naves e motores',x:-6200,y:4200,radius:132,colorMain:'#38bdf8',colorSec:'#1e3a8a',groundBg:'#061326',groundGrid:'#12345b',market:true,marketType:'NAVES'},
- {id:'market-style',name:'MIRAGE-IX',subtitle:'Planeta-Boutique • Skins e visuais',x:3600,y:-6900,radius:108,colorMain:'#e879f9',colorSec:'#701a75',groundBg:'#1b0820',groundGrid:'#4a1554',market:true,marketType:'VISUAIS'},
- {id:'market-central',name:'NEXUS CENTRAL',subtitle:'Capital comercial • Comércio geral',x:-8500,y:-5200,radius:145,colorMain:'#2dd4bf',colorSec:'#115e59',groundBg:'#041a19',groundGrid:'#0d4540',market:true,marketType:'GERAL'}
+ {id:'market-style',name:'MIRAGE-IX',subtitle:'Planeta-Boutique • Skins e visuais',x:3600,y:-6900,radius:108,colorMain:'#e879f9',colorSec:'#701a75',groundBg:'#1b0820',groundGrid:'#4a1554',market:true,marketType:'GERAL'},
+ {id:'market-central',name:'NEXUS CENTRAL',subtitle:'Capital comercial • Comércio geral',x:-8500,y:-5200,radius:145,colorMain:'#2dd4bf',colorSec:'#115e59',groundBg:'#041a19',groundGrid:'#0d4540',market:true,marketType:'GERAL'},
+ {id:'market-01',name:'AURORA BAZAAR',subtitle:'Centro comercial • Armaduras',x:0,y:0,radius:112,colorMain:'#a78bfa',colorSec:'#4c1d95',groundBg:'#100923',groundGrid:'#30205a',market:true,marketOnly:true,marketType:'ARMADURAS'},
+ {id:'market-02',name:'NEBULA EXCHANGE',subtitle:'Bolsa galáctica • Motores',x:0,y:0,radius:120,colorMain:'#60a5fa',colorSec:'#1e40af',groundBg:'#07152b',groundGrid:'#173b70',market:true,marketOnly:true,marketType:'MOTORES'},
+ {id:'market-03',name:'TIDAL PORT',subtitle:'Porto espacial • Fluidos',x:0,y:0,radius:105,colorMain:'#2dd4bf',colorSec:'#115e59',groundBg:'#041a19',groundGrid:'#0d4540',market:true,marketOnly:true,marketType:'FLUIDOS'},
+ {id:'market-04',name:'SOLARIS TRADE',subtitle:'Mercado solar • Comércio geral',x:0,y:0,radius:128,colorMain:'#fbbf24',colorSec:'#92400e',groundBg:'#211405',groundGrid:'#54320b',market:true,marketOnly:true,marketType:'GERAL'},
+ {id:'market-05',name:'IRON HAVEN',subtitle:'Distrito industrial • Armas',x:0,y:0,radius:116,colorMain:'#fb7185',colorSec:'#9f1239',groundBg:'#220914',groundGrid:'#58152d',market:true,marketOnly:true,marketType:'ARMAS'},
+ {id:'market-06',name:'CELESTIA MALL',subtitle:'Colônia mercantil • Armaduras',x:0,y:0,radius:110,colorMain:'#f0abfc',colorSec:'#86198f',groundBg:'#200b25',groundGrid:'#501c5b',market:true,marketOnly:true,marketType:'ARMADURAS'},
+ {id:'market-07',name:'ORBITAL MARKET',subtitle:'Estação de comércio • Naves',x:0,y:0,radius:124,colorMain:'#38bdf8',colorSec:'#075985',groundBg:'#061725',groundGrid:'#10364d',market:true,marketOnly:true,marketType:'NAVES'},
+ {id:'market-08',name:'CRYSTAL DEPOT',subtitle:'Entreposto de cristais • Fluidos',x:0,y:0,radius:108,colorMain:'#c084fc',colorSec:'#6b21a8',groundBg:'#160824',groundGrid:'#32124d',market:true,marketOnly:true,marketType:'FLUIDOS'},
+ {id:'market-09',name:'FRONTIER OUTLET',subtitle:'Entreposto da fronteira • Motores',x:0,y:0,radius:118,colorMain:'#a3e635',colorSec:'#3f6212',groundBg:'#101b08',groundGrid:'#304b16',market:true,marketOnly:true,marketType:'MOTORES'},
+ {id:'market-10',name:'NOVA CROSSING',subtitle:'Capital de rotas • Comércio geral',x:0,y:0,radius:132,colorMain:'#f97316',colorSec:'#9a3412',groundBg:'#211006',groundGrid:'#54260d',market:true,marketOnly:true,marketType:'GERAL'}
 ];
-MARKET_PLANETS.forEach(p=>PLANETS_DATA.push({...p,cleared:true}));
+MARKET_PLANETS.forEach(p=>PLANETS_DATA.push({...p,cleared:true,hasEnemies:false,hasBoss:false}));
 
-// 20 planetas no total, incluindo as 4 estações comerciais.
+// 30 planetas no total, incluindo as 14 estações comerciais.
 PLANETS_DATA.forEach((planet,index)=>{ planet.requiredLevel = 1 + Math.floor(index / 3); });
 
 // --- ESTADO PRINCIPAL DO JOGO ---
@@ -948,10 +958,12 @@ function generateRandomWorld() {
     const placed = [];
     const safeRadius = game.worldRadius * 0.86;
 
-    // Aplica a alternância a TODOS os planetas, não apenas aos procedurais.
-    // Ordem: inimigos + boss, mercado, inimigos + boss, mercado...
-    PLANETS_DATA.forEach((planet, index) => {
-        const enemyWorld = index % 2 === 0;
+    // Alterna os mundos normais: inimigos + boss, depois mercado.
+    // Os 10 planetas marcados como marketOnly são sempre mercados seguros.
+    let alternatingIndex = 0;
+    PLANETS_DATA.forEach((planet) => {
+        const marketOnly = planet.marketOnly === true;
+        const enemyWorld = marketOnly ? false : alternatingIndex++ % 2 === 0;
         planet.market = !enemyWorld;
         planet.civilization = !enemyWorld;
         planet.hasEnemies = enemyWorld;
