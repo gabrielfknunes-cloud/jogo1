@@ -940,7 +940,7 @@ function generateRandomWorld() {
         planet.x = x;
         planet.y = y;
         if (planet.id && planet.id.startsWith('frontier-')) {
-            const roll=Math.random(); planet.market=roll<0.32; planet.civilization=planet.market;
+            const roll=Math.random(); planet.market=roll<0.32; planet.civilization=planet.market; planet.marketStock=null;
             planet.hasEnemies=roll>=0.32&&roll<0.78; planet.hasBoss=planet.hasEnemies&&Math.random()<0.62;
             const materials=['AREIA DOURADA','GRANITO NEGRO','QUARTZO LUMINOSO','BASALTO','TERRA VERMELHA','PEDRA OBSIDIANA','CRISTAIS DE XYLAR','ROCHA LUNAR','GELO FRATURADO'];
             planet.surfaceType=materials[Math.floor(Math.random()*materials.length)];
@@ -1383,7 +1383,7 @@ function update(dt) {
     const baseSpeed = game.mode === 'SPACE' ? 310 : 235;
     const speedMult = 1 + (player.upgrades.speed - 1) * 0.12;
     const dashMult = player.dashActive > 0 ? 2.4 : 1.0;
-    const targetSpeed = baseSpeed * speedMult * dashMult;
+    const targetSpeed = (baseSpeed + (player.speedBonus || 0)) * speedMult * dashMult;
 
     if (game.mode === 'SPACE') {
         // Inércia suave no espaço
