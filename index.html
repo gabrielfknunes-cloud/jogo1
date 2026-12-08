@@ -207,27 +207,8 @@
                     📚 ÍNDICE GALÁCTICO
                 </button>
             </div>
-            <button id="btnContinueSaved" class="hidden btn-sci w-full max-w-md mb-5 py-3 px-6 rounded-xl border border-cyan-400/60 bg-cyan-950/70 text-cyan-200 font-sci font-bold">↻ CONTINUAR CAMPANHA SALVA</button>
-
-            <!-- RESUMO RÁPIDO DE TECLAS NA TELA INICIAL -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full max-w-3xl text-xs sm:text-sm">
-                <div class="glass-panel p-2.5 rounded-lg flex flex-col items-center">
-                    <span class="text-cyan-400 font-sci font-bold">[W A S D]</span>
-                    <span class="text-slate-300">Pilotar / Mover</span>
-                </div>
-                <div class="glass-panel p-2.5 rounded-lg flex flex-col items-center">
-                    <span class="text-emerald-400 font-sci font-bold">[MOUSE / ESPAÇO]</span>
-                    <span class="text-slate-300">Mirar e Atirar</span>
-                </div>
-                <div class="glass-panel p-2.5 rounded-lg flex flex-col items-center">
-                    <span class="text-amber-400 font-sci font-bold">[1] [2] [3] / [SHIFT]</span>
-                    <span class="text-slate-300">Armas / Dash Turbo</span>
-                </div>
-                <div class="glass-panel p-2.5 rounded-lg flex flex-col items-center">
-                    <span class="text-purple-400 font-sci font-bold">[E] / [H]</span>
-                    <span class="text-slate-300">Pousar / Curar em mercados</span>
-                </div>
-            </div>
+            <button id="btnContinueSaved" class="hidden btn-sci w-full max-w-md mb-3 py-3 px-6 rounded-xl border border-cyan-400/60 bg-cyan-950/70 text-cyan-200 font-sci font-bold">↻ CONTINUAR CAMPANHA SALVA</button>
+            <button id="btnHomeSettings" class="btn-sci w-full max-w-md mb-5 py-3 px-6 rounded-xl glass-panel border border-cyan-400/40 text-cyan-200 font-sci font-bold tracking-wider hover:bg-cyan-950/60">⚙ CONFIGURAÇÕES</button>
         </div>
     </div>
 
@@ -2724,6 +2705,9 @@ document.getElementById('btnQualityUltra').addEventListener('click', () => {
 });
 document.getElementById('btnContinueSaved').addEventListener('click', () => {
     if (!loadSavedCampaign()) showToast('Não foi possível carregar o salvamento.', 'text-rose-300');
+});
+document.getElementById('btnHomeSettings').addEventListener('click', () => {
+    document.getElementById('settingsModal').classList.remove('hidden');
 });
 
 // Botões da Interface
