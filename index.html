@@ -331,7 +331,7 @@
           <button id="chooseMobile" type="button" class="btn-sci rounded-xl border border-cyan-400/60 bg-cyan-950/70 py-3 text-cyan-200 font-sci font-bold hover:bg-cyan-900">📱 MOBILE</button>
           <button id="choosePC" type="button" class="btn-sci rounded-xl border border-emerald-400/60 bg-emerald-950/60 py-3 text-emerald-200 font-sci font-bold hover:bg-emerald-900">🖥️ PC</button>
         </div>
-        <p id="accountNotice" class="text-[10px] text-slate-400 mt-4">Contas locais deste navegador. O acesso não é protegido por senha e não sincroniza entre dispositivos.</p>
+        <p id="accountNotice" class="text-[10px] text-slate-400 mt-4">Conta e campanha separadas por e-mail neste navegador. Para autenticação global e sincronização entre dispositivos, é necessário conectar um servidor de contas.</p>
         <p id="accountError" class="text-xs text-rose-300 mt-3" role="alert"></p>
       </form>
     </div>
@@ -2654,8 +2654,16 @@ function restartGame() {
 }
 
 // --- SALVAMENTO DA CAMPANHA E CONFIGURAÇÕES ---
-const CAMPAIGN_SAVE_KEY = 'xenoOdysseyCampaignSave_v1';
-const CAMPAIGN_EXPLICIT_SAVE_KEY = 'xenoOdysseyExplicitSave_v1';
+// O progresso é separado por e-mail. Não reutiliza as chaves antigas compartilhadas.
+let activeAccountEmail = null;
+function campaignSaveKey() {
+    if (!activeAccountEmail) return null;
+    return 'xenoOdysseyCampaignSave_v1:' + encodeURIComponent(activeAccountEmail);
+}
+function campaignExplicitSaveKey() {
+    if (!activeAccountEmail) return null;
+    return 'xenoOdysseyExplicitSave_v1:' + encodeURIComponent(activeAccountEmail);
+}
 const GAME_SETTINGS_KEY = 'xenoOdysseySettings_v1';
 let gameSettings = { sensitivity: 1, quality: 'ultra' };
 
@@ -2691,7 +2699,9 @@ function saveCampaign() {
             enemies, asteroids, enemyRespawnTimers, asteroidRespawnTimers, pickups, bullets,
             planetObstacles, landedShipPos
         };
-        localStorage.setItem(CAMPAIGN_SAVE_KEY, JSON.stringify(snapshot));
+        const key = campaignSaveKey();
+        if (!key) return false;
+        localStorage.setItem(key, JSON.stringify(snapshot));
         return true;
     } catch (err) {
         console.error('Falha ao salvar campanha:', err);
@@ -2700,12 +2710,16 @@ function saveCampaign() {
 }
 function hasSavedCampaign() {
     try {
-        return localStorage.getItem(CAMPAIGN_EXPLICIT_SAVE_KEY) === 'true' && !!localStorage.getItem(CAMPAIGN_SAVE_KEY);
+        const saveKey = campaignSaveKey();
+        const explicitKey = campaignExplicitSaveKey();
+        return !!saveKey && !!explicitKey && localStorage.getItem(explicitKey) === 'true' && !!localStorage.getItem(saveKey);
     } catch (err) { return false; }
 }
 function loadSavedCampaign() {
     try {
-        const raw = localStorage.getItem(CAMPAIGN_SAVE_KEY);
+        const key = campaignSaveKey();
+        if (!key) return false;
+        const raw = localStorage.getItem(key);
         if (!raw) return false;
         const data = JSON.parse(raw);
         if (!data || data.version !== 1 || !data.player || !Array.isArray(data.planets)) return false;
@@ -2755,7 +2769,8 @@ function closePauseMenu() {
 function returnToStartScreen() {
     const saved = saveCampaign();
     if (saved) {
-        try { localStorage.setItem(CAMPAIGN_EXPLICIT_SAVE_KEY, 'true'); } catch (err) {}
+        try { const explicitKey = campaignExplicitSaveKey();
+            if (explicitKey) localStorage.setItem(explicitKey, 'true'); } catch (err) {}
     }
     document.getElementById('pauseMenuModal').classList.add('hidden');
     document.getElementById('settingsModal').classList.add('hidden');
@@ -3033,8 +3048,11 @@ function saveAccountAndEnter(platform) {
             return;
         }
     }
+    // Define a identidade ativa antes de consultar ou salvar qualquer campanha.
+    activeAccountEmail = email;
     try { localStorage.setItem('xenoOdysseyProfile', JSON.stringify({ ...account, platform })); } catch (err) {}
     applySelectedPlatform(platform);
+    document.getElementById('btnContinueSaved').classList.toggle('hidden', !hasSavedCampaign());
     document.getElementById('accountSetup').classList.add('hidden');
 }
 
