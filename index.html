@@ -2607,6 +2607,17 @@ function updateHUD() {
 
 // --- FIM DE JOGO E REINÍCIO ---
 function endGame(victory) {
+    // Ao ser derrotado, registra automaticamente a campanha para que ela
+    // continue disponível mesmo depois da tela de fim de jogo.
+    if (!victory && activeAccountEmail) {
+        const originalHp = player.hp;
+        player.hp = Math.max(1, player.hp);
+        const deathSaveSucceeded = saveCampaign();
+        player.hp = originalHp;
+        if (!deathSaveSucceeded) {
+            console.warn('Não foi possível atualizar o salvamento automático após a derrota.');
+        }
+    }
     game.paused = true;
     const modal = document.getElementById('endModal');
     document.getElementById('endIcon').textContent = victory ? '🏆' : '💥';
@@ -2760,6 +2771,8 @@ function loadSavedCampaign() {
         const data = JSON.parse(raw);
         if (!data || data.version !== 1 || !data.player || !Array.isArray(data.planets)) return false;
         Object.assign(player, data.player);
+        // Um salvamento feito no momento da derrota deve permitir retomar a campanha.
+        player.hp = Math.max(1, Number(player.hp) || 1);
         const byId = new Map(data.planets.map(p => [p.id, p]));
         PLANETS_DATA.forEach(p => { const saved = byId.get(p.id); if (saved) Object.assign(p, saved); });
         game.mode = data.game.mode || 'SPACE';
