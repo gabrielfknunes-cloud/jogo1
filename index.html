@@ -920,13 +920,31 @@ function marketItemPrice(item, planet = game.currentPlanet) {
 function generateRandomWorld() {
     const placed = [];
     const safeRadius = game.worldRadius * 0.86;
-    let frontierIndex = 0;
+
+    // Aplica a alternância a TODOS os planetas, não apenas aos procedurais.
+    // Ordem: inimigos + boss, mercado, inimigos + boss, mercado...
+    PLANETS_DATA.forEach((planet, index) => {
+        const enemyWorld = index % 2 === 0;
+        planet.market = !enemyWorld;
+        planet.civilization = !enemyWorld;
+        planet.hasEnemies = enemyWorld;
+        planet.hasBoss = enemyWorld;
+        planet.marketStock = null;
+
+        const profiles = ['ARMAS','ARMADURAS','NAVES','MOTORES','FLUIDOS','GERAL'];
+        planet.marketType = profiles[Math.floor(Math.random() * profiles.length)];
+
+        const materials = ['AREIA DOURADA','GRANITO NEGRO','QUARTZO LUMINOSO','BASALTO','TERRA VERMELHA','PEDRA OBSIDIANA','CRISTAIS DE XYLAR','ROCHA LUNAR','GELO FRATURADO'];
+        if (planet.id && planet.id.startsWith('frontier-')) {
+            planet.surfaceType = materials[Math.floor(Math.random() * materials.length)];
+        }
+        planet.cleared = !enemyWorld;
+    });
+
     for (const planet of PLANETS_DATA) {
         let x = 0, y = 0, tries = 0;
         do {
             const angle = Math.random() * Math.PI * 2;
-            // Planetas de níveis baixos ficam em órbitas próximas do ponto inicial.
-            // Cada nível ocupa uma faixa progressivamente mais distante.
             const level = Math.max(1, planet.requiredLevel || 1);
             const ringStart = 2500 + (level - 1) * 9500;
             const ringEnd = Math.min(ringStart + 8500, safeRadius);
@@ -940,21 +958,6 @@ function generateRandomWorld() {
         ));
         planet.x = x;
         planet.y = y;
-        if (planet.id && planet.id.startsWith('frontier-')) {
-            // Alterna os planetas em sequência: inimigos com boss, depois mercado.
-            // O primeiro planeta da sequência sempre é hostil e possui um boss.
-            const enemyWorld = frontierIndex % 2 === 0;
-            frontierIndex++;
-            planet.market = !enemyWorld;
-            planet.civilization = !enemyWorld;
-            planet.marketStock = null;
-            planet.hasEnemies = enemyWorld;
-            planet.hasBoss = enemyWorld;
-            const materials=['AREIA DOURADA','GRANITO NEGRO','QUARTZO LUMINOSO','BASALTO','TERRA VERMELHA','PEDRA OBSIDIANA','CRISTAIS DE XYLAR','ROCHA LUNAR','GELO FRATURADO'];
-            planet.surfaceType=materials[Math.floor(Math.random()*materials.length)];
-            const profiles=['ARMAS','ARMADURAS','NAVES','MOTORES','FLUIDOS','GERAL']; planet.marketType=profiles[Math.floor(Math.random()*profiles.length)];
-        }
-        planet.cleared=!!planet.market||!!planet.civilization;
         placed.push({x, y});
     }
 }
