@@ -2682,11 +2682,32 @@ function saveCampaign() {
             return false;
         }
 
+        const playerSnapshot = JSON.parse(JSON.stringify(player));
         const snapshot = {
-            version: 1,
+            version: 2,
             savedAt: Date.now(),
             accountEmail: activeAccountEmail,
-            player: JSON.parse(JSON.stringify(player)),
+            // Salva todos os atributos do jogador e também os recursos essenciais
+            // separadamente para garantir a restauração exata desses valores.
+            player: playerSnapshot,
+            resources: {
+                hp: player.hp,
+                maxHp: player.maxHp,
+                energy: player.energy,
+                maxEnergy: player.maxEnergy,
+                credits: player.credits,
+                crystals: player.crystals,
+                artifacts: player.artifacts
+            },
+            location: {
+                mode: game.mode,
+                planetId: game.currentPlanet ? game.currentPlanet.id : null,
+                x: player.x,
+                y: player.y,
+                vx: player.vx,
+                vy: player.vy,
+                camera: JSON.parse(JSON.stringify(game.camera))
+            },
             game: {
                 mode: game.mode,
                 currentPlanetId: game.currentPlanet ? game.currentPlanet.id : null,
@@ -2703,7 +2724,9 @@ function saveCampaign() {
             pickups: JSON.parse(JSON.stringify(pickups)),
             bullets: JSON.parse(JSON.stringify(bullets)),
             planetObstacles: JSON.parse(JSON.stringify(planetObstacles)),
-            landedShipPos: JSON.parse(JSON.stringify(landedShipPos))
+            landedShipPos: JSON.parse(JSON.stringify(landedShipPos)),
+            marketBuildings: JSON.parse(JSON.stringify(marketBuildings)),
+            activeMarketFilter
         };
 
         const serialized = JSON.stringify(snapshot);
@@ -2733,15 +2756,25 @@ function loadSavedCampaign() {
         const raw = localStorage.getItem(key);
         if (!raw) return false;
         const data = JSON.parse(raw);
-        if (!data || data.version !== 1 || !data.player || !Array.isArray(data.planets)) return false;
+        if (!data || ![1, 2].includes(data.version) || !data.player || !Array.isArray(data.planets)) return false;
         Object.assign(player, data.player);
-        // Um salvamento feito no momento da derrota deve permitir retomar a campanha.
-        player.hp = Math.max(1, Number(player.hp) || 1);
+        // Versão 2 guarda explicitamente recursos e coordenadas para restaurá-los
+        // exatamente como estavam no instante do salvamento.
+        if (data.resources) Object.assign(player, data.resources);
+        const savedLocation = data.location || {};
+        if (Number.isFinite(savedLocation.x)) player.x = savedLocation.x;
+        if (Number.isFinite(savedLocation.y)) player.y = savedLocation.y;
+        if (Number.isFinite(savedLocation.vx)) player.vx = savedLocation.vx;
+        if (Number.isFinite(savedLocation.vy)) player.vy = savedLocation.vy;
         const byId = new Map(data.planets.map(p => [p.id, p]));
         PLANETS_DATA.forEach(p => { const saved = byId.get(p.id); if (saved) Object.assign(p, saved); });
-        game.mode = data.game.mode || 'SPACE';
-        game.currentPlanet = PLANETS_DATA.find(p => p.id === data.game.currentPlanetId) || null;
-        game.camera = data.game.camera || {x: player.x, y: player.y};
+        const savedMode = savedLocation.mode || (data.game && data.game.mode) || 'SPACE';
+        const savedPlanetId = savedLocation.planetId || (data.game && data.game.currentPlanetId);
+        game.mode = savedMode;
+        game.currentPlanet = PLANETS_DATA.find(p => p.id === savedPlanetId) || null;
+        game.camera = savedLocation.camera || (data.game && data.game.camera) || {x: player.x, y: player.y};
+        game.camera.x = Number.isFinite(game.camera.x) ? game.camera.x : player.x;
+        game.camera.y = Number.isFinite(game.camera.y) ? game.camera.y : player.y;
         game.kills = data.game.kills || 0;
         game.worldRadius = data.game.worldRadius || game.worldRadius;
         game.planetWorldSize = data.game.planetWorldSize || game.planetWorldSize;
@@ -2753,6 +2786,8 @@ function loadSavedCampaign() {
         bullets = data.bullets || [];
         planetObstacles = data.planetObstacles || [];
         landedShipPos = data.landedShipPos || {x:0,y:520};
+        marketBuildings = data.marketBuildings || [];
+        activeMarketFilter = data.activeMarketFilter || 'GERAL';
         particles = [];
         floatingTexts = [];
         merchantNPC = null;
