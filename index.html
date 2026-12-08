@@ -381,7 +381,7 @@
                     <h3 class="font-sci text-sm text-cyan-200 mb-2">ÁUDIO E AJUDA</h3>
                     <div class="flex flex-wrap gap-2">
                         <button id="btnAudioToggle" class="btn-sci px-4 py-2 rounded-lg bg-slate-900 border border-cyan-500/40 text-cyan-200 font-bold">🔊 ÁUDIO: LIGADO</button>
-                        <button id="btnHelpIngame" class="btn-sci px-4 py-2 rounded-lg bg-slate-900 border border-slate-600 text-slate-200 font-bold">📚 ÍNDICE</button>
+
                     </div>
                 </section>
                 <section>
@@ -2723,12 +2723,6 @@ document.getElementById('btnStartGame').addEventListener('click', () => {
 });
 
 document.getElementById('btnToggleManual').addEventListener('click', () => {
-    renderGalacticIndex();
-    document.getElementById('manualModal').classList.remove('hidden');
-});
-
-document.getElementById('btnHelpIngame').addEventListener('click', () => {
-    document.getElementById('settingsModal').classList.add('hidden');
     renderGalacticIndex();
     document.getElementById('manualModal').classList.remove('hidden');
 });
