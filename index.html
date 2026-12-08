@@ -1285,8 +1285,7 @@ function openMarket(type, shopName) {
 function renderMarket(type) {
  document.getElementById('marketCredits').textContent=player.credits;
  const list=document.getElementById('marketList'); list.innerHTML='';
- const activePlanet=game.currentPlanet; const stock=activePlanet&&activePlanet.marketStock?activePlanet.marketStock:null;
- MARKET_ITEMS.filter(item=>(!stock||stock.includes(item.id))&&marketShopMatches(item,type)).forEach(item=>{
+ MARKET_ITEMS.filter(item=>marketShopMatches(item,type)).forEach(item=>{
   const price=marketItemPrice(item);
   const owned=item.kind==='ship'?player.shipSkin===item.color:item.kind==='alien'?player.alienSkin===item.color:item.kind==='shipModel'?player.shipModel===item.model:false;
   const card=document.createElement('div'); card.className='bg-slate-900/90 border border-cyan-500/25 p-4 rounded-xl flex flex-col justify-between gap-3';
