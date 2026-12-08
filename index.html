@@ -2416,6 +2416,7 @@ function restartGame() {
 
 // --- SALVAMENTO DA CAMPANHA E CONFIGURAÇÕES ---
 const CAMPAIGN_SAVE_KEY = 'xenoOdysseyCampaignSave_v1';
+const CAMPAIGN_EXPLICIT_SAVE_KEY = 'xenoOdysseyExplicitSave_v1';
 const GAME_SETTINGS_KEY = 'xenoOdysseySettings_v1';
 let gameSettings = { sensitivity: 1, quality: 'ultra' };
 
@@ -2459,7 +2460,9 @@ function saveCampaign() {
     }
 }
 function hasSavedCampaign() {
-    try { return !!localStorage.getItem(CAMPAIGN_SAVE_KEY); } catch (err) { return false; }
+    try {
+        return localStorage.getItem(CAMPAIGN_EXPLICIT_SAVE_KEY) === 'true' && !!localStorage.getItem(CAMPAIGN_SAVE_KEY);
+    } catch (err) { return false; }
 }
 function loadSavedCampaign() {
     try {
@@ -2511,7 +2514,10 @@ function closePauseMenu() {
     game.paused = false;
 }
 function returnToStartScreen() {
-    saveCampaign();
+    const saved = saveCampaign();
+    if (saved) {
+        try { localStorage.setItem(CAMPAIGN_EXPLICIT_SAVE_KEY, 'true'); } catch (err) {}
+    }
     document.getElementById('pauseMenuModal').classList.add('hidden');
     document.getElementById('settingsModal').classList.add('hidden');
     document.getElementById('gameHUD').classList.add('hidden');
