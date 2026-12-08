@@ -1328,21 +1328,24 @@ function enterPlanet(planet) {
         showToast('Bem-vindo a ' + planet.name + '! Explore a cidade e visite as lojas.', 'text-cyan-300');
     }
 
-    // Obstáculos naturais (cristais gigantes, rochas alienígenas)
-    for (let i = 0; i < 28; i++) {
-        let ox, oy;
-        do {
-            ox = (Math.random() - 0.5) * (game.planetWorldSize - 240);
-            oy = (Math.random() - 0.5) * (game.planetWorldSize - 240);
-        } while (Math.hypot(ox - landedShipPos.x, oy - landedShipPos.y) < 220 || Math.hypot(ox, oy + 450) < 220);
+    // Mundos de mercado são áreas urbanas limpas: sem pedras ou cristais no chão.
+    // Obstáculos naturais continuam sendo gerados normalmente nos demais planetas.
+    if (!isMarketPlanet) {
+        for (let i = 0; i < 28; i++) {
+            let ox, oy;
+            do {
+                ox = (Math.random() - 0.5) * (game.planetWorldSize - 240);
+                oy = (Math.random() - 0.5) * (game.planetWorldSize - 240);
+            } while (Math.hypot(ox - landedShipPos.x, oy - landedShipPos.y) < 220 || Math.hypot(ox, oy + 450) < 220);
 
-        planetObstacles.push({
-            x: ox,
-            y: oy,
-            radius: Math.random() * 22 + 18,
-            isCrystalNode: i % 3 === 0,
-            hp: 40
-        });
+            planetObstacles.push({
+                x: ox,
+                y: oy,
+                radius: Math.random() * 22 + 18,
+                isCrystalNode: i % 3 === 0,
+                hp: 40
+            });
+        }
     }
 
     // Inimigos nativos só aparecem enquanto o guardião do planeta não foi derrotado.
@@ -2423,34 +2426,106 @@ function drawPlanetTerrain() {
 function drawMarketShops() {
     if (!marketBuildings.length) return;
     marketBuildings.forEach(shop => {
-        const x=shop.x, y=shop.y;
+        const x = shop.x, y = shop.y;
+        const glow = shop.color || '#38bdf8';
         ctx.save();
-        // Sombra e estrutura da loja
-        ctx.fillStyle='rgba(25,18,30,0.35)';
-        ctx.fillRect(x-92,y-4,190,142);
-        ctx.fillStyle='#8b746b';
-        ctx.fillRect(x-88,y-112,176,112);
-        ctx.fillStyle='#b99a82';
-        ctx.fillRect(x-78,y-102,156,92);
-        ctx.fillStyle='#554b59';
-        ctx.fillRect(x-88,y-112,176,12);
-        // Porta e vitrines
-        ctx.fillStyle='#263448'; ctx.fillRect(x-18,y-64,38,54);
-        ctx.fillStyle='#83c5d5'; ctx.fillRect(x-70,y-72,38,32);
-        ctx.fillStyle='#83c5d5'; ctx.fillRect(x+34,y-72,38,32);
-        ctx.strokeStyle='#334155'; ctx.lineWidth=4;
-        ctx.strokeRect(x-70,y-72,38,32); ctx.strokeRect(x+34,y-72,38,32);
-        // Toldinho listrado
-        ctx.fillStyle=shop.awning; ctx.fillRect(x-98,y-20,196,27);
-        for(let k=0;k<7;k++){ctx.fillStyle=k%2?'#f1e7d8':'rgba(255,255,255,.28)';ctx.fillRect(x-98+k*28,y-20,14,27);}
-        // Balcão e placa
-        ctx.fillStyle='#654638';ctx.fillRect(x-78,y+8,156,18);
-        ctx.fillStyle='#1e293b';ctx.fillRect(x-86,y-142,172,32);
-        ctx.strokeStyle=shop.color;ctx.lineWidth=2;ctx.strokeRect(x-86,y-142,172,32);
-        ctx.fillStyle=shop.color;ctx.font='bold 15px Orbitron';ctx.textAlign='center';ctx.fillText(shop.name,x,y-121);
-        // Produtos ilustrativos
-        ctx.fillStyle=shop.color;
-        for(let k=0;k<4;k++){ctx.fillRect(x-60+k*38,y-4-(k%2)*9,18,10);}
+        ctx.translate(x, y);
+
+        // Plataforma tecnológica e iluminação no solo.
+        ctx.shadowColor = glow;
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = 'rgba(4, 16, 35, 0.92)';
+        ctx.beginPath();
+        ctx.ellipse(0, 12, 112, 25, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = glow;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(0, 12, 112, 25, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(125,211,252,.55)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(0, 12, 88, 17, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Estrutura metálica futurista com laterais inclinadas.
+        const shell = ctx.createLinearGradient(-90, -115, 90, 10);
+        shell.addColorStop(0, '#263b59');
+        shell.addColorStop(0.5, '#101f38');
+        shell.addColorStop(1, '#071426');
+        ctx.fillStyle = shell;
+        ctx.strokeStyle = glow;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-88, -4);
+        ctx.lineTo(-76, -94);
+        ctx.quadraticCurveTo(0, -142, 76, -94);
+        ctx.lineTo(88, -4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Cúpula translúcida e painéis de energia.
+        const dome = ctx.createLinearGradient(0, -138, 0, -35);
+        dome.addColorStop(0, 'rgba(125,211,252,.72)');
+        dome.addColorStop(0.45, 'rgba(30,100,145,.38)');
+        dome.addColorStop(1, 'rgba(8,25,48,.92)');
+        ctx.fillStyle = dome;
+        ctx.beginPath();
+        ctx.moveTo(-69, -91);
+        ctx.quadraticCurveTo(0, -137, 69, -91);
+        ctx.lineTo(58, -48);
+        ctx.lineTo(-58, -48);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(186,230,253,.75)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Colunas luminosas e porta automática.
+        ctx.fillStyle = 'rgba(8,18,34,.95)';
+        ctx.fillRect(-19, -59, 38, 63);
+        ctx.strokeStyle = glow;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-19, -59, 38, 63);
+        ctx.fillStyle = glow;
+        ctx.shadowColor = glow;
+        ctx.shadowBlur = 12;
+        ctx.fillRect(-14, -53, 3, 48);
+        ctx.fillRect(11, -53, 3, 48);
+        ctx.shadowBlur = 0;
+        [-1, 1].forEach(side => {
+            ctx.fillStyle = 'rgba(34,211,238,.22)';
+            ctx.fillRect(side * 54 - 12, -72, 24, 28);
+            ctx.strokeStyle = 'rgba(125,211,252,.8)';
+            ctx.strokeRect(side * 54 - 12, -72, 24, 28);
+        });
+
+        // Placa holográfica da loja.
+        ctx.fillStyle = 'rgba(3,12,28,.96)';
+        ctx.fillRect(-91, -169, 182, 29);
+        ctx.strokeStyle = glow;
+        ctx.lineWidth = 2;
+        ctx.shadowColor = glow;
+        ctx.shadowBlur = 10;
+        ctx.strokeRect(-91, -169, 182, 29);
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = glow;
+        ctx.font = 'bold 13px Orbitron';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(shop.name, 0, -154);
+
+        // Pequenos emissores de luz no telhado.
+        ctx.fillStyle = glow;
+        ctx.shadowColor = glow;
+        ctx.shadowBlur = 13;
+        ctx.beginPath();
+        ctx.arc(0, -119, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
         ctx.restore();
     });
 }
