@@ -2977,7 +2977,7 @@ function setupMobileControls() {
   document.getElementById('mobileMenu').addEventListener('click', () => tapKey('KeyM'));
   document.getElementById('mobileHeal').addEventListener('pointerdown', e => { e.preventDefault(); healPlayer(); });
   const fire=document.getElementById('mobileFire');
-  fire.addEventListener('pointerdown', e => { e.preventDefault(); mouse.down=true; fire.setPointerCapture(e.pointerId); });
+  fire.addEventListener('pointerdown', e => { e.preventDefault(); const rect=canvas.getBoundingClientRect(); mouse.x=rect.width*0.82; mouse.y=rect.height*0.5; mouse.down=true; fire.setPointerCapture(e.pointerId); });
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev => fire.addEventListener(ev, () => mouse.down=false));
   document.addEventListener('contextmenu', e => { if (layer.contains(e.target)) e.preventDefault(); });
   window.addEventListener('blur', () => { clearMovement(); keys.ShiftLeft=false; mouse.down=false; });
