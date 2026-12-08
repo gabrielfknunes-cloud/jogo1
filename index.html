@@ -920,6 +920,7 @@ function marketItemPrice(item, planet = game.currentPlanet) {
 function generateRandomWorld() {
     const placed = [];
     const safeRadius = game.worldRadius * 0.86;
+    let frontierIndex = 0;
     for (const planet of PLANETS_DATA) {
         let x = 0, y = 0, tries = 0;
         do {
@@ -940,8 +941,15 @@ function generateRandomWorld() {
         planet.x = x;
         planet.y = y;
         if (planet.id && planet.id.startsWith('frontier-')) {
-            const roll=Math.random(); planet.market=roll<0.32; planet.civilization=planet.market; planet.marketStock=null;
-            planet.hasEnemies=roll>=0.32&&roll<0.78; planet.hasBoss=planet.hasEnemies&&Math.random()<0.62;
+            // Alterna os planetas em sequência: inimigos com boss, depois mercado.
+            // O primeiro planeta da sequência sempre é hostil e possui um boss.
+            const enemyWorld = frontierIndex % 2 === 0;
+            frontierIndex++;
+            planet.market = !enemyWorld;
+            planet.civilization = !enemyWorld;
+            planet.marketStock = null;
+            planet.hasEnemies = enemyWorld;
+            planet.hasBoss = enemyWorld;
             const materials=['AREIA DOURADA','GRANITO NEGRO','QUARTZO LUMINOSO','BASALTO','TERRA VERMELHA','PEDRA OBSIDIANA','CRISTAIS DE XYLAR','ROCHA LUNAR','GELO FRATURADO'];
             planet.surfaceType=materials[Math.floor(Math.random()*materials.length)];
             const profiles=['ARMAS','ARMADURAS','NAVES','MOTORES','FLUIDOS','GERAL']; planet.marketType=profiles[Math.floor(Math.random()*profiles.length)];
