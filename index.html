@@ -653,7 +653,7 @@ const PLANETS_DATA = [
 ];
 
 // --- PLANETAS PROCEDURAIS E ESTAÇÕES COMERCIAIS ---
-const EXTRA_PLANET_NAMES = ['VORAX','ELYSIUM','THALASSA','MORVANE','AURELION','NEXARA','DRAVOS','PELAGUS','ORIONIS','VELKOR','SIRYON','KALDARA','MYR','OBLIVION','TERRA NOVA','ZEPHYR','ARKON','LUMEN','VANTH'];
+const EXTRA_PLANET_NAMES = ['VORAX','ELYSIUM','THALASSA','MORVANE','AURELION','NEXARA','DRAVOS','PELAGUS','ORIONIS','VELKOR','SIRYON','KALDARA'];
 const PLANET_PALETTES = [
  ['#22c55e','#14532d','#071b12','#123d27','Predador','#84cc16','GUARDIÃO VERDE','#a3e635'],
  ['#38bdf8','#075985','#061725','#10364d','Rastejante Glacial','#7dd3fc','TITÃ DO GELO','#bae6fd'],
@@ -678,7 +678,7 @@ const MARKET_PLANETS = [
 ];
 MARKET_PLANETS.forEach(p=>PLANETS_DATA.push({...p,cleared:true}));
 
-// 27 planetas no total, incluindo as 4 estações comerciais.
+// 20 planetas no total, incluindo as 4 estações comerciais.
 PLANETS_DATA.forEach((planet,index)=>{ planet.requiredLevel = 1 + Math.floor(index / 3); });
 
 // --- ESTADO PRINCIPAL DO JOGO ---
