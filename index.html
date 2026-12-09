@@ -3734,7 +3734,13 @@ function setupMobileControls() {
   boost.addEventListener('pointerdown', e => { e.preventDefault(); keys.ShiftLeft=true; boost.setPointerCapture(e.pointerId); });
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev => boost.addEventListener(ev, () => keys.ShiftLeft=false));
   document.getElementById('mobileInteract').addEventListener('click', () => tapKey('KeyE'));
-  document.getElementById('mobileRadar').addEventListener('click', () => tapKey('KeyR'));
+  const mobileRadarButton = document.getElementById('mobileRadar');
+  // No celular, aciona o radar diretamente: não depende de evento de teclado sintético.
+  mobileRadarButton.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (game.started) toggleRadar();
+  });
   document.getElementById('mobileMenu').addEventListener('click', () => tapKey('KeyM'));
   document.getElementById('mobileHeal').addEventListener('pointerdown', e => { e.preventDefault(); healPlayer(); });
   const fire=document.getElementById('mobileFire');
