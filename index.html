@@ -2022,7 +2022,7 @@ function update(dt) {
         const en = enemies[i];
         if (en.asteroidHitCooldown > 0) en.asteroidHitCooldown -= dt;
         if (en.hp <= 0) {
-            if (en.type !== 'BOSS') enemyRespawnTimers.push(5);
+            if (en.type !== 'BOSS' && en.type !== 'FINAL_BOSS') enemyRespawnTimers.push(5);
             enemies.splice(i, 1);
             continue;
         }
@@ -2032,9 +2032,10 @@ function update(dt) {
         const dist = Math.hypot(dx, dy);
         en.angle = Math.atan2(dy, dx);
 
-        const aggroRange = en.type === 'BOSS' ? 680 : 520;
+        const isBossEnemy = en.type === 'BOSS' || en.type === 'FINAL_BOSS';
+        const aggroRange = en.type === 'FINAL_BOSS' ? 1500 : (isBossEnemy ? 680 : 520);
         if (dist < aggroRange) {
-            const stopDist = en.type === 'ALIEN_BEAST' ? 35 : 190;
+            const stopDist = en.type === 'ALIEN_BEAST' ? 35 : (en.type === 'FINAL_BOSS' ? 330 : 190);
             if (dist > stopDist) {
                 en.x += Math.cos(en.angle) * en.speed * dt;
                 en.y += Math.sin(en.angle) * en.speed * dt;
@@ -2048,8 +2049,8 @@ function update(dt) {
             // Disparo inimigo
             en.fireTimer -= dt;
             if (en.fireTimer <= 0 && en.type !== 'ALIEN_BEAST') {
-                en.fireTimer = en.type === 'BOSS' ? 1.1 : 1.9;
-                const shots = en.type === 'BOSS' ? [-0.25, 0, 0.25] : [0];
+                en.fireTimer = en.type === 'FINAL_BOSS' ? 0.85 : (en.type === 'BOSS' ? 1.1 : 1.9);
+                const shots = en.type === 'FINAL_BOSS' ? [-0.55, -0.28, 0, 0.28, 0.55] : (en.type === 'BOSS' ? [-0.25, 0, 0.25] : [0]);
                 shots.forEach(offset => {
                     const a = en.angle + offset;
                     bullets.push({
@@ -2057,7 +2058,7 @@ function update(dt) {
                         y: en.y + Math.sin(a) * en.radius,
                         vx: Math.cos(a) * 340,
                         vy: Math.sin(a) * 340,
-                        radius: en.type === 'BOSS' ? 8 : 5,
+                        radius: isBossEnemy ? 9 : 5,
                         damage: en.damage,
                         color: en.color,
                         fromPlayer: false,
@@ -2265,19 +2266,25 @@ function draw() {
 
 // Mostra uma seta apontando para o planeta desbloqueado mais próximo.
 function drawNextPlanetArrow() {
+    const finalUnlocked = allHostileBossesDefeated() && !finalBossDefeated;
     const available = PLANETS_DATA.filter(p => player.level >= p.requiredLevel && !p.cleared);
-    if (!available.length) return;
-
-    const target = available
-        .filter(p => !game.currentPlanet || p.id !== game.currentPlanet.id)
-        .sort((a, b) =>
-            Math.hypot(a.x - player.x, a.y - player.y) -
-            Math.hypot(b.x - player.x, b.y - player.y)
-        )[0];
-    if (!target) return;
-
-    const dx = target.x - player.x;
-    const dy = target.y - player.y;
+    let target, targetX, targetY, targetName, targetLevel;
+    if (finalUnlocked) {
+        target = { x: ASTEROID_FIELD.x, y: ASTEROID_FIELD.y, name: 'CAMPO DE ASTEROIDES • CHEFE FINAL', requiredLevel: player.level };
+        targetX = target.x; targetY = target.y; targetName = target.name; targetLevel = target.requiredLevel;
+    } else {
+        if (!available.length) return;
+        target = available
+            .filter(p => !game.currentPlanet || p.id !== game.currentPlanet.id)
+            .sort((a, b) =>
+                Math.hypot(a.x - player.x, a.y - player.y) -
+                Math.hypot(b.x - player.x, b.y - player.y)
+            )[0];
+        if (!target) return;
+        targetX = target.x; targetY = target.y; targetName = target.name; targetLevel = target.requiredLevel;
+    }
+    const dx = targetX - player.x;
+    const dy = targetY - player.y;
     const angle = Math.atan2(dy, dx);
     const distance = Math.hypot(dx, dy);
     const edge = Math.min(width, height) * 0.34;
@@ -2308,10 +2315,10 @@ function drawNextPlanetArrow() {
     ctx.fillStyle = '#00f3ff';
     ctx.shadowColor = '#000000';
     ctx.shadowBlur = 5;
-    ctx.fillText('PRÓXIMO MUNDO: ' + target.name, ax, ay + 27);
+    ctx.fillText(finalUnlocked ? 'CHEFE FINAL: ' + targetName : 'PRÓXIMO MUNDO: ' + targetName, ax, ay + 27);
     ctx.font = '11px Arial';
     ctx.fillStyle = '#ffffff';
-    ctx.fillText('NÍVEL ' + target.requiredLevel + ' • ' + Math.round(distance) + ' m', ax, ay + 42);
+    ctx.fillText((finalUnlocked ? 'CAMPO DE ASTEROIDES' : 'NÍVEL ' + targetLevel) + ' • ' + Math.round(distance) + ' m', ax, ay + 42);
     ctx.restore();
 }
 
@@ -2437,6 +2444,21 @@ function drawPlanets() {
 }
 
 function drawAsteroids() {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(56,189,248,.42)';
+    ctx.lineWidth = 5;
+    ctx.setLineDash([24, 18]);
+    ctx.beginPath();
+    ctx.arc(ASTEROID_FIELD.x, ASTEROID_FIELD.y, ASTEROID_FIELD.radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = 'bold 24px Orbitron';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#7dd3fc';
+    ctx.shadowColor = '#0ea5e9';
+    ctx.shadowBlur = 16;
+    ctx.fillText('CAMPO DE ASTEROIDES', ASTEROID_FIELD.x, ASTEROID_FIELD.y - ASTEROID_FIELD.radius - 35);
+    ctx.restore();
     asteroids.forEach(ast => {
         ctx.save();
         ctx.translate(ast.x, ast.y);
@@ -2785,10 +2807,10 @@ function drawEnemies() {
         const barW = en.radius * 2;
         ctx.fillStyle = 'rgba(0,0,0,0.7)';
         ctx.fillRect(-barW / 2, -en.radius - 14, barW, 5);
-        ctx.fillStyle = en.type === 'BOSS' ? '#f43f5e' : '#fb923c';
+        ctx.fillStyle = en.type === 'FINAL_BOSS' ? '#c084fc' : (en.type === 'BOSS' ? '#f43f5e' : '#fb923c');
         ctx.fillRect(-barW / 2, -en.radius - 14, barW * hpRatio, 5);
 
-        if (en.type === 'BOSS') {
+        if (en.type === 'BOSS' || en.type === 'FINAL_BOSS') {
             ctx.fillStyle = '#ffffff';
             ctx.font = 'bold 12px Orbitron';
             ctx.textAlign = 'center';
@@ -2798,7 +2820,7 @@ function drawEnemies() {
         ctx.rotate(en.angle);
         ctx.fillStyle = en.color;
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = en.type === 'BOSS' ? 3 : 1.5;
+        ctx.lineWidth = (en.type === 'BOSS' || en.type === 'FINAL_BOSS') ? 4 : 1.5;
 
         if (game.mode === 'SPACE') {
             // Nave Pirata / Cruzador
@@ -2813,7 +2835,7 @@ function drawEnemies() {
         } else {
             // Criatura / Chefe Planetário
             ctx.beginPath();
-            const spikes = en.type === 'BOSS' ? 12 : 6;
+            const spikes = (en.type === 'BOSS' || en.type === 'FINAL_BOSS') ? 16 : 6;
             for (let i = 0; i < spikes * 2; i++) {
                 const r = i % 2 === 0 ? en.radius : en.radius * 0.68;
                 const a = (i / (spikes * 2)) * Math.PI * 2;
