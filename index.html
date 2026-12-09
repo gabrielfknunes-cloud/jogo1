@@ -140,8 +140,6 @@
   }
   #minimapCanvas { width: 82px !important; height: 82px !important; }
   #radarPanel.radar-expanded #minimapCanvas { width: 220px !important; height: 220px !important; }
-  #radarZoomControls { display: flex !important; position: relative; z-index: 40; pointer-events: auto !important; }
-  #radarZoomControls button { min-width: 42px; min-height: 38px; font-size: 20px; touch-action: manipulation; pointer-events: auto !important; }
   #radarLabel { font-size: 7px !important; }
   #gameHUD > div:last-child { display: none !important; }
   #interactionPrompt { margin-bottom: 112px !important; font-size: 10px !important; padding: 7px 9px !important; }
@@ -438,11 +436,6 @@
             <!-- Radar / Minimapa (Canto Superior Direito) -->
             <div id="radarPanel" class="glass-panel rounded-xl p-1.5 flex flex-col items-center transition-all duration-200">
                 <canvas id="minimapCanvas" width="130" height="130" class="rounded-lg bg-slate-950/90 border border-cyan-500/30"></canvas>
-                <div id="radarZoomControls" class="hidden items-center justify-center gap-2 mt-2">
-                    <button id="radarZoomOut" type="button" class="px-3 py-1 rounded bg-slate-800 border border-cyan-500/50 text-cyan-300 font-bold">−</button>
-                    <span id="radarZoomValue" class="text-[10px] text-cyan-300 min-w-12 text-center">ZOOM 1.0x</span>
-                    <button id="radarZoomIn" type="button" class="px-3 py-1 rounded bg-slate-800 border border-cyan-500/50 text-cyan-300 font-bold">+</button>
-                </div>
                 <span id="radarLabel" class="text-[10px] font-sci text-cyan-400 mt-1 tracking-wider">RADAR TÁTICO [R]</span>
             </div>
         </div>
@@ -2945,34 +2938,14 @@ function drawFloatingTexts() {
 }
 
 // --- RADAR / MINIMAPA TÁTICO ---
-let radarZoom = 1;
-function updateRadarZoom() {
-    document.getElementById('radarZoomValue').textContent = 'ZOOM ' + radarZoom.toFixed(1) + 'x';
-}
-function changeRadarZoom(amount) {
-    radarZoom = Math.max(1, Math.min(4, Math.round((radarZoom + amount) * 10) / 10));
-    updateRadarZoom();
-}
 function toggleRadar() {
     const expanded = miniCanvas.width !== 300;
     miniCanvas.width = expanded ? 300 : 130;
     miniCanvas.height = expanded ? 300 : 130;
     document.getElementById('radarPanel').classList.toggle('radar-expanded', expanded);
-    document.getElementById('radarZoomControls').classList.toggle('hidden', !expanded);
-    document.getElementById('radarZoomControls').classList.toggle('flex', expanded);
-    if (!expanded) radarZoom = 1;
-    updateRadarZoom();
     document.getElementById('radarLabel').textContent = expanded ? 'RADAR AMPLIADO [R]' : 'RADAR TÁTICO [R]';
 }
 document.getElementById('radarPanel').addEventListener('click', toggleRadar);
-document.getElementById('radarZoomIn').addEventListener('click', e => { e.stopPropagation(); changeRadarZoom(0.25); });
-document.getElementById('radarZoomOut').addEventListener('click', e => { e.stopPropagation(); changeRadarZoom(-0.25); });
-document.getElementById('radarZoomControls').addEventListener('click', e => e.stopPropagation());
-document.getElementById('radarPanel').addEventListener('wheel', e => {
-    if (miniCanvas.width !== 300) return;
-    e.preventDefault();
-    changeRadarZoom(e.deltaY < 0 ? 0.25 : -0.25);
-}, { passive: false });
 
 function drawMinimap() {
     const mw = miniCanvas.width;
@@ -2988,7 +2961,7 @@ function drawMinimap() {
         ...PLANETS_DATA.map(p => Math.max(Math.abs(p.x), Math.abs(p.y)) + p.radius)
     );
     const baseScale = game.mode === 'SPACE' ? (mw * 0.42) / radarWorldRadius : (mw / 2) / (game.planetWorldSize / 2);
-    const scale = baseScale * (mw >= 250 ? radarZoom : 1);
+    const scale = baseScale;
 
     // Grade circular do radar
     miniCtx.strokeStyle = 'rgba(0, 243, 255, 0.2)';
