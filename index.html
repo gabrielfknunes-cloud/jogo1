@@ -318,8 +318,8 @@
         <h2 class="font-sci text-xl sm:text-2xl font-black text-cyan-300 mb-2">XENO ODYSSEY</h2>
         <p class="text-xs sm:text-sm text-slate-300 mb-4">Entre na sua conta ou crie um novo explorador.</p>
         <div class="grid grid-cols-2 gap-2 mb-4">
-          <button id="accountLoginTab" type="button" class="rounded-lg border border-cyan-400 bg-cyan-950 py-2 text-cyan-200 font-sci text-xs font-bold">ENTRAR</button>
-          <button id="accountRegisterTab" type="button" class="rounded-lg border border-slate-600 bg-slate-900 py-2 text-slate-300 font-sci text-xs font-bold">NOVA CONTA</button>
+          <button id="accountLoginTab" type="button" onclick="setAccountMode('login'); return false;" class="rounded-lg border border-cyan-400 bg-cyan-950 py-2 text-cyan-200 font-sci text-xs font-bold">ENTRAR</button>
+          <button id="accountRegisterTab" type="button" onclick="setAccountMode('register'); return false;" class="rounded-lg border border-slate-600 bg-slate-900 py-2 text-slate-300 font-sci text-xs font-bold">NOVA CONTA</button>
         </div>
         <div id="registerNameWrap" class="hidden">
           <label for="accountUsername" class="block text-left text-xs font-bold text-cyan-200 mb-1">NOME DE USUÁRIO</label>
@@ -330,8 +330,8 @@
         <p id="accountModeText" class="text-xs text-slate-300 mb-3">Digite o e-mail cadastrado para entrar.</p>
         <p class="text-xs font-bold text-emerald-300 mb-2">ESCOLHA A VERSÃO</p>
         <div class="grid grid-cols-2 gap-3">
-          <button id="chooseMobile" type="button" class="btn-sci rounded-xl border border-cyan-400/60 bg-cyan-950/70 py-3 text-cyan-200 font-sci font-bold hover:bg-cyan-900">📱 MOBILE</button>
-          <button id="choosePC" type="button" class="btn-sci rounded-xl border border-emerald-400/60 bg-emerald-950/60 py-3 text-emerald-200 font-sci font-bold hover:bg-emerald-900">🖥️ PC</button>
+          <button id="chooseMobile" type="button" onclick="saveAccountAndEnter('mobile'); return false;" class="btn-sci rounded-xl border border-cyan-400/60 bg-cyan-950/70 py-3 text-cyan-200 font-sci font-bold hover:bg-cyan-900">📱 MOBILE</button>
+          <button id="choosePC" type="button" onclick="saveAccountAndEnter('pc'); return false;" class="btn-sci rounded-xl border border-emerald-400/60 bg-emerald-950/60 py-3 text-emerald-200 font-sci font-bold hover:bg-emerald-900">🖥️ PC</button>
         </div>
         <p id="accountNotice" class="text-[10px] text-slate-400 mt-4">Conta e campanha separadas por e-mail neste navegador. Para autenticação global e sincronização entre dispositivos, é necessário conectar um servidor de contas.</p>
         <p id="accountError" class="text-xs text-rose-300 mt-3" role="alert"></p>
@@ -3629,6 +3629,8 @@ function readLocalAccounts() {
 function setAccountMode(mode) {
     accountMode = mode;
     const registering = mode === 'register';
+    const errorMessage = document.getElementById('accountError');
+    if (errorMessage) errorMessage.textContent = '';
     document.getElementById('registerNameWrap').classList.toggle('hidden', !registering);
     document.getElementById('accountUsername').required = registering;
     document.getElementById('accountLoginTab').className = registering
