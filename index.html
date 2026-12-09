@@ -135,16 +135,17 @@
   #gameHUD > div:first-child > div:nth-child(2) > div:nth-child(2) { display: none !important; }
   #btnHeal { display: none !important; }
   #radarPanel {
-    position: absolute; top: 49px; right: 5px;
+    position: absolute; top: 49px; right: 5px; z-index: 70;
     padding: 3px !important; border-radius: 8px !important;
   }
   #minimapCanvas { width: 82px !important; height: 82px !important; }
+  #radarPanel.radar-expanded { z-index: 75; }
   #radarPanel.radar-expanded #minimapCanvas { width: 220px !important; height: 220px !important; }
   #radarLabel { font-size: 7px !important; }
   #gameHUD > div:last-child { display: none !important; }
   #interactionPrompt { margin-bottom: 112px !important; font-size: 10px !important; padding: 7px 9px !important; }
   #mobileControls {
-    display: block !important; position: fixed; inset: 0; z-index: 25;
+    display: block !important; position: fixed; inset: 0; z-index: 60;
     pointer-events: none; font-family: 'Orbitron', sans-serif;
   }
   .mobile-stick {
@@ -3709,21 +3710,6 @@ function setupMobileControls() {
   boost.addEventListener('pointerdown', e => { e.preventDefault(); keys.ShiftLeft=true; boost.setPointerCapture(e.pointerId); });
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev => boost.addEventListener(ev, () => keys.ShiftLeft=false));
   document.getElementById('mobileInteract').addEventListener('click', () => tapKey('KeyE'));
-  const mobileRadarButton = document.getElementById('mobileRadar');
-  // Touch explícito para funcionar de forma consistente no navegador do celular.
-  mobileRadarButton.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    e.stopPropagation();
-  }, { passive: false });
-  mobileRadarButton.addEventListener('pointerup', e => {
-    e.preventDefault();
-    e.stopPropagation();
-    toggleRadar();
-  }, { passive: false });
-  mobileRadarButton.addEventListener('click', e => {
-    e.preventDefault();
-    e.stopPropagation();
-  });
   document.getElementById('mobileMenu').addEventListener('click', () => tapKey('KeyM'));
   document.getElementById('mobileHeal').addEventListener('pointerdown', e => { e.preventDefault(); healPlayer(); });
   const fire=document.getElementById('mobileFire');
@@ -3746,6 +3732,19 @@ document.addEventListener('DOMContentLoaded', setupMobileControls);
   <button id="mobileMenu" class="mobile-action">MENU</button>
   <button id="mobileHeal" class="mobile-action">CURA</button>
 </div>
+<script>
+  // Listener instalado depois do HTML do botão existir. Usa pointerdown para toque direto.
+  (() => {
+    const radarButton = document.getElementById('mobileRadar');
+    if (!radarButton || radarButton.dataset.radarBound === '1') return;
+    radarButton.dataset.radarBound = '1';
+    radarButton.addEventListener('pointerdown', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      toggleRadar();
+    }, { passive: false });
+  })();
+</script>
 
 </body>
 </html>
