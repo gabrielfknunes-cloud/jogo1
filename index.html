@@ -3504,11 +3504,24 @@ document.getElementById('accountForm').addEventListener('submit', (event) => {
     event.preventDefault();
 });
 
-// Botões da Interface
-document.getElementById('accountLoginTab').addEventListener('click', () => setAccountMode('login'));
-document.getElementById('accountRegisterTab').addEventListener('click', () => setAccountMode('register'));
-document.getElementById('chooseMobile').addEventListener('click', () => saveAccountAndEnter('mobile'));
-document.getElementById('choosePC').addEventListener('click', () => saveAccountAndEnter('pc'));
+// Botões da conta: impede submissão acidental do formulário e executa a ação escolhida.
+document.getElementById('accountLoginTab').addEventListener('click', (event) => {
+    event.preventDefault();
+    setAccountMode('login');
+});
+document.getElementById('accountRegisterTab').addEventListener('click', (event) => {
+    event.preventDefault();
+    setAccountMode('register');
+    document.getElementById('accountUsername').focus();
+});
+document.getElementById('chooseMobile').addEventListener('click', (event) => {
+    event.preventDefault();
+    saveAccountAndEnter('mobile');
+});
+document.getElementById('choosePC').addEventListener('click', (event) => {
+    event.preventDefault();
+    saveAccountAndEnter('pc');
+});
 
 document.getElementById('btnStartGame').addEventListener('click', () => {
     sfx.init();
@@ -3630,48 +3643,75 @@ function setAccountMode(mode) {
     document.getElementById('accountError').textContent = '';
 }
 function saveAccountAndEnter(platform) {
-    const form = document.getElementById('accountForm');
     const emailInput = document.getElementById('accountEmail');
     const usernameInput = document.getElementById('accountUsername');
-    if (!emailInput.reportValidity()) return;
-    const email = emailInput.value.trim().toLowerCase();
-    const accounts = readLocalAccounts();
+    const error = document.getElementById('accountError');
+
+    // Remove espaços antes de validar; eles faziam o navegador bloquear o clique
+    // mesmo quando o endereço de e-mail estava correto.
+    emailInput.value = emailInput.value.trim();
+    const email = emailInput.value.toLowerCase();
+    if (!email || !emailInput.checkValidity()) {
+        error.textContent = 'Digite um e-mail válido para continuar.';
+        emailInput.focus();
+        return;
+    }
+
+    let accounts = readLocalAccounts();
+    if (!accounts || typeof accounts !== 'object' || Array.isArray(accounts)) accounts = {};
     let account;
+
     if (accountMode === 'register') {
         const username = usernameInput.value.trim();
-        if (!username) { usernameInput.reportValidity(); return; }
+        if (!username) {
+            error.textContent = 'Digite um nome de usuário para criar a conta.';
+            usernameInput.focus();
+            return;
+        }
         if (accounts[email]) {
-            document.getElementById('accountError').textContent = 'Este e-mail já possui uma conta. Use a opção ENTRAR.';
+            error.textContent = 'Este e-mail já possui uma conta. Clique em ENTRAR para acessar.';
+            setAccountMode('login');
             return;
         }
         account = { username, email };
         accounts[email] = account;
         try {
             localStorage.setItem('xenoOdysseyAccounts', JSON.stringify(accounts));
+            const savedAccounts = JSON.parse(localStorage.getItem('xenoOdysseyAccounts') || '{}');
+            if (!savedAccounts[email]) throw new Error('A conta não foi confirmada no armazenamento.');
         } catch (err) {
-            document.getElementById('accountError').textContent = 'Não foi possível salvar a conta neste navegador.';
+            error.textContent = 'Não foi possível salvar a conta neste navegador. Verifique o armazenamento do navegador.';
             return;
         }
     } else {
         account = accounts[email];
+        // Recupera uma conta antiga caso o perfil local ainda exista neste navegador.
         if (!account) {
-            document.getElementById('accountError').textContent = 'Conta não encontrada neste navegador. Escolha NOVA CONTA para cadastrar.';
+            try {
+                const oldProfile = JSON.parse(localStorage.getItem('xenoOdysseyProfile') || 'null');
+                if (oldProfile && String(oldProfile.email || '').trim().toLowerCase() === email) {
+                    account = { username: oldProfile.username || 'Explorador', email };
+                    accounts[email] = account;
+                    localStorage.setItem('xenoOdysseyAccounts', JSON.stringify(accounts));
+                }
+            } catch (err) {}
+        }
+        if (!account) {
+            error.textContent = 'Conta não encontrada neste navegador. Clique em NOVA CONTA para cadastrá-la.';
             return;
         }
     }
-    // Define a identidade ativa antes de consultar ou salvar qualquer campanha.
+
     activeAccountEmail = email;
     try { localStorage.setItem('xenoOdysseyProfile', JSON.stringify({ ...account, platform })); } catch (err) {}
     applySelectedPlatform(platform);
     document.getElementById('btnContinueSaved').classList.toggle('hidden', !hasSavedCampaign());
-    // Após validar a conta e a plataforma, exibe a tela inicial do jogo.
     document.getElementById('accountSetup').classList.add('hidden');
     document.getElementById('startScreen').classList.remove('hidden');
     document.body.classList.remove('game-active');
     document.getElementById('gameHUD').classList.add('hidden');
     document.getElementById('endModal').classList.add('hidden');
     game.started = false;
-    document.body.classList.remove('game-active');
     game.paused = false;
     Object.keys(keys).forEach(key => keys[key] = false);
     setupMobileControls();
