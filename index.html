@@ -1673,7 +1673,7 @@ function damageEnemy(en, dmg) {
         sfx.explosion();
         spawnParticles(en.x, en.y, en.color, 20, 180);
         game.kills++;
-        unlockIndexEntry(en.type === 'BOSS' ? 'boss' : 'enemy', en.name || en.type);
+        unlockIndexEntry((en.type === 'BOSS' || en.type === 'FINAL_BOSS') ? 'boss' : 'enemy', en.name || en.type);
         gainXP(en.xpReward);
 
         // Dropar créditos e cristais
