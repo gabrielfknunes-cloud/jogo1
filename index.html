@@ -921,6 +921,39 @@ let marketBuildings = [];
 let activeMarketFilter = 'GERAL';
 let landedShipPos = { x: 0, y: 0 };
 
+// Campo de asteroides e chefe final.
+const ASTEROID_FIELD = { x: 15500, y: -12500, radius: 2600 };
+let finalBossDefeated = false;
+let finalBossHp = 6000;
+function allHostileBossesDefeated() {
+    const hostileWorlds = PLANETS_DATA.filter(p =>
+        !p.market && !p.civilization && !p.marketOnly &&
+        p.hasEnemies !== false && p.hasBoss !== false && !!p.bossName
+    );
+    return hostileWorlds.length > 0 && hostileWorlds.every(p => p.cleared);
+}
+function spawnAsteroidInField() {
+    const angle = Math.random() * Math.PI * 2;
+    const distance = Math.random() * (ASTEROID_FIELD.radius - 180);
+    asteroids.push({
+        x: ASTEROID_FIELD.x + Math.cos(angle) * distance,
+        y: ASTEROID_FIELD.y + Math.sin(angle) * distance,
+        vx: (Math.random() - 0.5) * 25, vy: (Math.random() - 0.5) * 25,
+        radius: Math.random() * 26 + 22, hp: 55,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 1.2, field: true
+    });
+}
+function spawnFinalBossIfUnlocked() {
+    if (!allHostileBossesDefeated() || finalBossDefeated || enemies.some(e => e.type === 'FINAL_BOSS')) return;
+    enemies.push({
+        x: ASTEROID_FIELD.x, y: ASTEROID_FIELD.y, vx: 0, vy: 0, angle: 0,
+        radius: 112, hp: finalBossHp, maxHp: 6000, speed: 72, damage: 38,
+        fireTimer: 0.8, type: 'FINAL_BOSS', name: 'SOBERANO DO VAZIO',
+        color: '#c084fc', xpReward: 2500, creditReward: 1800
+    });
+}
+
 // Controles de Input
 const keys = {};
 // Vetor analógico contínuo exclusivo da versão mobile (movimento em 360 graus).
@@ -1255,6 +1288,9 @@ function populateSpace() {
         });
     }
 
+    // Região especial com grande concentração de asteroides.
+    for (let i = 0; i < 58; i++) spawnAsteroidInField();
+
     // Gerar Piratas Espaciais e Sentinelas
     for (let i = 0; i < 28; i++) {
         let ex, ey;
@@ -1283,6 +1319,7 @@ function populateSpace() {
             creditReward: isHeavy ? 35 : 15
         });
     }
+    spawnFinalBossIfUnlocked();
 }
 
 function enterPlanet(planet) {
@@ -1628,6 +1665,7 @@ function triggerExplosion(x, y, radius, damage, color) {
 
 function damageEnemy(en, dmg) {
     en.hp -= dmg;
+    if (en.type === 'FINAL_BOSS' && en.hp > 0) finalBossHp = en.hp;
     addFloatingText(en.x, en.y - en.radius, `-${dmg}`, '#ffaa00');
     spawnParticles(en.x, en.y, en.color, 5, 90);
 
@@ -1642,6 +1680,13 @@ function damageEnemy(en, dmg) {
         pickups.push({ x: en.x - 10, y: en.y, type: 'CREDIT', value: en.creditReward });
         if (Math.random() < 0.45 || en.type === 'BOSS') {
             pickups.push({ x: en.x + 12, y: en.y, type: 'CRYSTAL', value: en.type === 'BOSS' ? 3 : 1 });
+        }
+
+        // Derrotar o chefe final conclui a campanha.
+        if (en.type === 'FINAL_BOSS') {
+            finalBossHp = 0;
+            finalBossDefeated = true;
+            showToast('SOBERANO DO VAZIO DERROTADO! A galáxia foi libertada!', 'text-purple-300');
         }
 
         // Se derrotou o Chefe do planeta, dropar o Artefato!
@@ -1836,8 +1881,9 @@ function update(dt) {
                             sfx.explosion();
                             spawnParticles(ast.x, ast.y, '#cbd5e1', 15, 140);
                             pickups.push({ x: ast.x, y: ast.y, type: Math.random() < 0.4 ? 'CRYSTAL' : 'CREDIT', value: 12 });
+                            const wasFieldAsteroid = !!ast.field;
                             asteroids.splice(j, 1);
-                            asteroidRespawnTimers.push(5);
+                            asteroidRespawnTimers.push({ time: wasFieldAsteroid ? 3 : 5, field: wasFieldAsteroid });
                         }
                         hit = true;
                         break;
@@ -1943,12 +1989,22 @@ function update(dt) {
         }
     });
 
-    // Cada asteroide destruído retorna após 5 segundos.
+    // Asteroides do campo reaparecem em 3 segundos; os demais em 5.
     for (let i = asteroidRespawnTimers.length - 1; i >= 0; i--) {
-        asteroidRespawnTimers[i] -= dt;
-        if (asteroidRespawnTimers[i] <= 0 && game.mode === 'SPACE') {
-            spawnAsteroidNearPlayer();
-            asteroidRespawnTimers.splice(i, 1);
+        const timer = asteroidRespawnTimers[i];
+        if (typeof timer === 'number') {
+            asteroidRespawnTimers[i] -= dt;
+            if (asteroidRespawnTimers[i] <= 0 && game.mode === 'SPACE') {
+                spawnAsteroidNearPlayer();
+                asteroidRespawnTimers.splice(i, 1);
+            }
+        } else {
+            timer.time -= dt;
+            if (timer.time <= 0 && game.mode === 'SPACE') {
+                if (timer.field) spawnAsteroidInField();
+                else spawnAsteroidNearPlayer();
+                asteroidRespawnTimers.splice(i, 1);
+            }
         }
     }
 
@@ -3066,6 +3122,8 @@ function saveCampaign() {
                 currentPlanetId: game.currentPlanet ? game.currentPlanet.id : null,
                 camera: JSON.parse(JSON.stringify(game.camera)),
                 kills: game.kills,
+                finalBossDefeated,
+                finalBossHp,
                 worldRadius: game.worldRadius,
                 planetWorldSize: game.planetWorldSize
             },
@@ -3129,6 +3187,8 @@ function loadSavedCampaign() {
         game.camera.x = Number.isFinite(game.camera.x) ? game.camera.x : player.x;
         game.camera.y = Number.isFinite(game.camera.y) ? game.camera.y : player.y;
         game.kills = data.game.kills || 0;
+        finalBossDefeated = !!data.game.finalBossDefeated;
+        finalBossHp = Number.isFinite(data.game.finalBossHp) ? data.game.finalBossHp : 6000;
         game.worldRadius = data.game.worldRadius || game.worldRadius;
         game.planetWorldSize = data.game.planetWorldSize || game.planetWorldSize;
         enemies = data.enemies || [];
