@@ -139,7 +139,9 @@
     padding: 3px !important; border-radius: 8px !important;
   }
   #minimapCanvas { width: 82px !important; height: 82px !important; }
-  #radarPanel.radar-expanded #minimapCanvas { width: 145px !important; height: 145px !important; }
+  #radarPanel.radar-expanded #minimapCanvas { width: 220px !important; height: 220px !important; }
+  #radarZoomControls { display: flex !important; position: relative; z-index: 40; pointer-events: auto !important; }
+  #radarZoomControls button { min-width: 42px; min-height: 38px; font-size: 20px; touch-action: manipulation; pointer-events: auto !important; }
   #radarLabel { font-size: 7px !important; }
   #gameHUD > div:last-child { display: none !important; }
   #interactionPrompt { margin-bottom: 112px !important; font-size: 10px !important; padding: 7px 9px !important; }
@@ -3735,11 +3737,19 @@ function setupMobileControls() {
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev => boost.addEventListener(ev, () => keys.ShiftLeft=false));
   document.getElementById('mobileInteract').addEventListener('click', () => tapKey('KeyE'));
   const mobileRadarButton = document.getElementById('mobileRadar');
-  // No celular, aciona o radar diretamente: não depende de evento de teclado sintético.
+  // Touch explícito para funcionar de forma consistente no navegador do celular.
+  mobileRadarButton.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    e.stopPropagation();
+  }, { passive: false });
+  mobileRadarButton.addEventListener('pointerup', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleRadar();
+  }, { passive: false });
   mobileRadarButton.addEventListener('click', e => {
     e.preventDefault();
     e.stopPropagation();
-    if (game.started) toggleRadar();
   });
   document.getElementById('mobileMenu').addEventListener('click', () => tapKey('KeyM'));
   document.getElementById('mobileHeal').addEventListener('pointerdown', e => { e.preventDefault(); healPlayer(); });
