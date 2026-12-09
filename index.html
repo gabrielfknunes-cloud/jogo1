@@ -1687,6 +1687,7 @@ function damageEnemy(en, dmg) {
             finalBossHp = 0;
             finalBossDefeated = true;
             showToast('SOBERANO DO VAZIO DERROTADO! A galáxia foi libertada!', 'text-purple-300');
+            setTimeout(() => endGame(true), 1200);
         }
 
         // Se derrotou o Chefe do planeta, dropar o Artefato!
@@ -1971,6 +1972,18 @@ function update(dt) {
 
     // --- ATUALIZAR ASTEROIDES E REAPARECIMENTO ---
     asteroids.forEach(ast => {
+        if (ast.field) {
+            ast.teleportTimer = (ast.teleportTimer ?? (2 + Math.random() * 3)) - dt;
+            if (ast.teleportTimer <= 0) {
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * (ASTEROID_FIELD.radius - 180);
+                ast.x = ASTEROID_FIELD.x + Math.cos(angle) * distance;
+                ast.y = ASTEROID_FIELD.y + Math.sin(angle) * distance;
+                ast.vx = (Math.random() - 0.5) * 25;
+                ast.vy = (Math.random() - 0.5) * 25;
+                ast.teleportTimer = 2 + Math.random() * 5;
+            }
+        }
         ast.x += ast.vx * dt;
         ast.y += ast.vy * dt;
         ast.rot += ast.rotSpeed * dt;
@@ -1985,7 +1998,7 @@ function update(dt) {
             const ny = dy / dist;
             player.x = ast.x + nx * minDist;
             player.y = ast.y + ny * minDist;
-            damagePlayer(18);
+            damagePlayer(ast.field ? 5 : 18);
         }
     });
 
@@ -2158,7 +2171,7 @@ function update(dt) {
                 addFloatingText(player.x, player.y - 30, `ARTEFATO: ${p.name}!`, '#c084fc');
                 showToast(`🔮 Artefato "${p.name}" recuperado! (${player.artifacts}/4)`, 'text-purple-300');
                 if (player.artifacts >= 4) {
-                    setTimeout(() => endGame(true), 1200);
+                    showToast('Todos os artefatos coletados! Derrote todos os chefes, incluindo o Soberano do Vazio, para concluir a campanha.', 'text-purple-300');
                 }
             }
             pickups.splice(i, 1);
@@ -2925,6 +2938,15 @@ function drawFloatingTexts() {
 }
 
 // --- RADAR / MINIMAPA TÁTICO ---
+function toggleRadar() {
+    const expanded = miniCanvas.width !== 300;
+    miniCanvas.width = expanded ? 300 : 130;
+    miniCanvas.height = expanded ? 300 : 130;
+    document.getElementById('radarPanel').classList.toggle('radar-expanded', expanded);
+    document.getElementById('radarLabel').textContent = expanded ? 'RADAR AMPLIADO [R]' : 'RADAR TÁTICO [R]';
+}
+document.getElementById('radarPanel').addEventListener('click', toggleRadar);
+
 function drawMinimap() {
     const mw = miniCanvas.width;
     const mh = miniCanvas.height;
@@ -2944,21 +2966,43 @@ function drawMinimap() {
     if (game.mode === 'SPACE') {
         // Desenhar planetas no radar
         PLANETS_DATA.forEach(p => {
+            const px = cx + (p.x - player.x) * scale;
+            const py = cy + (p.y - player.y) * scale;
             miniCtx.fillStyle = p.colorMain;
             miniCtx.beginPath();
-            miniCtx.arc(cx + p.x * scale, cy + p.y * scale, 5, 0, Math.PI * 2);
+            miniCtx.arc(px, py, 5, 0, Math.PI * 2);
             miniCtx.fill();
+            miniCtx.font = mw >= 250 ? 'bold 10px Arial' : 'bold 7px Arial';
+            miniCtx.textAlign = 'center';
+            miniCtx.lineWidth = 2.5;
+            miniCtx.strokeStyle = 'rgba(2,6,23,.95)';
+            miniCtx.strokeText(p.name, px, py - 9);
+            miniCtx.fillStyle = '#ffffff';
+            miniCtx.fillText(p.name, px, py - 9);
         });
+        const fieldX = cx + (ASTEROID_FIELD.x - player.x) * scale;
+        const fieldY = cy + (ASTEROID_FIELD.y - player.y) * scale;
+        miniCtx.fillStyle = '#a78bfa';
+        miniCtx.beginPath();
+        miniCtx.arc(fieldX, fieldY, 6, 0, Math.PI * 2);
+        miniCtx.fill();
+        miniCtx.font = mw >= 250 ? 'bold 10px Arial' : 'bold 7px Arial';
+        miniCtx.textAlign = 'center';
+        miniCtx.lineWidth = 2.5;
+        miniCtx.strokeStyle = 'rgba(2,6,23,.95)';
+        miniCtx.strokeText('CAMPO DE ASTEROIDES', fieldX, fieldY - 10);
+        miniCtx.fillStyle = '#ddd6fe';
+        miniCtx.fillText('CAMPO DE ASTEROIDES', fieldX, fieldY - 10);
     } else {
         // Nave estacionada
         miniCtx.fillStyle = '#00f3ff';
-        miniCtx.fillRect(cx + landedShipPos.x * scale - 3, cy + landedShipPos.y * scale - 3, 6, 6);
+        miniCtx.fillRect(cx + (landedShipPos.x - player.x) * scale - 3, cy + (landedShipPos.y - player.y) * scale - 3, 6, 6);
     }
     // Inimigos no radar
     enemies.forEach(en => {
-        miniCtx.fillStyle = en.type === 'BOSS' ? '#f43f5e' : '#fb923c';
+        miniCtx.fillStyle = (en.type === 'BOSS' || en.type === 'FINAL_BOSS') ? '#c084fc' : '#fb923c';
         miniCtx.beginPath();
-        miniCtx.arc(cx + en.x * scale, cy + en.y * scale, en.type === 'BOSS' ? 4 : 2, 0, Math.PI * 2);
+        miniCtx.arc(cx + (en.x - player.x) * scale, cy + (en.y - player.y) * scale, (en.type === 'BOSS' || en.type === 'FINAL_BOSS') ? 5 : 2, 0, Math.PI * 2);
         miniCtx.fill();
     });
 
@@ -3037,7 +3081,7 @@ function endGame(victory) {
     document.getElementById('endTitle').textContent = victory ? 'ODISSEIA CONCLUÍDA!' : 'NAVE / TRAJE DESTRUÍDO';
     document.getElementById('endTitle').className = `text-2xl sm:text-3xl font-sci font-black mb-2 ${victory ? 'text-emerald-400' : 'text-rose-500'}`;
     document.getElementById('endDesc').textContent = victory
-        ? 'Parabéns! Zyx recuperou todos os 4 Artefatos Antigos e garantiu a paz intergaláctica!'
+        ? 'Parabéns! Você derrotou todos os chefes da galáxia e venceu o Soberano do Vazio no Campo de Asteroides!'
         : 'As forças hostis da galáxia superaram suas defesas. Tente novamente e aprimore seu equipamento!';
 
     document.getElementById('statLevel').textContent = player.level;
@@ -3289,14 +3333,8 @@ window.addEventListener('keydown', e => {
         return;
     }
 
-    // Ampliar / reduzir radar [R]
-    if (e.code === 'KeyR' && !e.repeat) {
-        const radarExpanded = miniCanvas.width === 300;
-        miniCanvas.width = radarExpanded ? 130 : 300;
-        miniCanvas.height = radarExpanded ? 130 : 300;
-        document.getElementById('radarPanel').classList.toggle('radar-expanded', !radarExpanded);
-        document.getElementById('radarLabel').textContent = radarExpanded ? 'RADAR TÁTICO [R]' : 'RADAR AMPLIADO [R]';
-    }
+    // Ampliar / reduzir radar [R].
+    if (e.code === 'KeyR' && !e.repeat) toggleRadar();
 
     // Menu da campanha [M]
     if (e.code === 'KeyM' && !e.repeat) {
