@@ -2954,7 +2954,13 @@ function drawMinimap() {
 
     const cx = mw / 2;
     const cy = mh / 2;
-    const scale = game.mode === 'SPACE' ? (mw / 2) / game.worldRadius : (mw / 2) / (game.planetWorldSize / 2);
+    const radarWorldRadius = Math.max(
+        game.worldRadius,
+        Math.abs(ASTEROID_FIELD.x) + ASTEROID_FIELD.radius,
+        Math.abs(ASTEROID_FIELD.y) + ASTEROID_FIELD.radius,
+        ...PLANETS_DATA.map(p => Math.max(Math.abs(p.x), Math.abs(p.y)) + p.radius)
+    );
+    const scale = game.mode === 'SPACE' ? (mw * 0.42) / radarWorldRadius : (mw / 2) / (game.planetWorldSize / 2);
 
     // Grade circular do radar
     miniCtx.strokeStyle = 'rgba(0, 243, 255, 0.2)';
@@ -2966,8 +2972,8 @@ function drawMinimap() {
     if (game.mode === 'SPACE') {
         // Desenhar planetas no radar
         PLANETS_DATA.forEach(p => {
-            const px = cx + (p.x - player.x) * scale;
-            const py = cy + (p.y - player.y) * scale;
+            const px = cx + p.x * scale;
+            const py = cy + p.y * scale;
             miniCtx.fillStyle = p.colorMain;
             miniCtx.beginPath();
             miniCtx.arc(px, py, 5, 0, Math.PI * 2);
@@ -2980,8 +2986,8 @@ function drawMinimap() {
             miniCtx.fillStyle = '#ffffff';
             miniCtx.fillText(p.name, px, py - 9);
         });
-        const fieldX = cx + (ASTEROID_FIELD.x - player.x) * scale;
-        const fieldY = cy + (ASTEROID_FIELD.y - player.y) * scale;
+        const fieldX = cx + ASTEROID_FIELD.x * scale;
+        const fieldY = cy + ASTEROID_FIELD.y * scale;
         miniCtx.fillStyle = '#a78bfa';
         miniCtx.beginPath();
         miniCtx.arc(fieldX, fieldY, 6, 0, Math.PI * 2);
@@ -2996,13 +3002,13 @@ function drawMinimap() {
     } else {
         // Nave estacionada
         miniCtx.fillStyle = '#00f3ff';
-        miniCtx.fillRect(cx + (landedShipPos.x - player.x) * scale - 3, cy + (landedShipPos.y - player.y) * scale - 3, 6, 6);
+        miniCtx.fillRect(cx + landedShipPos.x * scale - 3, cy + landedShipPos.y * scale - 3, 6, 6);
     }
     // Inimigos no radar
     enemies.forEach(en => {
         miniCtx.fillStyle = (en.type === 'BOSS' || en.type === 'FINAL_BOSS') ? '#c084fc' : '#fb923c';
         miniCtx.beginPath();
-        miniCtx.arc(cx + (en.x - player.x) * scale, cy + (en.y - player.y) * scale, (en.type === 'BOSS' || en.type === 'FINAL_BOSS') ? 5 : 2, 0, Math.PI * 2);
+        miniCtx.arc(cx + en.x * scale, cy + en.y * scale, (en.type === 'BOSS' || en.type === 'FINAL_BOSS') ? 5 : 2, 0, Math.PI * 2);
         miniCtx.fill();
     });
 
