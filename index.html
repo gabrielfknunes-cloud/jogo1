@@ -222,7 +222,7 @@
 .inventory-avatar{font-size:112px;filter:drop-shadow(0 0 18px #00cfff88);display:flex;flex-direction:column;align-items:center}
 .inventory-avatar small,.inventory-slot small{font:700 8px 'Orbitron',sans-serif;color:#9edfff;letter-spacing:.5px}
 .inventory-slot{position:absolute;width:76px;height:72px;border:2px solid #168dc7;border-radius:12px;background:#061a37eF;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#55eaff;font-size:25px;box-shadow:0 0 12px #00cfff33}
-.slot-helmet{top:12px;left:8px}.slot-chest{top:12px;right:8px}.slot-weapon{top:42%;left:8px}.slot-boots{top:42%;right:8px}.slot-artifact{bottom:12px;right:8px}
+.slot-armor{top:12px;right:8px}.slot-weapon{top:42%;left:8px}.slot-artifact{bottom:12px;right:8px}
 .inventory-equip-summary{font-size:10px;line-height:1.8;color:#b9d8f5;padding:8px 3px}
 .inventory-detail-name{font:900 20px 'Orbitron',sans-serif;color:#40edff;margin:10px 0 4px;overflow-wrap:anywhere}
 .inventory-detail-type{color:#a9c6e8;font-size:12px;margin-bottom:10px}
@@ -624,11 +624,29 @@
       <section class="inventory-center">
         <div class="inventory-section-title">CONFIGURAÇÃO DO EXPLORADOR</div>
         <div class="inventory-avatar-stage">
-          <div class="inventory-slot slot-helmet" id="inventoryHelmet">◉<small>CAPACETE</small></div>
-          <div class="inventory-slot slot-chest" id="inventoryChest">⬡<small>PEITORAL</small></div>
-          <div class="inventory-avatar">👨‍🚀<small>EXPLORADOR</small></div>
+          <div class="inventory-slot slot-armor" id="inventoryArmor">🛡️<small>ARMADURA</small></div>
+          <div class="inventory-avatar" aria-label="Zyx, o alienígena explorador">
+            <svg viewBox="0 0 180 260" role="img" aria-label="Alienígena verde Zyx com traje espacial" style="width:100%;height:100%;max-height:275px;overflow:visible;filter:drop-shadow(0 0 15px #00eaff66)">
+              <defs><linearGradient id="zyxSuit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#475569"/><stop offset="1" stop-color="#0b1730"/></linearGradient><radialGradient id="zyxSkin"><stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#059669"/></radialGradient></defs>
+              <ellipse cx="90" cy="246" rx="55" ry="8" fill="#00dfff" opacity=".35"/>
+              <path d="M61 126 L43 174 L37 226 Q37 238 51 238 L68 238 L77 183 L83 144 M119 126 L137 174 L143 226 Q143 238 129 238 L112 238 L103 183 L97 144" fill="url(#zyxSuit)" stroke="#64748b" stroke-width="4"/>
+              <path d="M47 226 L69 226 L70 242 L40 242 Q32 239 37 231Z M111 226 L133 226 L143 231 Q148 240 138 242 L110 242Z" fill="#172554" stroke="#38bdf8" stroke-width="3"/>
+              <path d="M54 91 Q90 75 126 91 L139 158 Q90 180 41 158Z" fill="url(#zyxSuit)" stroke="#64748b" stroke-width="4"/>
+              <path d="M75 103 L90 118 L105 103 L111 153 L69 153Z" fill="#0f2748" stroke="#22d3ee" stroke-width="3"/>
+              <path d="M83 119 L97 119 L101 137 L79 137Z" fill="#06b6d4"/>
+              <path d="M48 101 L29 139 L36 166 L53 164 L65 127 M132 101 L151 139 L144 166 L127 164 L115 127" fill="url(#zyxSuit)" stroke="#64748b" stroke-width="4"/>
+              <path d="M29 157 L45 157 L49 177 L34 181 Q22 177 29 157 M135 157 L151 157 L155 177 Q145 185 131 177Z" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+              <path d="M63 30 Q90 4 117 30 L124 65 Q120 91 90 96 Q60 91 56 65Z" fill="url(#zyxSkin)" stroke="#6ee7b7" stroke-width="3"/>
+              <path d="M67 55 Q76 39 86 54 L84 70 Q75 80 67 66Z M93 54 Q104 39 113 55 L111 67 Q103 80 94 70Z" fill="#020617"/>
+              <ellipse cx="77" cy="61" rx="3" ry="5" fill="#00f3ff"/><ellipse cx="103" cy="61" rx="3" ry="5" fill="#00f3ff"/>
+              <path d="M81 82 Q90 87 99 82" fill="none" stroke="#064e3b" stroke-width="3" stroke-linecap="round"/>
+              <path d="M47 99 L57 88 L67 100 L58 113Z M123 100 L133 88 L143 99 L132 113Z" fill="#0e7490" stroke="#67e8f9" stroke-width="3"/>
+              <path d="M119 144 L151 139 L158 146 L129 158Z" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+              <path d="M148 139 L163 139 L163 151 L150 151Z" fill="#00eaff"/>
+            </svg>
+            <small>ZYX • ALIENÍGENA</small>
+          </div>
           <div class="inventory-slot slot-weapon" id="inventoryWeaponSlot">⌁<small>ARMA</small></div>
-          <div class="inventory-slot slot-boots" id="inventoryBoots">▰<small>BOTAS</small></div>
           <div class="inventory-slot slot-artifact" id="inventoryArtifactSlot">✧<small>ARTEFATO</small></div>
         </div>
         <div id="inventoryEquipmentSummary" class="inventory-equip-summary"></div>
@@ -3458,7 +3476,7 @@ function renderInventory(){
  const equippedArmor=player.equippedArmor?.name||'Nenhuma';
  document.getElementById('inventoryEquipmentSummary').textContent='ARMA: '+equippedWeapon+'\nARMADURA: '+equippedArmor;
  document.getElementById('inventoryWeaponSlot').firstChild.textContent=player.equippedWeaponItem?'🔫':'⌁';
- document.getElementById('inventoryChest').firstChild.textContent=player.equippedArmor?'🛡️':'⬡';
+ document.getElementById('inventoryArmor').firstChild.textContent=player.equippedArmor?'🛡️':'⬡';
  const selected=inventorySelection;
  const use=document.getElementById('btnInventoryUse'),drop=document.getElementById('btnInventoryDrop'),info=document.getElementById('btnInventoryInfo');
  if(!selected || !entries.some(e=>e.group===selected.group&&e.index===selected.index)){
