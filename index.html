@@ -198,6 +198,45 @@
   }
 }
 
+
+/* Inventário sci-fi */
+.inventory-shell{background:linear-gradient(135deg,#06132e 0%,#071b3d 55%,#040c20 100%);border:3px solid #245b9f;border-radius:24px;box-shadow:0 0 0 2px #07152d,0 0 30px #00cfff66,inset 0 0 35px #0879d522;color:#dbeafe}
+.inventory-topbar{border-bottom:2px solid #174b83;background:linear-gradient(90deg,#07152e,#0b2450)}
+.inventory-tab{flex:1;min-width:0;padding:13px 8px;border:2px solid #234d85;border-radius:13px 13px 5px 5px;color:#a9c7f5;font:800 12px 'Orbitron',sans-serif;background:#07152c;letter-spacing:.5px}
+.inventory-tab.active{border-color:#00eaff;color:#48f5ff;background:linear-gradient(135deg,#075078,#082a50);box-shadow:0 0 16px #00d9ff88}
+.inventory-close{width:44px;height:44px;border:2px solid #1abdf5;border-radius:12px;color:#4beaff;font-size:27px;font-weight:900;background:#07152c}
+.inventory-layout{display:grid;grid-template-columns:minmax(270px,1.12fr) minmax(260px,1fr) minmax(280px,.92fr);gap:12px;padding:12px;overflow-y:auto}
+.inventory-left,.inventory-center,.inventory-details{min-width:0;border:2px solid #174b83;border-radius:16px;background:linear-gradient(180deg,#06152e,#071b3b);padding:12px;box-shadow:inset 0 0 22px #087bd51c}
+.inventory-section-title{display:flex;justify-content:space-between;gap:8px;color:#44eaff;font:800 11px 'Orbitron',sans-serif;letter-spacing:.7px;padding:4px 2px 10px;border-bottom:1px solid #24538b;margin-bottom:10px}
+.inventory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.inventory-cell{aspect-ratio:1/1;min-width:0;border:2px solid #24558c;border-radius:10px;background:linear-gradient(145deg,#0b2850,#06142c);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#d9f7ff;position:relative;overflow:hidden}
+.inventory-cell.selected{border-color:#00efff;box-shadow:0 0 13px #00cfff99;background:#0a3b62}
+.inventory-cell.empty{opacity:.55;border-style:solid;background:#061329}
+.inventory-cell .inv-icon{font-size:clamp(20px,3vw,34px);line-height:1.1}
+.inventory-cell .inv-qty{position:absolute;right:5px;bottom:3px;font-size:12px;font-weight:900;color:white;text-shadow:0 1px 4px #000}
+.inventory-cell .inv-short{font-size:8px;max-width:95%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#b9e9ff;margin-top:3px}
+.inventory-capacity{display:flex;align-items:center;gap:12px;margin-top:12px;color:#53eaff;font-size:22px}
+.inventory-capacity-track{height:10px;flex:1;border:2px solid #315b8b;border-radius:10px;overflow:hidden;background:#061027}
+#inventoryCapacityBar{height:100%;width:0;background:linear-gradient(90deg,#00a9e9,#39ffe2);box-shadow:0 0 10px #00dfff}
+.inventory-avatar-stage{height:330px;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 70%,#0878c966,#06142b 65%);border:1px solid #174b83;border-radius:14px;overflow:hidden}
+.inventory-avatar{font-size:112px;filter:drop-shadow(0 0 18px #00cfff88);display:flex;flex-direction:column;align-items:center}
+.inventory-avatar small,.inventory-slot small{font:700 8px 'Orbitron',sans-serif;color:#9edfff;letter-spacing:.5px}
+.inventory-slot{position:absolute;width:76px;height:72px;border:2px solid #168dc7;border-radius:12px;background:#061a37eF;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#55eaff;font-size:25px;box-shadow:0 0 12px #00cfff33}
+.slot-helmet{top:12px;left:8px}.slot-chest{top:12px;right:8px}.slot-weapon{top:42%;left:8px}.slot-boots{top:42%;right:8px}.slot-artifact{bottom:12px;right:8px}
+.inventory-equip-summary{font-size:10px;line-height:1.8;color:#b9d8f5;padding:8px 3px}
+.inventory-detail-name{font:900 20px 'Orbitron',sans-serif;color:#40edff;margin:10px 0 4px;overflow-wrap:anywhere}
+.inventory-detail-type{color:#a9c6e8;font-size:12px;margin-bottom:10px}
+.inventory-detail-icon{height:150px;border:2px solid #24558c;border-radius:13px;background:radial-gradient(ellipse,#0c4c83,#06142b 70%);display:flex;align-items:center;justify-content:center;font-size:76px;color:#5ceeff;text-shadow:0 0 18px #00dfff;margin-bottom:12px}
+.inventory-detail-stats{font-size:13px;line-height:1.9;color:#d4e8ff;white-space:pre-line}
+.inventory-detail-description{font-size:12px;line-height:1.5;color:#b8cbe4;margin-top:10px;min-height:44px}
+.inventory-actions{display:grid;gap:8px;margin-top:12px}
+.inventory-equip-btn,.inventory-secondary{border:2px solid #168dc7;border-radius:10px;padding:11px 7px;color:#e3faff;background:linear-gradient(135deg,#07527b,#082b52);font:800 11px 'Orbitron',sans-serif}
+.inventory-equip-btn{border-color:#00eaff;box-shadow:0 0 12px #00cfff55}
+.inventory-equip-btn:disabled,.inventory-secondary:disabled{opacity:.35;cursor:not-allowed}
+.inventory-other-card{border:1px solid #1b5b91;border-radius:12px;background:#061936;padding:14px;margin-bottom:10px;color:#d8efff}
+@media(max-width:850px){.inventory-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.inventory-details{grid-column:1/-1}.inventory-avatar-stage{height:270px}.inventory-detail-icon{height:100px}}
+@media(max-width:560px){.inventory-shell{max-height:98dvh;border-radius:14px}.inventory-topbar{gap:4px;padding:6px}.inventory-tab{padding:10px 3px;font-size:9px}.inventory-tab span{display:block;font-size:8px}.inventory-close{width:34px;height:38px;font-size:21px}.inventory-layout{display:flex;flex-direction:column;padding:7px;gap:7px}.inventory-left{order:1}.inventory-center{order:2}.inventory-details{order:3}.inventory-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.inventory-cell{min-height:58px}.inventory-avatar-stage{height:220px}.inventory-avatar{font-size:78px}.inventory-slot{width:58px;height:54px;font-size:20px}.inventory-detail-icon{height:85px}}
+
 </style>
 </head>
 <body class="relative w-full h-full">
@@ -570,7 +609,49 @@
         Mensagem do sistema
     </div>
 
-<div id="inventoryModal" class="hidden fixed inset-0 z-[95] flex items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-md"><div class="glass-panel glow-cyan rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-4 sm:p-6"><div class="flex items-center justify-between mb-4"><div><h2 class="text-xl font-sci font-black text-cyan-300">INVENTÁRIO</h2><p class="text-xs text-slate-400">Selecione um item e pressione F para usar ou equipar.</p></div><button id="btnCloseInventory" class="px-3 py-2 rounded-lg bg-rose-500/20 text-rose-200 text-xs font-bold">FECHAR [I]</button></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4"><section class="rounded-xl border border-cyan-500/30 bg-slate-950/70 p-3"><h3 class="font-sci text-cyan-300 mb-2">ARMAS</h3><div id="inventoryWeapons" class="space-y-2 text-xs"></div></section><section class="rounded-xl border border-violet-500/30 bg-slate-950/70 p-3"><h3 class="font-sci text-violet-300 mb-2">ARTEFATOS</h3><div id="inventoryArtifacts" class="space-y-2 text-xs"></div></section><section class="rounded-xl border border-emerald-500/30 bg-slate-950/70 p-3"><h3 class="font-sci text-emerald-300 mb-2">ARMADURAS E POÇÕES</h3><div id="inventoryGear" class="space-y-2 text-xs"></div></section></div><div class="rounded-xl border border-cyan-500/30 bg-slate-900/80 p-3"><h3 class="font-sci text-cyan-300 mb-2">EQUIPAMENTO DO JOGADOR</h3><div id="inventoryEquipment" class="text-xs text-slate-200"></div><div id="inventorySelected" class="text-xs text-amber-300 mt-2">Nenhum item selecionado.</div><button id="btnInventoryUse" class="btn-sci mt-3 px-4 py-2 rounded-lg bg-cyan-700 text-white text-xs font-bold">USAR / EQUIPAR [F]</button></div></div></div>
+<div id="inventoryModal" class="hidden fixed inset-0 z-[95] items-center justify-center p-2 sm:p-4" style="background:rgba(1,5,18,.94);backdrop-filter:blur(10px)">
+  <div class="inventory-shell w-full max-w-7xl max-h-[96dvh] overflow-hidden flex flex-col">
+    <div class="inventory-topbar flex items-center gap-2 p-2 sm:px-4">
+      <button class="inventory-tab active" data-inv-tab="inventory">▣ <span>INVENTÁRIO</span></button>
+      <button class="inventory-tab" data-inv-tab="equipment">◈ <span>EQUIPAMENTO</span></button>
+      <button class="inventory-tab" data-inv-tab="crafting">⚒ <span>CRAFTING</span></button>
+      <button class="inventory-tab" data-inv-tab="missions">▥ <span>MISSÕES</span></button>
+      <button id="btnCloseInventory" class="inventory-close ml-auto" aria-label="Fechar inventário">✕</button>
+    </div>
+    <div id="inventoryMainView" class="inventory-layout flex-1 min-h-0">
+      <section class="inventory-left">
+        <div class="inventory-section-title"><span>ITENS ARMAZENADOS</span><span id="inventoryCount">0 / 48</span></div>
+        <div id="inventoryGrid" class="inventory-grid"></div>
+        <div class="inventory-capacity"><span>▣</span><div class="inventory-capacity-track"><div id="inventoryCapacityBar"></div></div></div>
+      </section>
+      <section class="inventory-center">
+        <div class="inventory-section-title">CONFIGURAÇÃO DO EXPLORADOR</div>
+        <div class="inventory-avatar-stage">
+          <div class="inventory-slot slot-helmet" id="inventoryHelmet">◉<small>CAPACETE</small></div>
+          <div class="inventory-slot slot-chest" id="inventoryChest">⬡<small>PEITORAL</small></div>
+          <div class="inventory-avatar">👨‍🚀<small>EXPLORADOR</small></div>
+          <div class="inventory-slot slot-weapon" id="inventoryWeaponSlot">⌁<small>ARMA</small></div>
+          <div class="inventory-slot slot-boots" id="inventoryBoots">▰<small>BOTAS</small></div>
+          <div class="inventory-slot slot-artifact" id="inventoryArtifactSlot">✧<small>ARTEFATO</small></div>
+        </div>
+        <div id="inventoryEquipmentSummary" class="inventory-equip-summary"></div>
+      </section>
+      <aside class="inventory-details">
+        <div class="inventory-section-title">DETALHES DO ITEM</div>
+        <div id="inventoryDetailName" class="inventory-detail-name">Selecione um item</div>
+        <div id="inventoryDetailType" class="inventory-detail-type">Nenhum item selecionado</div>
+        <div id="inventoryDetailIcon" class="inventory-detail-icon">▣</div>
+        <div id="inventoryDetailStats" class="inventory-detail-stats">Escolha um item no inventário para ver suas informações.</div>
+        <div id="inventoryDetailDescription" class="inventory-detail-description"></div>
+        <div class="inventory-actions">
+          <button id="btnInventoryUse" class="inventory-equip-btn" disabled>⇄　EQUIPAR / USAR</button>
+          <div class="grid grid-cols-2 gap-2"><button id="btnInventoryDrop" class="inventory-secondary" disabled>▤　SOLTAR</button><button id="btnInventoryInfo" class="inventory-secondary" disabled>⚙　DETALHES</button></div>
+        </div>
+      </aside>
+    </div>
+    <div id="inventoryOtherView" class="hidden flex-1 min-h-0 overflow-y-auto p-4 sm:p-6"></div>
+  </div>
+</div>
 
 <script>
 /**
@@ -3338,27 +3419,127 @@ function returnToStartScreen() {
 }
 
 
-// INVENTÁRIO: I abre/fecha; F equipa ou usa o item selecionado.
+// INVENTÁRIO: painel com seleção, equipamento, uso e descarte.
 let inventorySelection=null;
-function renderInventory(){
+let inventoryActiveTab='inventory';
+function getInventoryEntries(){
  player.inventory ||= {weapons:[],armors:[],potions:[]};
- const artifactItems=(player.relics||[]).map((name,i)=>({id:'relic-'+i,name,kind:'artifact'}));
- const groups=[['inventoryWeapons',player.inventory.weapons],['inventoryArtifacts',artifactItems],['inventoryGear',[...player.inventory.armors.map(x=>({...x,kind:'armor'})),...player.inventory.potions]]];
- groups.forEach(([id,items])=>{const el=document.getElementById(id);el.innerHTML='';if(!items.length){el.textContent='Nenhum item.';return;}items.forEach(item=>{const b=document.createElement('button');b.type='button';b.className='w-full text-left rounded-lg border border-slate-700 bg-slate-900 p-2';b.textContent=item.name+(inventorySelection===item?' ✓':'');b.onclick=()=>{inventorySelection=item;renderInventory();};el.appendChild(b);});});
- document.getElementById('inventoryEquipment').textContent='Armadura: '+(player.equippedArmor?.name||'Nenhuma')+' | Arma: '+(player.equippedWeaponItem?.name||'Padrão');
- document.getElementById('inventorySelected').textContent=inventorySelection?'Selecionado: '+inventorySelection.name:'Nenhum item selecionado.';
+ const entries=[];
+ player.inventory.weapons.forEach((item,index)=>entries.push({item,kind:'weapon',index,group:'weapons',icon:'🔫'}));
+ (player.relics||[]).forEach((name,index)=>entries.push({item:{id:'relic-'+index,name,desc:'Relíquia recuperada após derrotar um chefe.',kind:'artifact'},kind:'artifact',index,group:'relics',icon:'💠'}));
+ player.inventory.armors.forEach((item,index)=>entries.push({item,kind:'armor',index,group:'armors',icon:'🛡️'}));
+ player.inventory.potions.forEach((item,index)=>entries.push({item,kind:item.kind||'potion',index,group:'potions',icon:item.kind==='healPotion'?'🧰':item.kind==='powerPotion'?'⚡':'🧪'}));
+ return entries;
 }
-function toggleInventory(){const m=document.getElementById('inventoryModal');if(m.classList.contains('hidden')){renderInventory();m.classList.remove('hidden');game.paused=true;}else{m.classList.add('hidden');game.paused=false;}}
+function selectInventoryEntry(entry){
+ inventorySelection=entry;
+ renderInventory();
+}
+function renderInventory(){
+ const entries=getInventoryEntries(), grid=document.getElementById('inventoryGrid');
+ grid.innerHTML='';
+ for(let i=0;i<48;i++){
+  const entry=entries[i],cell=document.createElement('button');
+  cell.type='button';cell.className='inventory-cell '+(!entry?'empty':'')+(entry&&inventorySelection&&entry.group===inventorySelection.group&&entry.index===inventorySelection.index?' selected':'');
+  if(entry){
+   const icon=document.createElement('span');icon.className='inv-icon';icon.textContent=entry.icon;
+   const name=document.createElement('span');name.className='inv-short';name.textContent=entry.item.name||'Item';
+   cell.append(icon,name);
+   if(entry.item.quantity>1){const qty=document.createElement('span');qty.className='inv-qty';qty.textContent=entry.item.quantity;cell.append(qty);}
+   cell.title=entry.item.name||'Item';cell.addEventListener('click',()=>selectInventoryEntry(entry));
+  }
+  grid.appendChild(cell);
+ }
+ const count=entries.length;
+ document.getElementById('inventoryCount').textContent=count+' / 48';
+ document.getElementById('inventoryCapacityBar').style.width=Math.min(100,count/48*100)+'%';
+ const equippedWeapon=player.equippedWeaponItem?.name||'Arma padrão';
+ const equippedArmor=player.equippedArmor?.name||'Nenhuma';
+ document.getElementById('inventoryEquipmentSummary').textContent='ARMA: '+equippedWeapon+'\nARMADURA: '+equippedArmor;
+ document.getElementById('inventoryWeaponSlot').firstChild.textContent=player.equippedWeaponItem?'🔫':'⌁';
+ document.getElementById('inventoryChest').firstChild.textContent=player.equippedArmor?'🛡️':'⬡';
+ const selected=inventorySelection;
+ const use=document.getElementById('btnInventoryUse'),drop=document.getElementById('btnInventoryDrop'),info=document.getElementById('btnInventoryInfo');
+ if(!selected || !entries.some(e=>e.group===selected.group&&e.index===selected.index)){
+  inventorySelection=null;
+  document.getElementById('inventoryDetailName').textContent='Selecione um item';
+  document.getElementById('inventoryDetailType').textContent='Nenhum item selecionado';
+  document.getElementById('inventoryDetailIcon').textContent='▣';
+  document.getElementById('inventoryDetailStats').textContent='Escolha um item no inventário para ver suas informações.';
+  document.getElementById('inventoryDetailDescription').textContent='';
+  use.disabled=drop.disabled=info.disabled=true;
+  use.textContent='⇄　EQUIPAR / USAR';
+  return;
+ }
+ const item=selected.item;
+ document.getElementById('inventoryDetailName').textContent=item.name||'Item';
+ document.getElementById('inventoryDetailType').textContent=({weapon:'ARMA',armor:'ARMADURA',artifact:'ARTEFATO',healPotion:'POÇÃO DE CURA',powerPotion:'POÇÃO DE PODER',maxHpPotion:'POÇÃO VITAL',fireRatePotion:'POÇÃO DE VELOCIDADE'})[selected.kind]||'ITEM';
+ document.getElementById('inventoryDetailIcon').textContent=selected.icon;
+ document.getElementById('inventoryDetailStats').textContent=selected.kind==='weapon'?'Bônus de dano: '+(item.bonus||0)+'\nTipo: Equipamento':selected.kind==='armor'?'Bônus de proteção: '+(item.bonus||0)+'\nTipo: Equipamento':selected.kind==='artifact'?'Categoria: Relíquia\nValor de venda: 250 créditos':'Quantidade: 1\nTipo: Consumível';
+ document.getElementById('inventoryDetailDescription').textContent=item.desc||'Item coletado durante sua jornada.';
+ use.disabled=selected.kind==='artifact';
+ use.textContent=selected.kind==='weapon'||selected.kind==='armor'?'⇄　EQUIPAR':selected.kind==='artifact?'ARTEFATO DE COLEÇÃO':'⚙　USAR';
+ drop.disabled=selected.kind==='weapon'&&player.equippedWeaponItem===item||selected.kind==='armor'&&player.equippedArmor===item;
+ info.disabled=false;
+}
+function setInventoryTab(tab){
+ inventoryActiveTab=tab;
+ document.querySelectorAll('.inventory-tab').forEach(b=>b.classList.toggle('active',b.dataset.invTab===tab));
+ const main=document.getElementById('inventoryMainView'),other=document.getElementById('inventoryOtherView');
+ if(tab==='inventory'){main.classList.remove('hidden');other.classList.add('hidden');renderInventory();return;}
+ main.classList.add('hidden');other.classList.remove('hidden');other.innerHTML='';
+ const card=(title,body)=>{const el=document.createElement('div');el.className='inventory-other-card';const h=document.createElement('h3');h.className='font-bold text-cyan-300 mb-2';h.textContent=title;const p=document.createElement('p');p.className='text-sm text-slate-300';p.textContent=body;el.append(h,p);other.append(el);};
+ if(tab==='equipment'){
+  card('ARMA EQUIPADA',player.equippedWeaponItem?.name||'Arma padrão');
+  card('ARMADURA EQUIPADA',player.equippedArmor?.name||'Nenhuma armadura equipada');
+  card('BÔNUS DE EQUIPAMENTO','Dano adicional: '+(player.weaponBonus||0)+' • Proteção: '+(player.armorBonus||0));
+  card('TROCAR EQUIPAMENTO','Volte à aba INVENTÁRIO, selecione uma arma ou armadura e pressione EQUIPAR.');
+ }else if(tab==='crafting'){
+  card('BANCADA DE CRAFTING','O sistema de fabricação ainda não está disponível nesta versão do jogo.');
+  card('MATERIAIS','Os recursos coletados continuam disponíveis no HUD e nas lojas. Nenhum material será consumido nesta tela.');
+ }else{
+  card('MISSÕES DA JORNADA','As missões ainda não possuem um rastreador próprio nesta versão.');
+  card('OBJETIVO PRINCIPAL','Explore os planetas hostis, derrote seus chefes e avance até o Campo de Asteroides.');
+ }
+}
+function toggleInventory(){
+ const m=document.getElementById('inventoryModal');
+ if(m.classList.contains('hidden')){setInventoryTab('inventory');m.classList.remove('hidden');m.classList.add('flex');game.paused=true;}
+ else{m.classList.add('hidden');m.classList.remove('flex');game.paused=false;}
+}
 function useInventorySelection(){
- const item=inventorySelection;if(!item)return;player.inventory ||= {weapons:[],armors:[],potions:[]};
- if(item.kind==='weapon'){if(player.equippedWeaponItem)player.weaponBonus-=player.equippedWeaponItem.bonus||0;player.equippedWeaponItem=item;player.weaponBonus+=item.bonus||0;showToast(item.name+' equipada!','text-cyan-300');}
- else if(item.kind==='armor'){if(player.equippedArmor)player.armorBonus-=player.equippedArmor.bonus||0;player.equippedArmor=item;player.armorBonus+=item.bonus||0;showToast(item.name+' equipada!','text-emerald-300');}
- else if(item.kind==='artifact'){showToast(item.name+' é um artefato de coleção.','text-purple-300');return;}
- else {if(item.kind==='healPotion')player.hp=Math.min(player.maxHp,player.hp+55);if(item.kind==='powerPotion'){player.powerBuffTimer=45;player.powerBuffMultiplier=1.5;}if(item.kind==='maxHpPotion'){player.maxHp+=40;player.hp=Math.min(player.maxHp,player.hp+40);player.maxHpBuffTimer=60;player.maxHpBuffAmount=40;}if(item.kind==='fireRatePotion'){player.fireRateBuffTimer=45;player.fireRateMultiplier=1.7;}player.inventory.potions=player.inventory.potions.filter(x=>x!==item);showToast(item.name+' utilizado!','text-emerald-300');}
+ const entry=inventorySelection;if(!entry)return;
+ const item=entry.item;
+ if(entry.kind==='weapon'){
+  if(player.equippedWeaponItem)player.weaponBonus-=player.equippedWeaponItem.bonus||0;
+  player.equippedWeaponItem=item;player.weaponBonus=(player.weaponBonus||0)+(item.bonus||0);
+  showToast(item.name+' equipada!','text-cyan-300');
+ }else if(entry.kind==='armor'){
+  if(player.equippedArmor)player.armorBonus-=player.equippedArmor.bonus||0;
+  player.equippedArmor=item;player.armorBonus=(player.armorBonus||0)+(item.bonus||0);
+  showToast(item.name+' equipada!','text-emerald-300');
+ }else if(entry.kind==='artifact'){showToast(item.name+' é um artefato de coleção.','text-purple-300');return;}
+ else{
+  if(entry.kind==='healPotion')player.hp=Math.min(player.maxHp,player.hp+55);
+  if(entry.kind==='powerPotion'){player.powerBuffTimer=45;player.powerBuffMultiplier=1.5;}
+  if(entry.kind==='maxHpPotion){player.maxHp+=40;player.hp=Math.min(player.maxHp,player.hp+40);player.maxHpBuffTimer=60;player.maxHpBuffAmount=40;}
+  if(entry.kind==='fireRatePotion'){player.fireRateBuffTimer=45;player.fireRateMultiplier=1.7;}
+  player.inventory.potions.splice(entry.index,1);showToast(item.name+' utilizado!','text-emerald-300');
+ }
  inventorySelection=null;renderInventory();updateHUD();
 }
+function dropInventorySelection(){
+ const entry=inventorySelection;if(!entry)return;
+ if(entry.group==='relics'){player.relics.splice(entry.index,1);}
+ else{player.inventory[entry.group].splice(entry.index,1);}
+ inventorySelection=null;showToast('Item removido do inventário.','text-amber-300');renderInventory();
+}
+document.querySelectorAll('.inventory-tab').forEach(b=>b.addEventListener('click',()=>setInventoryTab(b.dataset.invTab)));
 document.getElementById('btnCloseInventory').addEventListener('click',toggleInventory);
 document.getElementById('btnInventoryUse').addEventListener('click',useInventorySelection);
+document.getElementById('btnInventoryDrop').addEventListener('click',dropInventorySelection);
+document.getElementById('btnInventoryInfo').addEventListener('click',()=>{if(inventorySelection)showToast(inventorySelection.item.name+' selecionado.','text-cyan-300');});
+
 
 // --- EVENTOS DE TECLADO, MOUSE E UI ---
 window.addEventListener('keydown', e => {
