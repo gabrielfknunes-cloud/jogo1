@@ -3482,7 +3482,7 @@ function renderInventory(){
  document.getElementById('inventoryDetailStats').textContent=selected.kind==='weapon'?'Bônus de dano: '+(item.bonus||0)+'\nTipo: Equipamento':selected.kind==='armor'?'Bônus de proteção: '+(item.bonus||0)+'\nTipo: Equipamento':selected.kind==='artifact'?'Categoria: Relíquia\nValor de venda: 250 créditos':'Quantidade: 1\nTipo: Consumível';
  document.getElementById('inventoryDetailDescription').textContent=item.desc||'Item coletado durante sua jornada.';
  use.disabled=selected.kind==='artifact';
- use.textContent=selected.kind==='weapon'||selected.kind==='armor'?'⇄　EQUIPAR':selected.kind==='artifact?'ARTEFATO DE COLEÇÃO':'⚙　USAR';
+ use.textContent=selected.kind==='weapon'||selected.kind==='armor'?'⇄　EQUIPAR':selected.kind==='artifact'?'ARTEFATO DE COLEÇÃO':'⚙　USAR';
  drop.disabled=selected.kind==='weapon'&&player.equippedWeaponItem===item||selected.kind==='armor'&&player.equippedArmor===item;
  info.disabled=false;
 }
