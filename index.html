@@ -983,7 +983,7 @@ const player = {
     credits: 60,
     crystals: 3,
     artifacts: 0,
-    relics: [], inventory: { weapons: [], armors: [], potions: [] }, equippedArmor: null, equippedWeaponItem: null,
+    relics: [], inventory: { weapons: [], armors: [], potions: [] }, purchasedUniqueItems: [], equippedArmor: null, equippedWeaponItem: null,
     codexUnlocked: {}, speedBonus: 0, maxHpBuffTimer: 0, maxHpBuffAmount: 0,
     fireRateBuffTimer: 0, fireRateMultiplier: 1,
     powerBuffTimer: 0,
@@ -1558,31 +1558,31 @@ function exitPlanetToSpace() {
 
 
 const MARKET_ITEMS = [
- {id:'weapon-pulse',category:'ARMAS',name:'Canhão de Pulso MK-II',desc:'Aumenta permanentemente o poder das armas.',price:180,kind:'weapon',bonus:0.25},
- {id:'weapon-nova',category:'ARMAS',name:'Emissor Nova',desc:'Módulo avançado de dano para o arsenal.',price:320,kind:'weapon',bonus:0.4},
- {id:'weapon-quantum',category:'ARMAS',name:'Ruptor Quântico',desc:'Tecnologia rara que fortalece os disparos.',price:520,kind:'weapon',bonus:0.65},
- {id:'ship-blue',category:'NAVES',name:'Pintura Azul Nebular',desc:'Visual azul brilhante para a Vanguard-X.',price:140,kind:'ship',color:'#2563eb'},
- {id:'ship-gold',category:'NAVES',name:'Pintura Dourada Solar',desc:'Acabamento dourado para sua nave.',price:280,kind:'ship',color:'#f59e0b'},
- {id:'ship-red',category:'NAVES',name:'Pintura Rubi de Combate',desc:'Visual vermelho para a nave.',price:360,kind:'ship',color:'#dc2626'},
- {id:'model-interceptor',category:'NAVES',name:'Nave Interceptora Specter',desc:'Modelo leve e estreito, com perfil de caça veloz.',price:650,kind:'shipModel',model:'interceptor'},
- {id:'model-cruiser',category:'NAVES',name:'Nave Couraçada Bastion',desc:'Modelo largo e reforçado para exploradores.',price:900,kind:'shipModel',model:'cruiser'},
- {id:'model-explorer',category:'NAVES',name:'Nave Exploradora Pathfinder',desc:'Modelo de exploração com asas abertas.',price:780,kind:'shipModel',model:'explorer'},
- {id:'skin-mint',category:'VISUAIS',name:'Skin Biofluorescente',desc:'Aparência verde-clara para Zyx.',price:160,kind:'alien',color:'#4ade80'},
- {id:'skin-violet',category:'VISUAIS',name:'Skin Cósmica Violeta',desc:'Aparência violeta para Zyx.',price:300,kind:'alien',color:'#c084fc'},
- {id:'skin-ice',category:'VISUAIS',name:'Skin Criogênica',desc:'Aparência azul-gelo para Zyx.',price:420,kind:'alien',color:'#7dd3fc'},
- {id:'armor-plates',category:'GERAL',name:'Placas de Armadura',desc:'Reduz dano recebido permanentemente.',price:260,kind:'armor',bonus:3},
+ {id:'weapon-pulse',category:'ARMAS',name:'Canhão de Pulso MK-II',desc:'Aumenta permanentemente o poder das armas.',price:540,kind:'weapon',bonus:0.25},
+ {id:'weapon-nova',category:'ARMAS',name:'Emissor Nova',desc:'Módulo avançado de dano para o arsenal.',price:960,kind:'weapon',bonus:0.4},
+ {id:'weapon-quantum',category:'ARMAS',name:'Ruptor Quântico',desc:'Tecnologia rara que fortalece os disparos.',price:1560,kind:'weapon',bonus:0.65},
+ {id:'ship-blue',category:'NAVES',name:'Pintura Azul Nebular',desc:'Visual azul brilhante para a Vanguard-X.',price:420,kind:'ship',color:'#2563eb'},
+ {id:'ship-gold',category:'NAVES',name:'Pintura Dourada Solar',desc:'Acabamento dourado para sua nave.',price:840,kind:'ship',color:'#f59e0b'},
+ {id:'ship-red',category:'NAVES',name:'Pintura Rubi de Combate',desc:'Visual vermelho para a nave.',price:1080,kind:'ship',color:'#dc2626'},
+ {id:'model-interceptor',category:'NAVES',name:'Nave Interceptora Specter',desc:'Modelo leve e estreito, com perfil de caça veloz.',price:1950,kind:'shipModel',model:'interceptor'},
+ {id:'model-cruiser',category:'NAVES',name:'Nave Couraçada Bastion',desc:'Modelo largo e reforçado para exploradores.',price:2700,kind:'shipModel',model:'cruiser'},
+ {id:'model-explorer',category:'NAVES',name:'Nave Exploradora Pathfinder',desc:'Modelo de exploração com asas abertas.',price:2340,kind:'shipModel',model:'explorer'},
+ {id:'skin-mint',category:'VISUAIS',name:'Skin Biofluorescente',desc:'Aparência verde-clara para Zyx.',price:480,kind:'alien',color:'#4ade80'},
+ {id:'skin-violet',category:'VISUAIS',name:'Skin Cósmica Violeta',desc:'Aparência violeta para Zyx.',price:900,kind:'alien',color:'#c084fc'},
+ {id:'skin-ice',category:'VISUAIS',name:'Skin Criogênica',desc:'Aparência azul-gelo para Zyx.',price:1260,kind:'alien',color:'#7dd3fc'},
+ {id:'armor-plates',category:'GERAL',name:'Placas de Armadura',desc:'Reduz dano recebido permanentemente.',price:780,kind:'armor',bonus:3},
  {id:'potion-heal',category:'GERAL',name:'Poção de Vida',desc:'Recupera 55 pontos de vida.',price:90,kind:'healPotion'},
  {id:'potion-power',category:'FLUIDOS',name:'Fluido Berserker V-9',desc:'Aumenta o dano em 50% por 45 segundos.',price:130,kind:'powerPotion'},
  {id:'potion-maxhp',category:'FLUIDOS',name:'Soro Vital Ômega',desc:'Aumenta a vida máxima em 40 por 60 segundos.',price:190,kind:'maxHpPotion'},
  {id:'potion-fire',category:'FLUIDOS',name:'Catalisador de Íons',desc:'Aumenta a velocidade de disparo por 45 segundos.',price:170,kind:'fireRatePotion'},
- {id:'armor-void',category:'ARMADURAS',name:'Couraça Nebular Aegis',desc:'Reduz o dano recebido.',price:430,kind:'armor',bonus:6},
- {id:'armor-titan',category:'ARMADURAS',name:'Exoesqueleto Titã K-4',desc:'Proteção reforçada.',price:680,kind:'armor',bonus:10},
- {id:'weapon-helix',category:'ARMAS',name:'Lança-Helix de Plasma',desc:'Aprimora permanentemente a potência.',price:610,kind:'weapon',bonus:0.55},
- {id:'weapon-rift',category:'ARMAS',name:'Ruptor de Fenda Z-13',desc:'Tecnologia de dano avançada.',price:840,kind:'weapon',bonus:0.8},
+ {id:'armor-void',category:'ARMADURAS',name:'Couraça Nebular Aegis',desc:'Reduz o dano recebido.',price:1290,kind:'armor',bonus:6},
+ {id:'armor-titan',category:'ARMADURAS',name:'Exoesqueleto Titã K-4',desc:'Proteção reforçada.',price:2040,kind:'armor',bonus:10},
+ {id:'weapon-helix',category:'ARMAS',name:'Lança-Helix de Plasma',desc:'Aprimora permanentemente a potência.',price:1830,kind:'weapon',bonus:0.55},
+ {id:'weapon-rift',category:'ARMAS',name:'Ruptor de Fenda Z-13',desc:'Tecnologia de dano avançada.',price:2520,kind:'weapon',bonus:0.8},
  {id:'engine-ion',category:'MOTORES',name:'Propulsor Íon-Fantasma',desc:'Aumenta a velocidade da nave.',price:390,kind:'engine',bonus:35},
  {id:'engine-warp',category:'MOTORES',name:'Núcleo de Dobra Vórtice',desc:'Grande melhoria de velocidade.',price:620,kind:'engine',bonus:60},
- {id:'ship-leviathan',category:'NAVES',name:'Nave Leviatã Arclight',desc:'Modelo pesado de longo alcance.',price:1250,kind:'shipModel',model:'cruiser'},
- {id:'ship-wisp',category:'NAVES',name:'Nave Fantasma Wisp',desc:'Modelo leve e ágil.',price:1080,kind:'shipModel',model:'interceptor'}
+ {id:'ship-leviathan',category:'NAVES',name:'Nave Leviatã Arclight',desc:'Modelo pesado de longo alcance.',price:3750,kind:'shipModel',model:'cruiser'},
+ {id:'ship-wisp',category:'NAVES',name:'Nave Fantasma Wisp',desc:'Modelo leve e ágil.',price:3240,kind:'shipModel',model:'interceptor'}
 
 ];
 
@@ -1695,9 +1695,14 @@ function renderMarket(type) {
  }
  MARKET_ITEMS.filter(item=>marketShopMatches(item,type)).forEach(item=>{
   const price=marketItemPrice(item);
-  const owned=item.kind==='ship'?player.shipSkin===item.color:item.kind==='alien'?player.alienSkin===item.color:item.kind==='shipModel'?player.shipModel===item.model:false;
+  player.purchasedUniqueItems ||= [];
+  const legacyOwned = (item.kind==='weapon' && (player.inventory?.weapons||[]).some(x=>x.id===item.id)) ||
+    (item.kind==='armor' && (player.inventory?.armors||[]).some(x=>x.id===item.id));
+  const equipped = item.kind==='ship'?player.shipSkin===item.color:item.kind==='alien'?player.alienSkin===item.color:item.kind==='shipModel'?player.shipModel===item.model:false;
+  const owned = player.purchasedUniqueItems.includes(item.id) || legacyOwned || equipped;
+  if (owned && !player.purchasedUniqueItems.includes(item.id)) player.purchasedUniqueItems.push(item.id);
   const card=document.createElement('div'); card.className='bg-slate-900/90 border border-cyan-500/25 p-4 rounded-xl flex flex-col justify-between gap-3';
-  const label=owned?'EQUIPADO':player.credits>=price?'COMPRAR':'CRÉDITOS INSUFICIENTES';
+  const label=owned?'ADQUIRIDO':player.credits>=price?'COMPRAR':'CRÉDITOS INSUFICIENTES';
   card.innerHTML='<div><div class="font-sci font-bold text-cyan-300">'+item.name+'</div><p class="text-xs text-slate-300 mt-2">'+item.desc+'</p></div><div class="flex justify-between items-center gap-2"><span class="text-amber-400 font-bold">🪙 '+price+'</span><button class="btn-sci rounded-lg px-3 py-2 text-xs font-sci font-bold bg-gradient-to-r from-cyan-600 to-emerald-600 text-white disabled:opacity-40" '+(owned||player.credits<price?'disabled':'')+'>'+label+'</button></div>';
   card.querySelector('button').addEventListener('click',()=>buyMarketItem(item)); list.appendChild(card);
  });
@@ -1705,8 +1710,18 @@ function renderMarket(type) {
 }
 function buyMarketItem(item) {
   const price=marketItemPrice(item);
+  player.purchasedUniqueItems ||= [];
+  const uniquePurchase = ['weapon','armor','ship','shipModel','alien'].includes(item.kind);
+  const alreadyOwned = player.purchasedUniqueItems.includes(item.id) ||
+    (item.kind==='weapon' && (player.inventory?.weapons||[]).some(x=>x.id===item.id)) ||
+    (item.kind==='armor' && (player.inventory?.armors||[]).some(x=>x.id===item.id)) ||
+    (item.kind==='ship' && player.shipSkin===item.color) ||
+    (item.kind==='shipModel' && player.shipModel===item.model) ||
+    (item.kind==='alien' && player.alienSkin===item.color);
+  if (uniquePurchase && alreadyOwned) { showToast('Este item já foi adquirido.','text-amber-300'); renderMarket(activeMarketFilter); return; }
   if(player.credits<price)return;
   player.credits-=price;
+  if (uniquePurchase) player.purchasedUniqueItems.push(item.id);
  player.inventory ||= {weapons:[],armors:[],potions:[]};
  if(item.kind==='weapon')player.inventory.weapons.push({id:item.id,name:item.name,desc:item.desc,bonus:item.bonus});
  if(item.kind==='armor')player.inventory.armors.push({id:item.id,name:item.name,desc:item.desc,bonus:item.bonus});
@@ -1798,13 +1813,17 @@ function damageEnemy(en, dmg) {
         // Se derrotou o Chefe do planeta, dropar o Artefato!
         if (en.type === 'BOSS' && game.currentPlanet) {
             game.currentPlanet.cleared = true;
-            pickups.push({
-                x: en.x,
-                y: en.y - 15,
-                type: 'ARTIFACT',
-                name: game.currentPlanet.artifactName
-            });
-            showToast(`🔥 CHEFE ${en.name} DERROTADO! Colete o Artefato!`, 'text-amber-300');
+            // Cada chefe libera somente um artefato, mesmo se o evento de derrota repetir.
+            if (!game.currentPlanet.artifactDropped) {
+                game.currentPlanet.artifactDropped = true;
+                pickups.push({
+                    x: en.x,
+                    y: en.y - 15,
+                    type: 'ARTIFACT',
+                    name: game.currentPlanet.artifactName
+                });
+                showToast(`🔥 CHEFE ${en.name} DERROTADO! Um único artefato foi liberado.`, 'text-amber-300');
+            }
         }
     }
 }
