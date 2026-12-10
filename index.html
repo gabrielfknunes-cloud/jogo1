@@ -654,6 +654,9 @@
 </div>
 
 <script>
+// Estado essencial da conta inicializado antes dos módulos do jogo.
+let activeAccountEmail = null;
+let accountMode = 'login';
 /**
  * ============================================================================
  * XENO ODYSSEY: A JORNADA DO EXPLORADOR
@@ -3202,7 +3205,7 @@ function restartGame() {
 }
 // --- SALVAMENTO DA CAMPANHA E CONFIGURAÇÕES ---
 // O progresso é separado por e-mail. Não reutiliza as chaves antigas compartilhadas.
-let activeAccountEmail = null;
+
 function campaignSaveKey() {
     if (!activeAccountEmail) return null;
     return 'xenoOdysseyCampaignSave_v1:' + encodeURIComponent(activeAccountEmail);
@@ -3806,7 +3809,7 @@ function applySelectedPlatform(platform) {
     }
 }
 
-let accountMode = 'login';
+
 function readLocalAccounts() {
     try { return JSON.parse(localStorage.getItem('xenoOdysseyAccounts') || '{}'); }
     catch (err) { return {}; }
@@ -3982,6 +3985,26 @@ function setupMobileControls() {
 }
 document.addEventListener('DOMContentLoaded', setupMobileControls);
 
+</script>
+<script>
+// Proteção independente para os botões da conta.
+(() => {
+  document.addEventListener('click', event => {
+    const button = event.target.closest('#accountLoginTab, #accountRegisterTab, #chooseMobile, #choosePC');
+    if (!button) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    try {
+      if (button.id === 'accountLoginTab') setAccountMode('login');
+      else if (button.id === 'accountRegisterTab') setAccountMode('register');
+      else saveAccountAndEnter(button.id === 'chooseMobile' ? 'mobile' : 'pc');
+    } catch (error) {
+      console.error('Falha na tela de conta:', error);
+      const message = document.getElementById('accountError');
+      if (message) message.textContent = 'Ocorreu um erro ao entrar. Atualize a página e tente novamente.';
+    }
+  }, true);
+})();
 </script>
 
 <!-- Controles touch: exibidos apenas em celulares -->
