@@ -3476,15 +3476,21 @@ function closePauseMenu() {
     game.paused = false;
 }
 function exitToStartWithoutSaving() {
-    // Não grava o estado atual: mantém intacto o último salvamento existente.
+    // Descarta o progresso desta sessão e restaura o último salvamento manual.
+    // Esta função nunca chama saveCampaign() nem altera os dados salvos.
+    const hadSavedCampaign = hasSavedCampaign();
+    if (hadSavedCampaign) loadSavedCampaign();
+
     document.getElementById('pauseMenuModal').classList.add('hidden');
     document.getElementById('settingsModal').classList.add('hidden');
     document.getElementById('gameHUD').classList.add('hidden');
     document.getElementById('startScreen').classList.remove('hidden');
+    document.body.classList.remove('game-active');
     game.started = false;
     game.paused = false;
     Object.keys(keys).forEach(key => keys[key] = false);
     document.getElementById('btnContinueSaved').classList.toggle('hidden', !hasSavedCampaign());
+    showToast(hadSavedCampaign ? 'Progresso não salvo descartado. Último salvamento mantido.' : 'Você saiu sem salvar.', 'text-amber-300');
 }
 
 function returnToStartScreen() {
