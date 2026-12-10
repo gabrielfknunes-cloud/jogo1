@@ -3733,6 +3733,7 @@ document.getElementById('btnStartGame').addEventListener('click', () => {
     document.getElementById('gameHUD').classList.remove('hidden');
     game.started = true;
     document.body.classList.add('game-active');
+    setupMobileControls();
     populateSpace();
     updateHUD();
     showToast('Explore o espaço e pouse nos 4 planetas usando [E]!', 'text-cyan-300');
@@ -3928,6 +3929,9 @@ function setupMobileControls() {
   const layer = document.getElementById('mobileControls');
   if (!mobile || !layer) return;
   layer.style.display = document.body.classList.contains('mobile-version') ? 'block' : 'none';
+  // Atualiza a visibilidade sempre, mas registra os eventos apenas uma vez.
+  if (layer.dataset.controlsBound === '1') return;
+  layer.dataset.controlsBound = '1';
 
   const movementKeys = ['KeyW','KeyA','KeyS','KeyD'];
   function clearMovement() { movementKeys.forEach(k => keys[k] = false); }
