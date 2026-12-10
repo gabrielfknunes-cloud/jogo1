@@ -3424,6 +3424,7 @@ let inventorySelection=null;
 let inventoryActiveTab='inventory';
 function getInventoryEntries(){
  player.inventory ||= {weapons:[],armors:[],potions:[]};
+ player.inventory.weapons ||= [];player.inventory.armors ||= [];player.inventory.potions ||= [];
  const entries=[];
  player.inventory.weapons.forEach((item,index)=>entries.push({item,kind:'weapon',index,group:'weapons',icon:'🔫'}));
  (player.relics||[]).forEach((name,index)=>entries.push({item:{id:'relic-'+index,name,desc:'Relíquia recuperada após derrotar um chefe.',kind:'artifact'},kind:'artifact',index,group:'relics',icon:'💠'}));
@@ -3522,7 +3523,7 @@ function useInventorySelection(){
  else{
   if(entry.kind==='healPotion')player.hp=Math.min(player.maxHp,player.hp+55);
   if(entry.kind==='powerPotion'){player.powerBuffTimer=45;player.powerBuffMultiplier=1.5;}
-  if(entry.kind==='maxHpPotion){player.maxHp+=40;player.hp=Math.min(player.maxHp,player.hp+40);player.maxHpBuffTimer=60;player.maxHpBuffAmount=40;}
+  if(entry.kind==='maxHpPotion'){player.maxHp+=40;player.hp=Math.min(player.maxHp,player.hp+40);player.maxHpBuffTimer=60;player.maxHpBuffAmount=40;}
   if(entry.kind==='fireRatePotion'){player.fireRateBuffTimer=45;player.fireRateMultiplier=1.7;}
   player.inventory.potions.splice(entry.index,1);showToast(item.name+' utilizado!','text-emerald-300');
  }
