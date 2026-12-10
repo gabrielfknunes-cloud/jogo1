@@ -177,7 +177,7 @@
   #mobileRadar { left: 137px; bottom: max(121px, calc(env(safe-area-inset-bottom) + 104px)); }
   #mobileInteract { right: 18px; bottom: max(82px, calc(env(safe-area-inset-bottom) + 66px)); }
   #mobileBoost { right: 18px; bottom: max(17px, env(safe-area-inset-bottom)); }
-  #mobileFire { right: 91px; bottom: max(17px, env(safe-area-inset-bottom)); }
+  #mobileInventory { right: 91px; bottom: max(17px, env(safe-area-inset-bottom)); }
   #startScreen { padding: 12px !important; }
   #startScreen h1 { font-size: clamp(28px, 9vw, 42px) !important; }
   #startScreen p { font-size: 14px !important; line-height: 1.35; }
@@ -3789,9 +3789,12 @@ function setupMobileControls() {
   document.getElementById('mobileInteract').addEventListener('click', () => tapKey('KeyE'));
   document.getElementById('mobileMenu').addEventListener('click', () => tapKey('KeyM'));
   document.getElementById('mobileHeal').addEventListener('pointerdown', e => { e.preventDefault(); healPlayer(); });
-  const fire=document.getElementById('mobileFire');
-  fire.addEventListener('pointerdown', e => { e.preventDefault(); const rect=canvas.getBoundingClientRect(); mouse.x=rect.width*0.82; mouse.y=rect.height*0.5; mouse.down=true; fire.setPointerCapture(e.pointerId); });
-  ['pointerup','pointercancel','lostpointercapture'].forEach(ev => fire.addEventListener(ev, () => mouse.down=false));
+  const inventoryButton=document.getElementById('mobileInventory');
+  inventoryButton.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleInventory();
+  }, { passive: false });
   document.addEventListener('contextmenu', e => { if (layer.contains(e.target)) e.preventDefault(); });
   window.addEventListener('blur', () => { clearMovement(); mobileMoveVector.x=0; mobileMoveVector.y=0; keys.ShiftLeft=false; mouse.down=false; });
 }
@@ -3804,7 +3807,7 @@ document.addEventListener('DOMContentLoaded', setupMobileControls);
   <div id="moveStick" class="mobile-stick"><span class="mobile-stick-label">MOVER</span></div>
   <button id="mobileInteract" class="mobile-action">INTERAGIR</button>
   <button id="mobileBoost" class="mobile-action">TURBO</button>
-  <button id="mobileFire" class="mobile-action">DISPARAR</button>
+  <button id="mobileInventory" class="mobile-action">INVENTÁRIO</button>
   <button id="mobileRadar" class="mobile-action">RADAR</button>
   <button id="mobileMenu" class="mobile-action">MENU</button>
   <button id="mobileHeal" class="mobile-action">CURA</button>
