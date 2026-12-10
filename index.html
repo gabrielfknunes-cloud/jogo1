@@ -172,7 +172,6 @@
   }
   .mobile-action:active { background: rgba(0,140,160,.85); }
   /* Ações agrupadas ao lado do analógico e ações de jogo no lado direito */
-  #mobileHeal { left: 137px; bottom: max(17px, env(safe-area-inset-bottom)); }
   #mobileMenu { left: 137px; bottom: max(69px, calc(env(safe-area-inset-bottom) + 52px)); }
   #mobileRadar { left: 137px; bottom: max(121px, calc(env(safe-area-inset-bottom) + 104px)); }
   #mobileInteract { right: 18px; bottom: max(82px, calc(env(safe-area-inset-bottom) + 66px)); }
@@ -3597,11 +3596,6 @@ window.addEventListener('keydown', e => {
         }
     }
 
-    // Curar [H]
-    if (e.code === 'KeyH' && !game.paused) {
-        healPlayer();
-    }
-
     // Fechar modais [ESC]
     if (e.code === 'Escape') {
         document.getElementById('manualModal').classList.add('hidden');
@@ -3992,7 +3986,6 @@ function setupMobileControls() {
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev => boost.addEventListener(ev, () => keys.ShiftLeft=false));
   document.getElementById('mobileInteract').addEventListener('click', () => tapKey('KeyE'));
   document.getElementById('mobileMenu').addEventListener('click', () => tapKey('KeyM'));
-  document.getElementById('mobileHeal').addEventListener('pointerdown', e => { e.preventDefault(); healPlayer(); });
   const inventoryButton=document.getElementById('mobileInventory');
   inventoryButton.addEventListener('click', e => {
     e.preventDefault();
@@ -4034,7 +4027,6 @@ document.addEventListener('DOMContentLoaded', setupMobileControls);
   <button id="mobileInventory" class="mobile-action">INVENTÁRIO</button>
   <button id="mobileRadar" class="mobile-action">RADAR</button>
   <button id="mobileMenu" class="mobile-action">MENU</button>
-  <button id="mobileHeal" class="mobile-action">CURA</button>
 </div>
 <script>
   // Listener instalado depois do HTML do botão existir. Usa pointerdown para toque direto.
