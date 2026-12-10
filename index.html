@@ -1782,7 +1782,7 @@ function fireWeapon() {
     player.fireCooldown=(id==='weapon-rift'?.72:.52)/rate;
     if(id==='weapon-rift'){
         const targets=enemies.filter(en=>en.hp>0).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y)).slice(0,2);
-        for(let k=0;k<2;k++){const target=targets[k]||targets[0],ang=target?Math.atan2(target.y-player.y,target.x-player.x):angle+(k?-.13:.13);bullets.push({x:sx,y:sy,vx:Math.cos(ang)*430,vy:Math.sin(ang)*430,radius:7,damage,color:'#e879f9',shotStyle:'electric',fromPlayer:true,homing:true,targetId:target?.id||null,pierceRemaining:0,hitTargets:[],life:2.4});}return;
+        for(let k=0;k<2;k++){const target=targets[k]||targets[0],ang=target?Math.atan2(target.y-player.y,target.x-player.x):angle+(k?-.13:.13);bullets.push({x:sx,y:sy,vx:Math.cos(ang)*430,vy:Math.sin(ang)*430,radius:7,damage,color:'#e879f9',shotStyle:'electric',fromPlayer:true,homing:true,targetRef:target||null,pierceRemaining:0,hitTargets:[],life:2.4});}return;
     }
     bullets.push({x:sx,y:sy,vx:Math.cos(angle)*680,vy:Math.sin(angle)*680,radius:visual.shotRadius,damage,color:visual.shotColor,shotStyle:visual.shotStyle,fromPlayer:true,explosive:id==='weapon-nova',areaRadius:id==='weapon-nova'?145:0,pierceRemaining:id==='weapon-quantum'?1:0,hitTargets:[],life:1.5});
 }
@@ -2007,16 +2007,16 @@ function update(dt) {
     // --- ATUALIZAR PROJÉTEIS ---
     for (let i = bullets.length - 1; i >= 0; i--) {
         const b=bullets[i];
-        if(b.fromPlayer&&b.homing){let target=enemies.find(en=>en.id===b.targetId&&en.hp>0);if(!target)target=enemies.filter(en=>en.hp>0).sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y))[0];if(target){b.targetId=target.id;const desired=Math.atan2(target.y-b.y,target.x-b.x),current=Math.atan2(b.vy,b.vx),delta=Math.atan2(Math.sin(desired-current),Math.cos(desired-current)),next=current+Math.max(-3.8*dt,Math.min(3.8*dt,delta));b.vx=Math.cos(next)*500;b.vy=Math.sin(next)*500;}}
+        if(b.fromPlayer&&b.homing){let target=enemies.find(en=>en===b.targetRef&&en.hp>0);if(!target)target=enemies.filter(en=>en.hp>0).sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y))[0];if(target){b.targetRef=target;const desired=Math.atan2(target.y-b.y,target.x-b.x),current=Math.atan2(b.vy,b.vx),delta=Math.atan2(Math.sin(desired-current),Math.cos(desired-current)),next=current+Math.max(-3.8*dt,Math.min(3.8*dt,delta));b.vx=Math.cos(next)*500;b.vy=Math.sin(next)*500;}}
         b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
         let hit=false;
         if (b.fromPlayer) {
             // Colisão com inimigos
             for (let j = 0; j < enemies.length; j++) {
                 const en = enemies[j];
-                if(!(b.hitTargets||[]).includes(en.id)&&Math.hypot(b.x-en.x,b.y-en.y)<b.radius+en.radius){
+                if(!(b.hitTargets||[]).includes(en)&&Math.hypot(b.x-en.x,b.y-en.y)<b.radius+en.radius){
                     if(b.explosive){triggerExplosion(b.x,b.y,b.areaRadius||145,b.damage,b.color);hit=true;}
-                    else{damageEnemy(en,b.damage);if(b.pierceRemaining>0){b.pierceRemaining--;(b.hitTargets||=[]).push(en.id);spawnParticles(b.x,b.y,b.color,10,130);}else hit=true;}
+                    else{damageEnemy(en,b.damage);if(b.pierceRemaining>0){b.pierceRemaining--;(b.hitTargets||=[]).push(en);spawnParticles(b.x,b.y,b.color,10,130);}else hit=true;}
                     if(hit)break;
                 }
             }
