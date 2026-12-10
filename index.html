@@ -1010,6 +1010,7 @@ const player = {
 
 // Entidades dinâmicas
 let bullets = [];
+let weaponBeams = [];
 let enemies = [];
 let asteroids = [];
 let enemyRespawnTimers = [];
@@ -1767,12 +1768,23 @@ function fireWeapon() {
     if(player.fireCooldown>0)return;
     if(player.energy<10){showToast('Energia insuficiente! O disparo custa 10 ⚡.','text-amber-400');return;}
     player.energy-=10;
-    const dmgMult=(1+(player.upgrades.damage-1)*.25+player.weaponBonus)*(player.powerBuffTimer>0?player.powerBuffMultiplier:1);
-    const wx=mouse.x+game.camera.x-width/2,wy=mouse.y+game.camera.y-height/2;
+    const mult=(1+(player.upgrades.damage-1)*.25+player.weaponBonus)*(player.powerBuffTimer>0?player.powerBuffMultiplier:1);
+    const damage=Math.round(22*mult),wx=mouse.x+game.camera.x-width/2,wy=mouse.y+game.camera.y-height/2;
     const angle=Math.atan2(wy-player.y,wx-player.x);player.angle=angle;
-    player.fireCooldown=.52/(player.fireRateBuffTimer>0?player.fireRateMultiplier:1);sfx.shootPlasma();
-    const visual = getWeaponVisual();
-    bullets.push({x:player.x+Math.cos(angle)*24,y:player.y+Math.sin(angle)*24,vx:Math.cos(angle)*680,vy:Math.sin(angle)*680,radius:visual.shotRadius,damage:Math.round(22*dmgMult),color:visual.shotColor,shotStyle:visual.shotStyle,fromPlayer:true,explosive:false,life:1.2});
+    const id=player.equippedWeaponItem?.id||'',visual=getWeaponVisual(),rate=player.fireRateBuffTimer>0?player.fireRateMultiplier:1;
+    const sx=player.x+Math.cos(angle)*25,sy=player.y+Math.sin(angle)*25;sfx.shootPlasma();
+    if(id==='weapon-helix'){
+        player.fireCooldown=.12/rate;const ex=player.x+Math.cos(angle)*760,ey=player.y+Math.sin(angle)*760;
+        weaponBeams.push({x1:sx,y1:sy,x2:ex,y2:ey,color:'#a3e635',life:.16,maxLife:.16,width:8});
+        enemies.forEach(en=>{const vx=ex-player.x,vy=ey-player.y,len2=vx*vx+vy*vy,t=Math.max(0,Math.min(1,((en.x-player.x)*vx+(en.y-player.y)*vy)/len2));if(Math.hypot(en.x-(player.x+t*vx),en.y-(player.y+t*vy))<en.radius+10)damageEnemy(en,Math.max(1,Math.round(damage*.42)));});
+        spawnParticles(sx,sy,'#bef264',4,55);return;
+    }
+    player.fireCooldown=(id==='weapon-rift'?.72:.52)/rate;
+    if(id==='weapon-rift'){
+        const targets=enemies.filter(en=>en.hp>0).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y)).slice(0,2);
+        for(let k=0;k<2;k++){const target=targets[k]||targets[0],ang=target?Math.atan2(target.y-player.y,target.x-player.x):angle+(k?-.13:.13);bullets.push({x:sx,y:sy,vx:Math.cos(ang)*430,vy:Math.sin(ang)*430,radius:7,damage,color:'#e879f9',shotStyle:'electric',fromPlayer:true,homing:true,targetId:target?.id||null,pierceRemaining:0,hitTargets:[],life:2.4});}return;
+    }
+    bullets.push({x:sx,y:sy,vx:Math.cos(angle)*680,vy:Math.sin(angle)*680,radius:visual.shotRadius,damage,color:visual.shotColor,shotStyle:visual.shotStyle,fromPlayer:true,explosive:id==='weapon-nova',areaRadius:id==='weapon-nova'?145:0,pierceRemaining:id==='weapon-quantum'?1:0,hitTargets:[],life:1.5});
 }
 
 function spawnParticles(x, y, color, count = 12, speed = 150) {
@@ -1994,24 +2006,18 @@ function update(dt) {
 
     // --- ATUALIZAR PROJÉTEIS ---
     for (let i = bullets.length - 1; i >= 0; i--) {
-        const b = bullets[i];
-        b.x += b.vx * dt;
-        b.y += b.vy * dt;
-        b.life -= dt;
-
-        let hit = false;
+        const b=bullets[i];
+        if(b.fromPlayer&&b.homing){let target=enemies.find(en=>en.id===b.targetId&&en.hp>0);if(!target)target=enemies.filter(en=>en.hp>0).sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y))[0];if(target){b.targetId=target.id;const desired=Math.atan2(target.y-b.y,target.x-b.x),current=Math.atan2(b.vy,b.vx),delta=Math.atan2(Math.sin(desired-current),Math.cos(desired-current)),next=current+Math.max(-3.8*dt,Math.min(3.8*dt,delta));b.vx=Math.cos(next)*500;b.vy=Math.sin(next)*500;}}
+        b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
+        let hit=false;
         if (b.fromPlayer) {
             // Colisão com inimigos
             for (let j = 0; j < enemies.length; j++) {
                 const en = enemies[j];
-                if (Math.hypot(b.x - en.x, b.y - en.y) < b.radius + en.radius) {
-                    if (b.explosive) {
-                        triggerExplosion(b.x, b.y, 95, b.damage, b.color);
-                    } else {
-                        damageEnemy(en, b.damage);
-                    }
-                    hit = true;
-                    break;
+                if(!(b.hitTargets||[]).includes(en.id)&&Math.hypot(b.x-en.x,b.y-en.y)<b.radius+en.radius){
+                    if(b.explosive){triggerExplosion(b.x,b.y,b.areaRadius||145,b.damage,b.color);hit=true;}
+                    else{damageEnemy(en,b.damage);if(b.pierceRemaining>0){b.pierceRemaining--;(b.hitTargets||=[]).push(en.id);spawnParticles(b.x,b.y,b.color,10,130);}else hit=true;}
+                    if(hit)break;
                 }
             }
             // Colisão com asteroides (Espaço)
@@ -2091,16 +2097,7 @@ function update(dt) {
                     }
                 }
             }
-            if (!hit) {
-                for (let j = enemies.length - 1; j >= 0; j--) {
-                    const target = enemies[j];
-                    if (Math.hypot(b.x - target.x, b.y - target.y) < b.radius + target.radius) {
-                        damageEnemy(target, b.damage);
-                        hit = true;
-                        break;
-                    }
-                }
-            }
+            // Projéteis de inimigos não atingem outros inimigos nem chefes.
             // O disparo inimigo também pode atingir o jogador.
             if (!hit && Math.hypot(b.x - player.x, b.y - player.y) < b.radius + player.radius) {
                 damagePlayer(b.damage);
@@ -2108,10 +2105,9 @@ function update(dt) {
             }
         }
 
-        if (hit || b.life <= 0) {
-            bullets.splice(i, 1);
-        }
+        if(hit||b.life<=0)bullets.splice(i,1);
     }
+    weaponBeams.forEach(beam=>beam.life-=dt);weaponBeams=weaponBeams.filter(beam=>beam.life>0);
 
     // --- ATUALIZAR ASTEROIDES E REAPARECIMENTO ---
     asteroids.forEach(ast => {
@@ -3068,6 +3064,7 @@ function drawPickups() {
 }
 
 function drawBullets() {
+    weaponBeams.forEach(beam=>{ctx.save();ctx.globalAlpha=Math.max(0,beam.life/beam.maxLife);ctx.strokeStyle=beam.color;ctx.shadowColor=beam.color;ctx.shadowBlur=24;ctx.lineWidth=beam.width;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(beam.x1,beam.y1);ctx.lineTo(beam.x2,beam.y2);ctx.stroke();ctx.strokeStyle='#f7fee7';ctx.lineWidth=2.5;ctx.shadowBlur=8;ctx.beginPath();ctx.moveTo(beam.x1,beam.y1);ctx.lineTo(beam.x2,beam.y2);ctx.stroke();ctx.restore();});
     bullets.forEach(b => {
         ctx.save();
         ctx.fillStyle = b.color;
@@ -3084,9 +3081,9 @@ function drawBullets() {
             ctx.beginPath(); ctx.arc(b.x, b.y, b.radius * 0.42, 0, Math.PI * 2); ctx.fill();
         } else if (b.fromPlayer && b.shotStyle === 'flare') {
             ctx.beginPath(); ctx.moveTo(b.x, b.y-b.radius*1.5); ctx.lineTo(b.x+b.radius, b.y); ctx.lineTo(b.x, b.y+b.radius*1.5); ctx.lineTo(b.x-b.radius, b.y); ctx.closePath(); ctx.fill();
-        } else {
-            ctx.beginPath(); ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2); ctx.fill();
-        }
+        } else if(b.fromPlayer&&b.shotStyle==='electric'){
+            ctx.strokeStyle=b.color;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(b.x-b.vx*.025,b.y-b.vy*.025);ctx.lineTo(b.x-b.vx*.012+Math.sin(b.life*35)*5,b.y-b.vy*.012+Math.cos(b.life*31)*5);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.beginPath();ctx.arc(b.x,b.y,b.radius*.65,0,Math.PI*2);ctx.fill();
+        } else {ctx.beginPath();ctx.arc(b.x,b.y,b.radius,0,Math.PI*2);ctx.fill();}
         ctx.restore();
     });
 }
