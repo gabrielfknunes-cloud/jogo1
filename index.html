@@ -3994,11 +3994,11 @@ function setupMobileControls() {
   document.getElementById('mobileMenu').addEventListener('click', () => tapKey('KeyM'));
   document.getElementById('mobileHeal').addEventListener('pointerdown', e => { e.preventDefault(); healPlayer(); });
   const inventoryButton=document.getElementById('mobileInventory');
-  inventoryButton.addEventListener('pointerdown', e => {
+  inventoryButton.addEventListener('click', e => {
     e.preventDefault();
     e.stopPropagation();
-    toggleInventory();
-  }, { passive: false });
+    if (typeof toggleInventory === 'function') toggleInventory();
+  });
   document.addEventListener('contextmenu', e => { if (layer.contains(e.target)) e.preventDefault(); });
   window.addEventListener('blur', () => { clearMovement(); mobileMoveVector.x=0; mobileMoveVector.y=0; keys.ShiftLeft=false; mouse.down=false; });
 }
