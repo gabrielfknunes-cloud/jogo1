@@ -1768,24 +1768,27 @@ function releaseNovaCharge() {
     const charge = Math.max(0, Math.min(2.5, player.novaChargeTime || 0));
     player.novaChargeTime = 0;
     if (charge <= 0) return;
-    const energyCost = 10 + Math.round(charge * 8);
-    if (player.energy < energyCost) {
-        showToast('Energia insuficiente para liberar a carga completa do Emissor Nova.', 'text-amber-400');
+    if (player.energy < 10) {
+        showToast('Energia insuficiente para disparar o Emissor Nova.', 'text-amber-400');
         return;
     }
+    // Se a energia disponível não sustentar a carga máxima, reduz a carga
+    // proporcionalmente em vez de perder o disparo inteiro.
+    const effectiveCharge = Math.min(charge, Math.max(0, (player.energy - 10) / 8));
+    const energyCost = 10 + Math.round(effectiveCharge * 8);
     player.energy -= energyCost;
     const mult = (1 + (player.upgrades.damage - 1) * .25 + player.weaponBonus) *
         (player.powerBuffTimer > 0 ? player.powerBuffMultiplier : 1);
     const baseDamage = Math.round(22 * mult);
-    const damage = Math.round(baseDamage * (1 + charge * .65));
+    const damage = Math.round(baseDamage * (1 + effectiveCharge * .65));
     const wx = mouse.x + game.camera.x - width / 2;
     const wy = mouse.y + game.camera.y - height / 2;
     const angle = Math.atan2(wy - player.y, wx - player.x);
     player.angle = angle;
     const sx = player.x + Math.cos(angle) * 25;
     const sy = player.y + Math.sin(angle) * 25;
-    const radius = Math.round(80 + charge * 76);
-    const shotRadius = 8 + charge * 2.5;
+    const radius = Math.round(80 + effectiveCharge * 76);
+    const shotRadius = 8 + effectiveCharge * 2.5;
     bullets.push({
         x:sx, y:sy, vx:Math.cos(angle)*470, vy:Math.sin(angle)*470,
         radius:shotRadius, damage, color:'#67e8f9', shotStyle:'nova-charge',
@@ -1794,7 +1797,7 @@ function releaseNovaCharge() {
     });
     player.fireCooldown = .7;
     sfx.shootPlasma();
-    spawnParticles(sx, sy, '#67e8f9', 12 + Math.round(charge * 5), 100 + charge * 45);
+    spawnParticles(sx, sy, '#67e8f9', 12 + Math.round(effectiveCharge * 5), 100 + effectiveCharge * 45);
 }
 
 function fireWeapon() {
