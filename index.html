@@ -1029,8 +1029,8 @@ let activeMarketFilter = 'GERAL';
 let landedShipPos = { x: 0, y: 0 };
 
 // Campo de asteroides e chefe final.
-const ASTEROID_FIELD = { x: 15500, y: -12500, radius: 2600 };
-const SUN_SECTOR = {x:65000,y:52000,radius:1850,hazardRadius:4200};
+const ASTEROID_FIELD = { x: 98000, y: -92000, radius: 3200 };
+const SUN_SECTOR = {x:178000,y:162000,radius:2400,hazardRadius:5200};
 let ultimateBossDefeated=false, ultimateBossHp=42000;
 function hasSolarArmor(){return player.equippedArmor?.id==='armor-solar-apex';}
 function spawnUltimateBossIfUnlocked(){if(!finalBossDefeated||ultimateBossDefeated||enemies.some(e=>e.type==='ULTIMATE_BOSS'))return;const level=asteroidFieldRequiredLevel()+8;enemies.push({x:SUN_SECTOR.x,y:SUN_SECTOR.y,vx:0,vy:0,angle:0,radius:190,level,hp:ultimateBossHp,maxHp:42000,speed:105+level*2,damage:Math.round(65*planetDifficulty({requiredLevel:level})),fireTimer:.65,type:'ULTIMATE_BOSS',name:'ARCONTE SOLAR',color:'#ff6b35',xpReward:12000,creditReward:9000});}
@@ -1178,6 +1178,12 @@ const UPGRADE_DEFS = [
     },
     {key:'shield',name:'Escudo Defletor da Nave',desc:'Aumenta a vida máxima em +25 por nível.',icon:'🛡️',baseCost:85,crystalCost:2},
     {key:'resistance',name:'Revestimento de Nêutrons',desc:'Reduz o dano recebido em 4% por nível (máximo de 28%).',icon:'🔰',baseCost:100,crystalCost:2},
+    {key:'damage2',name:'Amplificador de Força Mk-II',desc:'Aumenta em mais 18% o dano de todas as armas por nível.',icon:'⚔️',baseCost:180,crystalCost:3},
+    {key:'damage3',name:'Núcleo de Ruptura Ômega',desc:'Aumenta em mais 30% o dano de todas as armas por nível.',icon:'💥',baseCost:320,crystalCost:5},
+    {key:'resistance2',name:'Matriz Defensiva Aegis',desc:'Reduz mais 5% do dano recebido por nível (limite combinado de 55%).',icon:'🛡️',baseCost:190,crystalCost:3},
+    {key:'resistance3',name:'Campo de Nêutrons Ômega',desc:'Reduz mais 7% do dano recebido por nível (limite combinado de 55%).',icon:'🔰',baseCost:340,crystalCost:5},
+    {key:'maxHp2',name:'Bioestrutura Reforçada',desc:'Aumenta a vida máxima em mais 45 HP por nível.',icon:'💚',baseCost:175,crystalCost:2},
+    {key:'maxHp3',name:'Coração Estelar',desc:'Aumenta a vida máxima em mais 60 HP por nível.',icon:'❤️',baseCost:310,crystalCost:4},
     {key:'maneuver',name:'Estabilizadores Vetoriais',desc:'Melhora a velocidade e resposta de manobra da nave (+8%).',icon:'🚀',baseCost:95,crystalCost:2},
     {key:'reactor',name:'Reator de Fusão Avançado',desc:'Aumenta a energia máxima em +20 por nível.',icon:'⚡',baseCost:110,crystalCost:3}
 ];
@@ -1228,9 +1234,10 @@ function buyUpgrade(key) {
         player.crystals -= costCr;
         player.upgrades[key]++;
 
-        if (key === 'maxHp') {
-            player.maxHp += 35;
-            player.hp = Math.min(player.maxHp, player.hp + 50);
+        if (key === 'maxHp' || key === 'maxHp2' || key === 'maxHp3') {
+            const hpIncrease=key==='maxHp'?35:(key==='maxHp2'?45:60);
+            player.maxHp += hpIncrease;
+            player.hp = Math.min(player.maxHp, player.hp + hpIncrease);
         } else if (key === 'energy' || key === 'reactor') {
             const increase=key==='reactor'?20:25;player.maxEnergy+=increase;player.energy=player.maxEnergy;
         } else if(key==='shield') {player.maxHp+=25;player.hp=Math.min(player.maxHp,player.hp+25);}
@@ -1624,8 +1631,6 @@ const MARKET_ITEMS = [
  {id:'armor-solar-apex',category:'ARMADURAS',name:'Armadura Solar Apex',desc:'A melhor armadura. Permite movimentação normal na zona da estrela gigante.',price:10500,kind:'armor',bonus:30},
  {id:'weapon-helix',category:'ARMAS',name:'Lança-Helix de Plasma',desc:'Aprimora permanentemente a potência.',price:1830,kind:'weapon',bonus:0.55},
  {id:'weapon-rift',category:'ARMAS',name:'Ruptor de Fenda Z-13',desc:'Tecnologia de dano avançada.',price:2520,kind:'weapon',bonus:0.8},
- {id:'engine-ion',category:'MOTORES',name:'Propulsor Íon-Fantasma',desc:'Aumenta a velocidade da nave.',price:234,kind:'engine',bonus:35},
- {id:'engine-warp',category:'MOTORES',name:'Núcleo de Dobra Vórtice',desc:'Grande melhoria de velocidade.',price:372,kind:'engine',bonus:60},
  {id:'engine-quantum',category:'MOTORES',name:'Motor Quântico Hyperion',desc:'Propulsão de elite para a nave (+85 velocidade).',price:1150,crystalCost:3,kind:'engine',bonus:85},
  {id:'engine-singularity',category:'MOTORES',name:'Propulsor de Singularidade',desc:'Aceleração extrema para viagens longas (+110 velocidade).',price:1850,crystalCost:5,kind:'engine',bonus:110},
  {id:'engine-overdrive',category:'MOTORES',name:'Núcleo Overdrive Ômega',desc:'Sistema máximo de propulsão (+140 velocidade).',price:2600,crystalCost:8,kind:'engine',bonus:140},
@@ -1833,10 +1838,11 @@ function releaseNovaCharge() {
     const effectiveCharge = Math.min(charge, Math.max(0, (player.energy - 10) / 8));
     const energyCost = 10 + Math.round(effectiveCharge * 8);
     player.energy -= energyCost;
-    const mult = (1 + (player.upgrades.damage - 1) * .25 + player.weaponBonus) *
+    const forceBonus=(player.upgrades.damage-1)*.25+(player.upgrades.damage2-1)*.18+(player.upgrades.damage3-1)*.30;
+    const mult = (1 + forceBonus + player.weaponBonus) *
         (player.powerBuffTimer > 0 ? player.powerBuffMultiplier : 1);
     const baseDamage = Math.round(22 * mult);
-    const forceMultiplier=1+(player.upgrades.damage-1)*.25+player.weaponBonus;
+    const forceMultiplier=1+(player.upgrades.damage-1)*.25+(player.upgrades.damage2-1)*.18+(player.upgrades.damage3-1)*.30+player.weaponBonus;
     const damage = Math.round(baseDamage * forceMultiplier * (1 + effectiveCharge * .65));
     const wx = mouse.x + game.camera.x - width / 2;
     const wy = mouse.y + game.camera.y - height / 2;
@@ -1861,7 +1867,8 @@ function fireWeapon() {
     if(player.fireCooldown>0)return;
     if(player.energy<10){showToast('Energia insuficiente! O disparo custa 10 ⚡.','text-amber-400');return;}
     player.energy-=10;
-    const mult=(1+(player.upgrades.damage-1)*.25+player.weaponBonus)*(player.powerBuffTimer>0?player.powerBuffMultiplier:1);
+    const forceBonus=(player.upgrades.damage-1)*.25+(player.upgrades.damage2-1)*.18+(player.upgrades.damage3-1)*.30;
+    const mult=(1+forceBonus+player.weaponBonus)*(player.powerBuffTimer>0?player.powerBuffMultiplier:1);
     const damage=Math.round(22*mult),wx=mouse.x+game.camera.x-width/2,wy=mouse.y+game.camera.y-height/2;
     const angle=Math.atan2(wy-player.y,wx-player.x);player.angle=angle;
     const id=player.equippedWeaponItem?.id||'',visual=getWeaponVisual(),rate=player.fireRateBuffTimer>0?player.fireRateMultiplier:1;
@@ -1967,7 +1974,9 @@ function damageEnemy(en, dmg) {
 function damagePlayer(dmg) {
     if (player.invuln > 0 || player.dashActive > 0) return;
     const resistanceLevel=Math.max(1,player.upgrades?.resistance||1);
-    const resistanceReduction=Math.min(.28,(resistanceLevel-1)*.04);
+    const resistance2Level=Math.max(1,player.upgrades?.resistance2||1);
+    const resistance3Level=Math.max(1,player.upgrades?.resistance3||1);
+    const resistanceReduction=Math.min(.55,(resistanceLevel-1)*.04+(resistance2Level-1)*.05+(resistance3Level-1)*.07);
     const incomingDamage=Math.max(1,Math.round(dmg*(1-resistanceReduction))-player.armorBonus);
     player.hp = Math.max(0, player.hp - incomingDamage);
     player.invuln = 0.65;
