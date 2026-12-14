@@ -1006,7 +1006,8 @@ const player = {
         energy: 1,
         shield: 1,
         maneuver: 1,
-        reactor: 1
+        reactor: 1,
+        resistance: 1
     }
 };
 
@@ -1150,16 +1151,16 @@ function selectWeapon(index) {
 const UPGRADE_DEFS = [
     {
         key: 'damage',
-        name: 'Amplificador de Armas',
-        desc: 'Aumenta o dano de todas as armas da nave e do alienígena (+25%).',
+        name: 'Amplificador de Força',
+        desc: 'Aumenta em 25% o dano causado por todas as armas a cada nível.',
         icon: '⚔️',
         baseCost: 30,
         crystalCost: 1
     },
     {
         key: 'maxHp',
-        name: 'Blindagem & Exotraje',
-        desc: 'Aumenta a Integridade/Vida Máxima em +35 HP e restaura a vida.',
+        name: 'Módulo de Vida Máxima',
+        desc: 'Aumenta a vida máxima em +35 HP e recupera parte da vida.',
         icon: '🛡️',
         baseCost: 27,
         crystalCost: 0
@@ -1176,6 +1177,7 @@ const UPGRADE_DEFS = [
         key: 'energy', name: 'Reator de Antimatéria', desc: 'Aumenta a capacidade e regeneração de Energia Plasma (+25).', icon: '🔋', baseCost: 33, crystalCost: 1
     },
     {key:'shield',name:'Escudo Defletor da Nave',desc:'Aumenta a vida máxima em +25 por nível.',icon:'🛡️',baseCost:85,crystalCost:2},
+    {key:'resistance',name:'Revestimento de Nêutrons',desc:'Reduz o dano recebido em 4% por nível (máximo de 28%).',icon:'🔰',baseCost:100,crystalCost:2},
     {key:'maneuver',name:'Estabilizadores Vetoriais',desc:'Melhora a velocidade e resposta de manobra da nave (+8%).',icon:'🚀',baseCost:95,crystalCost:2},
     {key:'reactor',name:'Reator de Fusão Avançado',desc:'Aumenta a energia máxima em +20 por nível.',icon:'⚡',baseCost:110,crystalCost:3}
 ];
@@ -1834,7 +1836,8 @@ function releaseNovaCharge() {
     const mult = (1 + (player.upgrades.damage - 1) * .25 + player.weaponBonus) *
         (player.powerBuffTimer > 0 ? player.powerBuffMultiplier : 1);
     const baseDamage = Math.round(22 * mult);
-    const damage = Math.round(baseDamage * (1 + effectiveCharge * .65));
+    const forceMultiplier=1+(player.upgrades.damage-1)*.25+player.weaponBonus;
+    const damage = Math.round(baseDamage * forceMultiplier * (1 + effectiveCharge * .65));
     const wx = mouse.x + game.camera.x - width / 2;
     const wy = mouse.y + game.camera.y - height / 2;
     const angle = Math.atan2(wy - player.y, wx - player.x);
@@ -1963,7 +1966,10 @@ function damageEnemy(en, dmg) {
 
 function damagePlayer(dmg) {
     if (player.invuln > 0 || player.dashActive > 0) return;
-    player.hp = Math.max(0, player.hp - Math.max(1,dmg-player.armorBonus));
+    const resistanceLevel=Math.max(1,player.upgrades?.resistance||1);
+    const resistanceReduction=Math.min(.28,(resistanceLevel-1)*.04);
+    const incomingDamage=Math.max(1,Math.round(dmg*(1-resistanceReduction))-player.armorBonus);
+    player.hp = Math.max(0, player.hp - incomingDamage);
     player.invuln = 0.65;
     game.shake = 7;
     sfx.hit();
