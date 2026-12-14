@@ -1027,6 +1027,10 @@ let landedShipPos = { x: 0, y: 0 };
 
 // Campo de asteroides e chefe final.
 const ASTEROID_FIELD = { x: 15500, y: -12500, radius: 2600 };
+const SUN_SECTOR = {x:65000,y:52000,radius:1850,hazardRadius:4200};
+let ultimateBossDefeated=false, ultimateBossHp=42000;
+function hasSolarArmor(){return player.equippedArmor?.id==='armor-solar-apex';}
+function spawnUltimateBossIfUnlocked(){if(!finalBossDefeated||ultimateBossDefeated||enemies.some(e=>e.type==='ULTIMATE_BOSS'))return;const level=asteroidFieldRequiredLevel()+8;enemies.push({x:SUN_SECTOR.x,y:SUN_SECTOR.y,vx:0,vy:0,angle:0,radius:190,level,hp:ultimateBossHp,maxHp:42000,speed:105+level*2,damage:Math.round(65*planetDifficulty({requiredLevel:level})),fireTimer:.65,type:'ULTIMATE_BOSS',name:'ARCONTE SOLAR',color:'#ff6b35',xpReward:12000,creditReward:9000});}
 function asteroidFieldRequiredLevel() {
     const hostileLevels = PLANETS_DATA
         .filter(p => !p.market && !p.civilization && !p.marketOnly && p.hasEnemies !== false && p.hasBoss !== false && !!p.bossName)
@@ -1455,6 +1459,7 @@ function populateSpace() {
         });
     }
     spawnFinalBossIfUnlocked();
+    spawnUltimateBossIfUnlocked();
 }
 
 function enterPlanet(planet) {
@@ -1610,6 +1615,10 @@ const MARKET_ITEMS = [
  {id:'potion-fire',category:'FLUIDOS',name:'Catalisador de Íons',desc:'Aumenta a velocidade de disparo por 45 segundos.',price:170,kind:'fireRatePotion'},
  {id:'armor-void',category:'ARMADURAS',name:'Couraça Nebular Aegis',desc:'Reduz o dano recebido.',price:1290,kind:'armor',bonus:6},
  {id:'armor-titan',category:'ARMADURAS',name:'Exoesqueleto Titã K-4',desc:'Proteção reforçada.',price:2040,kind:'armor',bonus:10},
+ {id:'armor-obsidian',category:'ARMADURAS',name:'Couraça Obsidiana X-9',desc:'Blindagem pesada de liga vulcânica.',price:3200,kind:'armor',bonus:14},
+ {id:'armor-nebula',category:'ARMADURAS',name:'Manto Nebular Vórtice',desc:'Blindagem avançada com campo de energia.',price:4900,kind:'armor',bonus:18},
+ {id:'armor-guardian',category:'ARMADURAS',name:'Armadura Guardião Estelar',desc:'Proteção de elite para regiões extremas.',price:7200,kind:'armor',bonus:23},
+ {id:'armor-solar-apex',category:'ARMADURAS',name:'Armadura Solar Apex',desc:'A melhor armadura. Permite movimentação normal na zona da estrela gigante.',price:10500,kind:'armor',bonus:30},
  {id:'weapon-helix',category:'ARMAS',name:'Lança-Helix de Plasma',desc:'Aprimora permanentemente a potência.',price:1830,kind:'weapon',bonus:0.55},
  {id:'weapon-rift',category:'ARMAS',name:'Ruptor de Fenda Z-13',desc:'Tecnologia de dano avançada.',price:2520,kind:'weapon',bonus:0.8},
  {id:'engine-ion',category:'MOTORES',name:'Propulsor Íon-Fantasma',desc:'Aumenta a velocidade da nave.',price:234,kind:'engine',bonus:35},
@@ -1919,12 +1928,8 @@ function damageEnemy(en, dmg) {
         }
 
         // Derrotar o chefe final conclui a campanha.
-        if (en.type === 'FINAL_BOSS') {
-            finalBossHp = 0;
-            finalBossDefeated = true;
-            showToast('SOBERANO DO VAZIO DERROTADO! A galáxia foi libertada!', 'text-purple-300');
-            setTimeout(() => endGame(true), 1200);
-        }
+        if (en.type === 'FINAL_BOSS') {finalBossHp=0;finalBossDefeated=true;showToast('SOBERANO DO VAZIO DERROTADO! O setor da estrela foi desbloqueado!','text-purple-300');}
+        if(en.type==='ULTIMATE_BOSS'){ultimateBossHp=0;ultimateBossDefeated=true;showToast('ARCONTE SOLAR DERROTADO! A aventura foi concluída!','text-amber-300');setTimeout(()=>endGame(true),1600);}
 
         // Se derrotou o Chefe do planeta, dropar o Artefato!
         if (en.type === 'BOSS' && game.currentPlanet) {
@@ -1987,6 +1992,7 @@ function update(dt) {
     const energyRegen = 12 + (player.upgrades.energy - 1) * 4;
     player.energy = Math.min(player.maxEnergy, player.energy + energyRegen * dt);
 
+    if(game.mode==='SPACE'&&Math.hypot(player.x-SUN_SECTOR.x,player.y-SUN_SECTOR.y)<SUN_SECTOR.hazardRadius){player.sunDamageCooldown=(player.sunDamageCooldown||0)-dt;if(player.sunDamageCooldown<=0){damagePlayer(15);player.sunDamageCooldown=1;}}else player.sunDamageCooldown=0;
     // Movimentação do Jogador (Nave ou Alienígena)
     let moveX = 0;
     let moveY = 0;
@@ -2009,7 +2015,8 @@ function update(dt) {
     const baseSpeed = game.mode === 'SPACE' ? 310 : 235;
     const speedMult = 1 + (player.upgrades.speed - 1) * 0.12;
     const dashMult = player.dashActive > 0 ? 2.4 : 1.0;
-    const targetSpeed = (baseSpeed + (player.speedBonus || 0)) * speedMult * dashMult;
+    let targetSpeed = (baseSpeed + (player.speedBonus || 0)) * speedMult * dashMult;
+    if(game.mode==='SPACE'&&Math.hypot(player.x-SUN_SECTOR.x,player.y-SUN_SECTOR.y)<SUN_SECTOR.hazardRadius&&!hasSolarArmor())targetSpeed*=.14;
 
     if (game.mode === 'SPACE') {
         // Inércia suave no espaço
@@ -2491,6 +2498,7 @@ function draw() {
     if (game.mode === 'SPACE') {
         drawSpaceBackground();
         drawPlanets();
+        drawSunSector();
         drawAsteroids();
     } else {
         drawPlanetTerrain();
@@ -2517,10 +2525,12 @@ function draw() {
 
 // Mostra uma seta apontando para o planeta desbloqueado mais próximo.
 function drawNextPlanetArrow() {
+    const ultimateUnlocked = finalBossDefeated && !ultimateBossDefeated;
     const finalUnlocked = allHostileBossesDefeated() && !finalBossDefeated;
     const available = PLANETS_DATA.filter(p => player.level >= p.requiredLevel && !p.cleared);
     let target, targetX, targetY, targetName, targetLevel;
-    if (finalUnlocked) {
+    if(ultimateUnlocked){target={x:SUN_SECTOR.x,y:SUN_SECTOR.y,name:'ESTRELA GIGANTE • ÚLTIMO CHEFE',requiredLevel:player.level};targetX=target.x;targetY=target.y;targetName=target.name;targetLevel=target.requiredLevel;}
+    else if (finalUnlocked) {
         target = { x: ASTEROID_FIELD.x, y: ASTEROID_FIELD.y, name: 'CAMPO DE ASTEROIDES • CHEFE FINAL', requiredLevel: player.level };
         targetX = target.x; targetY = target.y; targetName = target.name; targetLevel = target.requiredLevel;
     } else {
@@ -2693,6 +2703,8 @@ function drawPlanets() {
         ctx.fillText(p.cleared ? '✔ SETOR CONQUISTADO' : `⚠ CHEFE: ${p.bossName}`, p.x, p.y - p.radius - 6);
     });
 }
+
+function drawSunSector(){const x=SUN_SECTOR.x,y=SUN_SECTOR.y,r=SUN_SECTOR.radius;const g=ctx.createRadialGradient(x,y,r*.1,x,y,r*2.3);g.addColorStop(0,'#fff7ae');g.addColorStop(.22,'#ffb52e');g.addColorStop(.58,'#f04418');g.addColorStop(1,'rgba(150,25,8,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*2.3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff3b0';ctx.shadowColor='#ff6b22';ctx.shadowBlur=70;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,170,60,.45)';ctx.lineWidth=8;ctx.beginPath();ctx.arc(x,y,SUN_SECTOR.hazardRadius,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#ffd18a';ctx.font='bold 25px Orbitron';ctx.textAlign='center';ctx.fillText('SETOR DA ESTRELA GIGANTE',x,y-r*2.5);ctx.font='bold 14px Arial';ctx.fillText('RADIAÇÃO EXTREMA • USE A ARMADURA SOLAR APEX',x,y-r*2.5+24);}
 
 function drawAsteroids() {
     ctx.save();
