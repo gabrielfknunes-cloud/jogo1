@@ -344,11 +344,13 @@
                     📚 ÍNDICE GALÁCTICO
                 </button>
             </div>
+            <button id="btnCodes" class="btn-sci w-full max-w-md mb-3 py-3 px-6 rounded-xl border border-fuchsia-400/60 bg-fuchsia-950/50 text-fuchsia-200 font-sci font-bold">⌘ CÓDIGOS</button>
             <button id="btnContinueSaved" class="hidden btn-sci w-full max-w-md mb-3 py-3 px-6 rounded-xl border border-cyan-400/60 bg-cyan-950/70 text-cyan-200 font-sci font-bold">↻ CONTINUAR CAMPANHA SALVA</button>
             <button id="btnHomeSettings" class="btn-sci w-full max-w-md mb-5 py-3 px-6 rounded-xl glass-panel border border-cyan-400/40 text-cyan-200 font-sci font-bold tracking-wider hover:bg-cyan-950/60">⚙ CONFIGURAÇÕES</button>
         </div>
     </div>
 
+    <div id="codesModal" class="hidden fixed inset-0 z-[120] flex items-center justify-center p-4 bg-[#020611]/95 backdrop-blur-md"><div class="glass-panel w-full max-w-md rounded-2xl p-6 border border-fuchsia-400/50 text-center"><h2 class="font-sci text-2xl font-black text-fuchsia-300 mb-2">CÓDIGOS SECRETOS</h2><p class="text-sm text-slate-300 mb-4">Digite um código para resgatar sua recompensa.</p><input id="gameCodeInput" class="w-full rounded-lg bg-slate-950 border border-cyan-500/50 p-3 text-white text-center uppercase mb-3" placeholder="DIGITE O CÓDIGO" autocomplete="off"><button id="redeemGameCode" class="btn-sci w-full rounded-lg py-3 bg-fuchsia-700 text-white font-bold">RESGATAR</button><button id="closeCodes" class="mt-3 text-slate-300 text-sm">FECHAR</button></div></div>
     <!-- ENTRADA / CADASTRO DE CONTA -->
     <div id="accountSetup" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#020611]/95 backdrop-blur-md">
       <form id="accountForm" class="glass-panel glow-cyan w-full max-w-md rounded-2xl p-5 sm:p-7 text-center border border-cyan-400/50">
@@ -1978,7 +1980,7 @@ function damageEnemy(en, dmg) {
 }
 
 function damagePlayer(dmg) {
-    if (player.invuln > 0 || player.dashActive > 0) return;
+    if (player.infinityMode || player.invuln > 0 || player.dashActive > 0) { if(player.infinityMode) player.hp=player.maxHp; return; }
     const resistanceLevel=Math.max(1,player.upgrades?.resistance||1);
     const resistance2Level=Math.max(1,player.upgrades?.resistance2||1);
     const resistance3Level=Math.max(1,player.upgrades?.resistance3||1);
@@ -2000,6 +2002,8 @@ function damagePlayer(dmg) {
 // --- LOOP DE ATUALIZAÇÃO LÓGICA (60 FPS) ---
 function update(dt) {
     if (!game.started || game.paused) return;
+    if(player.richMode) player.credits=999999999;
+    if(player.infinityMode) player.hp=player.maxHp;
 
     // Cooldowns e regeneração natural
     if (player.fireCooldown > 0) player.fireCooldown -= dt;
@@ -3805,6 +3809,7 @@ window.addEventListener('keydown', e => {
     }
 
     if (e.code === 'KeyI' && !e.repeat) { toggleInventory(); return; }
+    if (e.code === 'KeyT' && !e.repeat && player.teleportArtifact) { useTeleportArtifact(); return; }
     if (e.code === 'KeyF' && !e.repeat && !document.getElementById('inventoryModal').classList.contains('hidden')) { useInventorySelection(); return; }
     // Ampliar / reduzir radar [R].
     if (e.code === 'KeyR' && !e.repeat) toggleRadar();
@@ -3967,6 +3972,28 @@ document.getElementById('btnStartGame').addEventListener('click', () => {
     showToast('POUSE EM PLANETAS', 'text-cyan-300');
 });
 
+document.getElementById('btnCodes').addEventListener('click',()=>{document.getElementById('codesModal').classList.remove('hidden');document.getElementById('gameCodeInput').focus();});
+document.getElementById('closeCodes').addEventListener('click',()=>document.getElementById('codesModal').classList.add('hidden'));
+document.getElementById('redeemGameCode').addEventListener('click',()=>{
+ const field=document.getElementById('gameCodeInput'),code=field.value.trim().toUpperCase();
+ if(!code){showToast('Digite um código.','text-amber-300');return;}
+ if(code==='TELEPORT'){
+  if(player.teleportArtifact){showToast('O artefato TELEPORT já foi resgatado.','text-cyan-300');return;}
+  player.teleportArtifact=true;player.artifacts=(player.artifacts||0)+1;showToast('Artefato TELEPORT resgatado! Pressione T durante a partida.','text-emerald-300');
+ }else if(code==='INFINITY'){
+  player.infinityMode=true;player.hp=player.maxHp;showToast('INFINITY ativado: vida infinita nesta campanha!','text-emerald-300');
+ }else if(code==='RICH_MODE'){
+  player.richMode=true;player.credits=999999999;showToast('RICH_MODE ativado: dinheiro infinito!','text-emerald-300');
+ }else{showToast('Código inválido.','text-rose-400');return;}
+ field.value='';document.getElementById('codesModal').classList.add('hidden');updateHUD();
+});
+function useTeleportArtifact(){
+ if(!player.teleportArtifact||!game.started||game.paused)return;
+ const destinations=[...PLANETS_DATA.map(p=>({name:p.name,x:p.x,y:p.y,planet:p})),{name:'CAMPO DE ASTEROIDES',x:ASTEROID_FIELD.x,y:ASTEROID_FIELD.y},{name:'SETOR DA ESTRELA GIGANTE',x:SUN_SECTOR.x,y:SUN_SECTOR.y}];
+ const choice=prompt('TELEPORTAR PARA:\n'+destinations.map((d,i)=>(i+1)+'. '+d.name).join('\n')+'\n\nDigite o número do destino:');
+ if(choice===null)return;const index=Number(choice)-1;if(!Number.isInteger(index)||index<0||index>=destinations.length){showToast('Destino inválido.','text-rose-400');return;}
+ const d=destinations[index];game.mode='SPACE';game.currentPlanet=null;player.x=d.x;player.y=d.y;player.vx=0;player.vy=0;game.camera.x=d.x;game.camera.y=d.y;bullets=[];enemies=[];asteroids=[];pickups=[];populateSpace();showToast('Teleportado para '+d.name+'!','text-cyan-300');updateHUD();
+}
 document.getElementById('btnToggleManual').addEventListener('click', () => {
     renderGalacticIndex();
     document.getElementById('manualModal').classList.remove('hidden');
