@@ -2004,6 +2004,8 @@ function update(dt) {
     if (!game.started || game.paused) return;
     if(player.richMode) player.credits=999999999;
     if(player.infinityMode) player.hp=player.maxHp;
+    if(player.energyMystic) player.energy=player.maxEnergy;
+    if(player.infiniteCrystals) player.crystals=999999999;
 
     // Cooldowns e regeneração natural
     if (player.fireCooldown > 0) player.fireCooldown -= dt;
@@ -2563,6 +2565,7 @@ function draw() {
 
 // Mostra uma seta apontando para o planeta desbloqueado mais próximo.
 function drawNextPlanetArrow() {
+    if (player.level >= 100) return; // No nível 100, mantém somente a seta do mercado.
     const ultimateUnlocked = finalBossDefeated && !ultimateBossDefeated;
     const finalUnlocked = allHostileBossesDefeated() && !finalBossDefeated;
     const available = PLANETS_DATA.filter(p => player.level >= p.requiredLevel && !p.cleared);
@@ -3984,6 +3987,16 @@ document.getElementById('redeemGameCode').addEventListener('click',()=>{
   player.infinityMode=true;player.hp=player.maxHp;showToast('INFINITY ativado: vida infinita nesta campanha!','text-emerald-300');
  }else if(code==='RICH_MODE'){
   player.richMode=true;player.credits=999999999;showToast('RICH_MODE ativado: dinheiro infinito!','text-emerald-300');
+ }else if(code==='FLASH'){
+  if(!player.flashMode){player.speedBonus=(player.speedBonus||0)+500;player.flashMode=true;}
+  showToast('FLASH ativado: velocidade +500!','text-emerald-300');
+ }else if(code==='ENERGY_MISTIC'){
+  player.energyMystic=true;player.energy=player.maxEnergy;showToast('ENERGY_MISTIC ativado: energia plasma infinita!','text-emerald-300');
+ }else if(code==='EXPERIENCE'){
+  player.level=100;player.xp=0;player.xpNext=Math.max(player.xpNext||100,100);
+  showToast('EXPERIENCE ativado: nível 100! A seta hostil foi desativada.','text-emerald-300');
+ }else if(code==='BOM_DIA'){
+  player.infiniteCrystals=true;player.crystals=999999999;showToast('BOM_DIA ativado: diamantes infinitos!','text-emerald-300');
  }else{showToast('Código inválido.','text-rose-400');return;}
  field.value='';document.getElementById('codesModal').classList.add('hidden');updateHUD();
 });
