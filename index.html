@@ -1008,9 +1008,9 @@ const player = {
         maneuver: 1,
         reactor: 1,
         resistance: 1,
-        damage2: 1, damage3: 1,
-        resistance2: 1, resistance3: 1,
-        maxHp2: 1, maxHp3: 1
+        damage2: 1, damage3: 1, damage4: 1,
+        resistance2: 1, resistance3: 1, resistance4: 1,
+        maxHp2: 1, maxHp3: 1, maxHp4: 1
     }
 };
 
@@ -1183,10 +1183,13 @@ const UPGRADE_DEFS = [
     {key:'resistance',name:'Revestimento de Nêutrons',desc:'Reduz o dano recebido em 4% por nível (máximo de 28%).',icon:'🔰',baseCost:100,crystalCost:2},
     {key:'damage2',name:'Amplificador de Força Mk-II',desc:'Aumenta em mais 18% o dano de todas as armas por nível.',icon:'⚔️',baseCost:180,crystalCost:3},
     {key:'damage3',name:'Núcleo de Ruptura Ômega',desc:'Aumenta em mais 30% o dano de todas as armas por nível.',icon:'💥',baseCost:320,crystalCost:5},
+    {key:'damage4',name:'Condensador de Destruição Absoluta',desc:'Aumenta em mais 40% o dano de todas as armas por nível.',icon:'☄️',baseCost:520,crystalCost:8},
     {key:'resistance2',name:'Matriz Defensiva Aegis',desc:'Reduz mais 5% do dano recebido por nível (limite combinado de 55%).',icon:'🛡️',baseCost:190,crystalCost:3},
     {key:'resistance3',name:'Campo de Nêutrons Ômega',desc:'Reduz mais 7% do dano recebido por nível (limite combinado de 55%).',icon:'🔰',baseCost:340,crystalCost:5},
+    {key:'resistance4',name:'Barreira Absoluta Titã',desc:'Reduz mais 9% do dano recebido por nível (limite combinado de 55%).',icon:'🛡️',baseCost:540,crystalCost:8},
     {key:'maxHp2',name:'Bioestrutura Reforçada',desc:'Aumenta a vida máxima em mais 45 HP por nível.',icon:'💚',baseCost:175,crystalCost:2},
     {key:'maxHp3',name:'Coração Estelar',desc:'Aumenta a vida máxima em mais 60 HP por nível.',icon:'❤️',baseCost:310,crystalCost:4},
+    {key:'maxHp4',name:'Matriz Vital Suprema',desc:'Aumenta a vida máxima em mais 80 HP por nível.',icon:'💖',baseCost:500,crystalCost:7},
     {key:'maneuver',name:'Estabilizadores Vetoriais',desc:'Melhora a velocidade e resposta de manobra da nave (+8%).',icon:'🚀',baseCost:95,crystalCost:2},
     {key:'reactor',name:'Reator de Fusão Avançado',desc:'Aumenta a energia máxima em +20 por nível.',icon:'⚡',baseCost:110,crystalCost:3}
 ];
@@ -1237,8 +1240,8 @@ function buyUpgrade(key) {
         player.crystals -= costCr;
         player.upgrades[key]++;
 
-        if (key === 'maxHp' || key === 'maxHp2' || key === 'maxHp3') {
-            const hpIncrease=key==='maxHp'?35:(key==='maxHp2'?45:60);
+        if (key === 'maxHp' || key === 'maxHp2' || key === 'maxHp3' || key === 'maxHp4') {
+            const hpIncrease=key==='maxHp'?35:(key==='maxHp2'?45:(key==='maxHp3'?60:80));
             player.maxHp += hpIncrease;
             player.hp = Math.min(player.maxHp, player.hp + hpIncrease);
         } else if (key === 'energy' || key === 'reactor') {
@@ -1841,11 +1844,11 @@ function releaseNovaCharge() {
     const effectiveCharge = Math.min(charge, Math.max(0, (player.energy - 10) / 8));
     const energyCost = 10 + Math.round(effectiveCharge * 8);
     player.energy -= energyCost;
-    const forceBonus=(player.upgrades.damage-1)*.25+(player.upgrades.damage2-1)*.18+(player.upgrades.damage3-1)*.30;
+    const forceBonus=(player.upgrades.damage-1)*.25+(player.upgrades.damage2-1)*.18+(player.upgrades.damage3-1)*.30+(player.upgrades.damage4-1)*.40;
     const mult = (1 + forceBonus + player.weaponBonus) *
         (player.powerBuffTimer > 0 ? player.powerBuffMultiplier : 1);
     const baseDamage = Math.round(22 * mult);
-    const forceMultiplier=1+(player.upgrades.damage-1)*.25+(player.upgrades.damage2-1)*.18+(player.upgrades.damage3-1)*.30+player.weaponBonus;
+    const forceMultiplier=1+(player.upgrades.damage-1)*.25+(player.upgrades.damage2-1)*.18+(player.upgrades.damage3-1)*.30+(player.upgrades.damage4-1)*.40+player.weaponBonus;
     const damage = Math.round(baseDamage * forceMultiplier * (1 + effectiveCharge * .65));
     const wx = mouse.x + game.camera.x - width / 2;
     const wy = mouse.y + game.camera.y - height / 2;
@@ -1870,7 +1873,7 @@ function fireWeapon() {
     if(player.fireCooldown>0)return;
     if(player.energy<10){showToast('Energia insuficiente! O disparo custa 10 ⚡.','text-amber-400');return;}
     player.energy-=10;
-    const forceBonus=(player.upgrades.damage-1)*.25+(player.upgrades.damage2-1)*.18+(player.upgrades.damage3-1)*.30;
+    const forceBonus=(player.upgrades.damage-1)*.25+(player.upgrades.damage2-1)*.18+(player.upgrades.damage3-1)*.30+(player.upgrades.damage4-1)*.40;
     const mult=(1+forceBonus+player.weaponBonus)*(player.powerBuffTimer>0?player.powerBuffMultiplier:1);
     const damage=Math.round(22*mult),wx=mouse.x+game.camera.x-width/2,wy=mouse.y+game.camera.y-height/2;
     const angle=Math.atan2(wy-player.y,wx-player.x);player.angle=angle;
@@ -1979,7 +1982,8 @@ function damagePlayer(dmg) {
     const resistanceLevel=Math.max(1,player.upgrades?.resistance||1);
     const resistance2Level=Math.max(1,player.upgrades?.resistance2||1);
     const resistance3Level=Math.max(1,player.upgrades?.resistance3||1);
-    const resistanceReduction=Math.min(.55,(resistanceLevel-1)*.04+(resistance2Level-1)*.05+(resistance3Level-1)*.07);
+    const resistance4Level=Math.max(1,player.upgrades?.resistance4||1);
+    const resistanceReduction=Math.min(.55,(resistanceLevel-1)*.04+(resistance2Level-1)*.05+(resistance3Level-1)*.07+(resistance4Level-1)*.09);
     const incomingDamage=Math.max(1,Math.round(dmg*(1-resistanceReduction))-player.armorBonus);
     player.hp = Math.max(0, player.hp - incomingDamage);
     player.invuln = 0.65;
