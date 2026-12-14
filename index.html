@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ZYX: UMA AVENTURA INTERGALÁCTICA</title>
+    <title>ZIYX: UMA AVENTURA INTERGALÁCTICA</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -329,7 +329,7 @@
                 RPG DE EXPLORAÇÃO INTERGALÁCTICA
             </div>
             <h1 class="text-4xl sm:text-6xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-emerald-300 to-purple-400 drop-shadow-[0_0_20px_rgba(0,243,255,0.4)] mb-2">
-                ZYX: UMA AVENTURA INTERGALÁCTICA
+                ZIYX: UMA AVENTURA INTERGALÁCTICA
             </h1>
             <p class="text-slate-300 text-base sm:text-xl max-w-2xl mb-6 font-medium">
                 Assuma o controle de <span class="text-emerald-400 font-bold">ZIYX</span>, um explorador alienígena. Pilote sua nave pelo espaço profundo, enfrente piratas cósmicos, pouse em planetas, colete artefatos e evolua seu arsenal!
@@ -353,7 +353,7 @@
     <div id="accountSetup" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#020611]/95 backdrop-blur-md">
       <form id="accountForm" class="glass-panel glow-cyan w-full max-w-md rounded-2xl p-5 sm:p-7 text-center border border-cyan-400/50">
         <div class="text-4xl mb-2">🚀</div>
-        <h2 class="font-sci text-xl sm:text-2xl font-black text-cyan-300 mb-2">ZYX: UMA AVENTURA INTERGALÁCTICA</h2>
+        <h2 class="font-sci text-xl sm:text-2xl font-black text-cyan-300 mb-2">ZIYX: UMA AVENTURA INTERGALÁCTICA</h2>
         <p class="text-xs sm:text-sm text-slate-300 mb-4">Entre na sua conta ou crie um novo explorador.</p>
         <div class="grid grid-cols-2 gap-2 mb-4">
           <button id="accountLoginTab" type="button" onclick="setAccountMode('login'); return false;" class="rounded-lg border border-cyan-400 bg-cyan-950 py-2 text-cyan-200 font-sci text-xs font-bold">ENTRAR</button>
@@ -413,7 +413,7 @@
                         <span id="hudModeIcon" class="text-lg">🚀</span>
                         <div>
                             <div class="font-sci font-bold text-xs sm:text-sm text-cyan-300 leading-none" id="hudLocation">ESPAÇO PROFUNDO</div>
-                            <div class="text-[11px] text-emerald-400 font-bold" id="hudLevel">NÍVEL 1 • EXPLORADOR ZYX</div>
+                            <div class="text-[11px] text-emerald-400 font-bold" id="hudLevel">NÍVEL 1 • EXPLORADOR ZIYX</div>
                         </div>
                     </div>
                 </div>
@@ -643,7 +643,7 @@
               <path d="M119 144 L151 139 L158 146 L129 158Z" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
               <path d="M148 139 L163 139 L163 151 L150 151Z" fill="#00eaff"/>
             </svg>
-            <small>ZYX • ALIENÍGENA</small>
+            <small>ZIYX • ALIENÍGENA</small>
           </div>
           <div class="inventory-slot slot-weapon" id="inventoryWeaponSlot">⌁<small>ARMA</small></div>
           <div class="inventory-slot slot-artifact" id="inventoryArtifactSlot">✧<small>ARTEFATO</small></div>
@@ -673,7 +673,7 @@ let activeAccountEmail = null;
 let accountMode = 'login';
 /**
  * ============================================================================
- * ZYX: UMA AVENTURA ESPACIAL: A JORNADA DO EXPLORADOR
+ * ZIYX: UMA AVENTURA ESPACIAL: A JORNADA DO EXPLORADOR
  * Motor completo de RPG Espacial e Planetário em HTML5 Canvas
  * ============================================================================
  */
@@ -964,7 +964,7 @@ const game = {
     lastTime: 0
 };
 
-// --- JOGADOR (ALIENÍGENA ZYX & NAVE VANGUARD-X) ---
+// --- JOGADOR (ALIENÍGENA ZIYX & NAVE VANGUARD-X) ---
 const player = {
     x: 0,
     y: 0,
@@ -3008,7 +3008,7 @@ function drawPlayer() {
         ctx.fillRect(-4, -20, 14, 4);
         ctx.fillRect(-4, 16, 14, 4);
     } else {
-        // --- PROTAGONISTA ALIENÍGENA ZYX A PÉ ---
+        // --- PROTAGONISTA ALIENÍGENA ZIYX A PÉ ---
         // Mochila / Traje
         ctx.fillStyle = '#1e293b';
         ctx.beginPath();
@@ -3351,7 +3351,7 @@ function updateHUD() {
     document.getElementById('hudLocation').textContent = game.mode === 'SPACE'
         ? 'ESPAÇO PROFUNDO'
         : `${game.currentPlanet.name}`;
-    document.getElementById('hudLevel').textContent = `NÍVEL ${player.level} • EXPLORADOR ZYX`;
+    document.getElementById('hudLevel').textContent = `NÍVEL ${player.level} • EXPLORADOR ZIYX`;
 
     document.getElementById('hudHpText').textContent = `${Math.ceil(player.hp)} / ${player.maxHp}`;
     document.getElementById('hudHpBar').style.width = `${(player.hp / player.maxHp) * 100}%`;
