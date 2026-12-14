@@ -1027,8 +1027,14 @@ let landedShipPos = { x: 0, y: 0 };
 
 // Campo de asteroides e chefe final.
 const ASTEROID_FIELD = { x: 15500, y: -12500, radius: 2600 };
+function asteroidFieldRequiredLevel() {
+    const hostileLevels = PLANETS_DATA
+        .filter(p => !p.market && !p.civilization && !p.marketOnly && p.hasEnemies !== false && p.hasBoss !== false && !!p.bossName)
+        .map(p => Number(p.requiredLevel) || 1);
+    return (hostileLevels.length ? Math.max(...hostileLevels) : 1) + 2;
+}
 let finalBossDefeated = false;
-let finalBossHp = 6000;
+let finalBossHp = Math.round(6000 * planetDifficulty({requiredLevel: asteroidFieldRequiredLevel()}));
 function allHostileBossesDefeated() {
     const hostileWorlds = PLANETS_DATA.filter(p =>
         !p.market && !p.civilization && !p.marketOnly &&
@@ -1050,9 +1056,14 @@ function spawnAsteroidInField() {
 }
 function spawnFinalBossIfUnlocked() {
     if (!allHostileBossesDefeated() || finalBossDefeated || enemies.some(e => e.type === 'FINAL_BOSS')) return;
+    const fieldLevel = asteroidFieldRequiredLevel();
+    const fieldDifficulty = planetDifficulty({requiredLevel: fieldLevel});
+    const fieldMaxHp = Math.round(6000 * fieldDifficulty);
+    if (!Number.isFinite(finalBossHp) || finalBossHp <= 0) finalBossHp = fieldMaxHp;
     enemies.push({
         x: ASTEROID_FIELD.x, y: ASTEROID_FIELD.y, vx: 0, vy: 0, angle: 0,
-        radius: 112, hp: finalBossHp, maxHp: 6000, speed: 72, damage: 38,
+        radius: 112, level: fieldLevel, hp: finalBossHp, maxHp: fieldMaxHp,
+        speed: 72 + fieldLevel * 2, damage: Math.round(38 * fieldDifficulty),
         fireTimer: 0.8, type: 'FINAL_BOSS', name: 'SOBERANO DO VAZIO',
         color: '#c084fc', xpReward: 2500, creditReward: 1800
     });
@@ -1369,13 +1380,14 @@ function spawnEnemyNearPlayer() {
         enemies.push({
             x: ex, y: ey, vx: 0, vy: 0, angle: 0,
             radius: 20,
+            level: p.requiredLevel,
             hp: Math.round((65 + p.requiredLevel * 18) * planetDifficulty(p)),
             maxHp: Math.round((65 + p.requiredLevel * 18) * planetDifficulty(p)),
             speed: 115 + p.requiredLevel * 4, damage: Math.round(10 * planetDifficulty(p)),
             fireTimer: Math.random() * 2,
             type: 'ALIEN_BEAST',
             name: p.enemyName, color: p.enemyColor,
-            xpReward: 30, creditReward: 18
+            xpReward: Math.round(30 * planetDifficulty(p)), creditReward: Math.round(18 * planetDifficulty(p))
         });
     }
 }
@@ -1411,7 +1423,7 @@ function populateSpace() {
     }
 
     // Região especial com grande concentração de asteroides.
-    for (let i = 0; i < 58; i++) spawnAsteroidInField();
+    for (let i = 0; i < 120; i++) spawnAsteroidInField();
 
     // Gerar Piratas Espaciais e Sentinelas
     for (let i = 0; i < 28; i++) {
@@ -1543,6 +1555,7 @@ function enterPlanet(planet) {
             vy: 0,
             angle: Math.PI / 2,
             radius: 44,
+            level: planet.requiredLevel,
             hp: Math.round((360 + planet.requiredLevel * 75) * difficulty),
             maxHp: Math.round((360 + planet.requiredLevel * 75) * difficulty),
             speed: 85 + planet.requiredLevel * 3,
@@ -1606,10 +1619,30 @@ const MARKET_ITEMS = [
 ];
 
 // --- ÍNDICE GALÁCTICO: DESCOBERTAS DA CAMPANHA ---
+function codexStorageKey() {
+    return activeAccountEmail ? 'xenoOdysseyCodex_' + activeAccountEmail : null;
+}
+function saveCodexProgress() {
+    try {
+        const key = codexStorageKey();
+        if (key) localStorage.setItem(key, JSON.stringify(player.codexUnlocked || {}));
+    } catch (err) { console.warn('Não foi possível salvar o índice:', err); }
+}
+function loadCodexProgress() {
+    try {
+        const key = codexStorageKey();
+        if (!key) return;
+        const saved = JSON.parse(localStorage.getItem(key) || '{}');
+        if (!player.codexUnlocked || typeof player.codexUnlocked !== 'object') player.codexUnlocked = {};
+        player.codexUnlocked = { ...saved, ...player.codexUnlocked };
+        saveCodexProgress();
+    } catch (err) { console.warn('Não foi possível carregar o índice:', err); }
+}
 function unlockIndexEntry(type, id) {
     if (!id) return;
     if (!player.codexUnlocked || typeof player.codexUnlocked !== 'object') player.codexUnlocked = {};
     player.codexUnlocked[type + ':' + id] = true;
+    saveCodexProgress();
 }
 function renderGalacticIndex() {
     const root = document.getElementById('indexContent');
@@ -1620,10 +1653,12 @@ function renderGalacticIndex() {
     const groups = [
         {type:'planet', title:'🌍 MUNDOS VISITADOS', entries:PLANETS_DATA.map(p=>({id:p.id,name:p.name,desc:p.subtitle || 'Mundo desconhecido'}))},
         {type:'enemy', title:'👾 INIMIGOS DERROTADOS', entries:uniqueEntries(PLANETS_DATA.filter(p=>p.enemyName).map(p=>p.enemyName).concat(['Caça Pirata','Cruzador Pirata'])).map(name=>({id:name,name,desc:'Inimigo registrado após ser derrotado.'}))},
-        {type:'boss', title:'☠️ CHEFES DERROTADOS', entries:uniqueEntries(PLANETS_DATA.filter(p=>p.bossName).map(p=>p.bossName)).map(name=>({id:name,name,desc:'Guardião registrado após ser derrotado.'}))},
+        {type:'boss', title:'☠️ CHEFES DERROTADOS', entries:uniqueEntries(PLANETS_DATA.filter(p=>p.bossName).map(p=>p.bossName).concat(['SOBERANO DO VAZIO'])).map(name=>({id:name,name,desc:'Guardião registrado após ser derrotado.'}))},
         {type:'ship', title:'🚀 NAVES ADQUIRIDAS', entries:MARKET_ITEMS.filter(i=>i.kind==='ship'||i.kind==='shipModel').map(i=>({id:i.id,name:i.name,desc:i.desc}))},
         {type:'weapon', title:'⚡ ARMAS ADQUIRIDAS', entries:MARKET_ITEMS.filter(i=>i.kind==='weapon').map(i=>({id:i.id,name:i.name,desc:i.desc}))},
-        {type:'armor', title:'🛡️ ARMADURAS ADQUIRIDAS', entries:MARKET_ITEMS.filter(i=>i.kind==='armor').map(i=>({id:i.id,name:i.name,desc:i.desc}))}
+        {type:'armor', title:'🛡️ ARMADURAS ADQUIRIDAS', entries:MARKET_ITEMS.filter(i=>i.kind==='armor').map(i=>({id:i.id,name:i.name,desc:i.desc}))},
+        {type:'potion', title:'🧪 POÇÕES ADQUIRIDAS', entries:MARKET_ITEMS.filter(i=>['healPotion','powerPotion','maxHpPotion','fireRatePotion'].includes(i.kind)).map(i=>({id:i.id,name:i.name,desc:i.desc}))},
+        {type:'skin', title:'🎨 VISUAIS ADQUIRIDOS', entries:MARKET_ITEMS.filter(i=>i.kind==='alien').map(i=>({id:i.id,name:i.name,desc:i.desc}))}
     ];
     let total=0, count=0;
     root.innerHTML='';
@@ -1754,6 +1789,8 @@ function buyMarketItem(item) {
  if(item.kind==='shipModel')player.shipModel=item.model;
  if(item.kind==='alien')player.alienSkin=item.color;
  if(['weapon','armor','ship','shipModel'].includes(item.kind)) unlockIndexEntry(item.kind === 'ship' || item.kind === 'shipModel' ? 'ship' : item.kind, item.id);
+ if(['healPotion','powerPotion','maxHpPotion','fireRatePotion'].includes(item.kind)) unlockIndexEntry('potion', item.id);
+ if(item.kind==='alien') unlockIndexEntry('skin', item.id);
  sfx.pickup(); showToast(item.name+' adquirido!','text-emerald-300');
  renderMarket(activeMarketFilter); updateHUD();
 }
@@ -1819,6 +1856,17 @@ function fireWeapon() {
     if(id==='weapon-rift'){
         const targets=enemies.filter(en=>en.hp>0).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y)).slice(0,2);
         for(let k=0;k<2;k++){const target=targets[k]||targets[0],ang=target?Math.atan2(target.y-player.y,target.x-player.x):angle+(k?-.13:.13);bullets.push({x:sx,y:sy,vx:Math.cos(ang)*430,vy:Math.sin(ang)*430,radius:7,damage,color:'#e879f9',shotStyle:'electric',fromPlayer:true,homing:true,targetRef:target||null,pierceRemaining:0,hitTargets:[],life:2.4});}return;
+    }
+    if(id==='weapon-pulse'){
+        const aimX=wx, aimY=wy;
+        const target=enemies.filter(en=>en.hp>0)
+            .map(en=>({enemy:en,aimDistance:Math.hypot(en.x-aimX,en.y-aimY)}))
+            .filter(item=>item.aimDistance<125)
+            .sort((a,b)=>a.aimDistance-b.aimDistance)[0]?.enemy || null;
+        const shotAngle=target?Math.atan2(target.y-sy,target.x-sx):angle;
+        bullets.push({x:sx,y:sy,vx:Math.cos(shotAngle)*520,vy:Math.sin(shotAngle)*520,radius:7,damage,color:'#67e8f9',shotStyle:'electric',fromPlayer:true,homing:!!target,targetRef:target,pierceRemaining:0,hitTargets:[],life:2.8});
+        spawnParticles(sx,sy,'#67e8f9',7,90);
+        return;
     }
     bullets.push({x:sx,y:sy,vx:Math.cos(angle)*680,vy:Math.sin(angle)*680,radius:visual.shotRadius,damage,color:visual.shotColor,shotStyle:visual.shotStyle,fromPlayer:true,explosive:id==='weapon-nova',areaRadius:id==='weapon-nova'?145:0,pierceRemaining:id==='weapon-quantum'?1:0,hitTargets:[],life:1.5});
 }
@@ -4056,6 +4104,7 @@ function saveAccountAndEnter(platform) {
     }
 
     activeAccountEmail = email;
+    loadCodexProgress();
     try { localStorage.setItem('xenoOdysseyProfile', JSON.stringify({ ...account, platform })); } catch (err) {}
     applySelectedPlatform(platform);
     document.getElementById('btnContinueSaved').classList.toggle('hidden', !hasSavedCampaign());
