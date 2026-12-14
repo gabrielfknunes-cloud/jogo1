@@ -1187,6 +1187,7 @@ function renderUpgrades() {
     container.innerHTML = '';
 
     UPGRADE_DEFS.forEach(upg => {
+        if(!Number.isFinite(player.upgrades[upg.key])) player.upgrades[upg.key]=1;
         const lvl = player.upgrades[upg.key];
         const costC = Math.floor(upg.baseCost * Math.pow(1.30, lvl - 1));
         const costCr = upg.crystalCost > 0 ? Math.floor(upg.crystalCost + (lvl - 1) * 0.5) : 0;
@@ -1217,7 +1218,7 @@ function buyUpgrade(key) {
     const lvl = player.upgrades[key];
     if (lvl >= 8) return;
 
-    const costC = Math.floor(def.baseCost * Math.pow(1.45, lvl - 1));
+    const costC = Math.floor(def.baseCost * Math.pow(1.30, lvl - 1));
     const costCr = def.crystalCost > 0 ? Math.floor(def.crystalCost + (lvl - 1) * 0.5) : 0;
 
     if (player.credits >= costC && player.crystals >= costCr) {
@@ -1772,13 +1773,14 @@ function renderMarket(type) {
   const crystalCost=item.crystalCost||0;
   const canAfford=player.credits>=price&&player.crystals>=crystalCost;
   const label=owned?'ADQUIRIDO':canAfford?'COMPRAR':(player.credits<price?'CRÉDITOS INSUFICIENTES':'DIAMANTES INSUFICIENTES');
-  card.innerHTML='<div><div class="font-sci font-bold text-cyan-300">'+item.name+'</div><p class="text-xs text-slate-300 mt-2">'+item.desc+'</p></div><div class="flex justify-between items-center gap-2"><span class="text-amber-400 font-bold">🪙 '+price+'</span><button class="btn-sci rounded-lg px-3 py-2 text-xs font-sci font-bold bg-gradient-to-r from-cyan-600 to-emerald-600 text-white disabled:opacity-40" '+(owned||player.credits<price?'disabled':'')+'>'+label+'</button></div>';
+  card.innerHTML='<div><div class="font-sci font-bold text-cyan-300">'+item.name+'</div><p class="text-xs text-slate-300 mt-2">'+item.desc+'</p></div><div class="flex justify-between items-center gap-2"><span class="text-amber-400 font-bold">🪙 '+price+(crystalCost?' + 💎 '+crystalCost:'')+'</span><button class="btn-sci rounded-lg px-3 py-2 text-xs font-sci font-bold bg-gradient-to-r from-cyan-600 to-emerald-600 text-white disabled:opacity-40" '+(owned||!canAfford?'disabled':'')+'>'+label+'</button></div>';
   card.querySelector('button').addEventListener('click',()=>buyMarketItem(item)); list.appendChild(card);
  });
 
 }
 function buyMarketItem(item) {
   const price=marketItemPrice(item);
+  const crystalCost=item.crystalCost||0;
   player.purchasedUniqueItems ||= [];
   const uniquePurchase = ['weapon','armor','ship','shipModel','alien'].includes(item.kind);
   const alreadyOwned = player.purchasedUniqueItems.includes(item.id) ||
