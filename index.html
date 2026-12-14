@@ -221,7 +221,7 @@
 .inventory-avatar{font-size:112px;filter:drop-shadow(0 0 18px #00cfff88);display:flex;flex-direction:column;align-items:center}
 .inventory-avatar small,.inventory-slot small{font:700 8px 'Orbitron',sans-serif;color:#9edfff;letter-spacing:.5px}
 .inventory-slot{position:absolute;width:76px;height:72px;border:2px solid #168dc7;border-radius:12px;background:#061a37eF;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#55eaff;font-size:25px;box-shadow:0 0 12px #00cfff33}
-.slot-armor{top:12px;right:8px}.slot-weapon{top:42%;left:8px}.slot-artifact{bottom:12px;right:8px}
+.slot-armor{top:12px;right:8px}.slot-weapon{top:42%;left:8px}
 .inventory-equip-summary{font-size:10px;line-height:1.8;color:#b9d8f5;padding:8px 3px}
 .inventory-detail-name{font:900 20px 'Orbitron',sans-serif;color:#40edff;margin:10px 0 4px;overflow-wrap:anywhere}
 .inventory-detail-type{color:#a9c6e8;font-size:12px;margin-bottom:10px}
@@ -646,7 +646,6 @@
             <small>ZIYX • ALIENÍGENA</small>
           </div>
           <div class="inventory-slot slot-weapon" id="inventoryWeaponSlot">⌁<small>ARMA</small></div>
-          <div class="inventory-slot slot-artifact" id="inventoryArtifactSlot">✧<small>ARTEFATO</small></div>
         </div>
         <div id="inventoryEquipmentSummary" class="inventory-equip-summary"></div>
       </section>
@@ -1004,7 +1003,10 @@ const player = {
         damage: 1,
         maxHp: 1,
         speed: 1,
-        energy: 1
+        energy: 1,
+        shield: 1,
+        maneuver: 1,
+        reactor: 1
     }
 };
 
@@ -1114,7 +1116,7 @@ function addFloatingText(x, y, text, color = '#ffffff') {
 function getWeaponVisual() {
     const id = player.equippedWeaponItem?.id || '';
     const purchased = {
-        'weapon-pulse':   {color:'#22d3ee',shotColor:'#67e8f9',shape:'pulse',shotStyle:'bolt',shotRadius:4},
+        'weapon-pulse':   {color:'#22d3ee',shotColor:'#67e8f9',shape:'pulse',shotStyle:'lightning',shotRadius:6},
         'weapon-nova':    {color:'#fb923c',shotColor:'#67e8f9',shape:'nova',shotStyle:'bolt',shotRadius:5},
         'weapon-quantum': {color:'#c084fc',shotColor:'#e9d5ff',shape:'quantum',shotStyle:'ring',shotRadius:7},
         'weapon-helix':   {color:'#84cc16',shotColor:'#bef264',shape:'helix',shotStyle:'ring',shotRadius:5},
@@ -1171,13 +1173,11 @@ const UPGRADE_DEFS = [
         crystalCost: 0
     },
     {
-        key: 'energy',
-        name: 'Reator de Antimatéria',
-        desc: 'Aumenta a capacidade e regeneração de Energia Plasma (+25).',
-        icon: '🔋',
-        baseCost: 33,
-        crystalCost: 1
-    }
+        key: 'energy', name: 'Reator de Antimatéria', desc: 'Aumenta a capacidade e regeneração de Energia Plasma (+25).', icon: '🔋', baseCost: 33, crystalCost: 1
+    },
+    {key:'shield',name:'Escudo Defletor da Nave',desc:'Aumenta a vida máxima em +25 por nível.',icon:'🛡️',baseCost:85,crystalCost:2},
+    {key:'maneuver',name:'Estabilizadores Vetoriais',desc:'Melhora a velocidade e resposta de manobra da nave (+8%).',icon:'🚀',baseCost:95,crystalCost:2},
+    {key:'reactor',name:'Reator de Fusão Avançado',desc:'Aumenta a energia máxima em +20 por nível.',icon:'⚡',baseCost:110,crystalCost:3}
 ];
 
 function renderUpgrades() {
@@ -1228,10 +1228,10 @@ function buyUpgrade(key) {
         if (key === 'maxHp') {
             player.maxHp += 35;
             player.hp = Math.min(player.maxHp, player.hp + 50);
-        } else if (key === 'energy') {
-            player.maxEnergy += 25;
-            player.energy = player.maxEnergy;
-        }
+        } else if (key === 'energy' || key === 'reactor') {
+            const increase=key==='reactor'?20:25;player.maxEnergy+=increase;player.energy=player.maxEnergy;
+        } else if(key==='shield') {player.maxHp+=25;player.hp=Math.min(player.maxHp,player.hp+25);}
+        else if(key==='maneuver') {player.speedBonus=(player.speedBonus||0)+22;}
 
         sfx.pickup();
         showToast(`Melhoria aplicada: ${def.name} (Nível ${player.upgrades[key]})!`);
@@ -1623,6 +1623,9 @@ const MARKET_ITEMS = [
  {id:'weapon-rift',category:'ARMAS',name:'Ruptor de Fenda Z-13',desc:'Tecnologia de dano avançada.',price:2520,kind:'weapon',bonus:0.8},
  {id:'engine-ion',category:'MOTORES',name:'Propulsor Íon-Fantasma',desc:'Aumenta a velocidade da nave.',price:234,kind:'engine',bonus:35},
  {id:'engine-warp',category:'MOTORES',name:'Núcleo de Dobra Vórtice',desc:'Grande melhoria de velocidade.',price:372,kind:'engine',bonus:60},
+ {id:'engine-quantum',category:'MOTORES',name:'Motor Quântico Hyperion',desc:'Propulsão de elite para a nave (+85 velocidade).',price:1150,crystalCost:3,kind:'engine',bonus:85},
+ {id:'engine-singularity',category:'MOTORES',name:'Propulsor de Singularidade',desc:'Aceleração extrema para viagens longas (+110 velocidade).',price:1850,crystalCost:5,kind:'engine',bonus:110},
+ {id:'engine-overdrive',category:'MOTORES',name:'Núcleo Overdrive Ômega',desc:'Sistema máximo de propulsão (+140 velocidade).',price:2600,crystalCost:8,kind:'engine',bonus:140},
  {id:'ship-leviathan',category:'NAVES',name:'Nave Leviatã Arclight',desc:'Modelo pesado de longo alcance.',price:3750,kind:'shipModel',model:'cruiser'},
  {id:'ship-wisp',category:'NAVES',name:'Nave Fantasma Wisp',desc:'Modelo leve e ágil.',price:3240,kind:'shipModel',model:'interceptor'}
 
@@ -1766,7 +1769,9 @@ function renderMarket(type) {
   const owned = player.purchasedUniqueItems.includes(item.id) || legacyOwned || equipped;
   if (owned && !player.purchasedUniqueItems.includes(item.id)) player.purchasedUniqueItems.push(item.id);
   const card=document.createElement('div'); card.className='bg-slate-900/90 border border-cyan-500/25 p-4 rounded-xl flex flex-col justify-between gap-3';
-  const label=owned?'ADQUIRIDO':player.credits>=price?'COMPRAR':'CRÉDITOS INSUFICIENTES';
+  const crystalCost=item.crystalCost||0;
+  const canAfford=player.credits>=price&&player.crystals>=crystalCost;
+  const label=owned?'ADQUIRIDO':canAfford?'COMPRAR':(player.credits<price?'CRÉDITOS INSUFICIENTES':'DIAMANTES INSUFICIENTES');
   card.innerHTML='<div><div class="font-sci font-bold text-cyan-300">'+item.name+'</div><p class="text-xs text-slate-300 mt-2">'+item.desc+'</p></div><div class="flex justify-between items-center gap-2"><span class="text-amber-400 font-bold">🪙 '+price+'</span><button class="btn-sci rounded-lg px-3 py-2 text-xs font-sci font-bold bg-gradient-to-r from-cyan-600 to-emerald-600 text-white disabled:opacity-40" '+(owned||player.credits<price?'disabled':'')+'>'+label+'</button></div>';
   card.querySelector('button').addEventListener('click',()=>buyMarketItem(item)); list.appendChild(card);
  });
@@ -1783,8 +1788,8 @@ function buyMarketItem(item) {
     (item.kind==='shipModel' && player.shipModel===item.model) ||
     (item.kind==='alien' && player.alienSkin===item.color);
   if (uniquePurchase && alreadyOwned) { showToast('Este item já foi adquirido.','text-amber-300'); renderMarket(activeMarketFilter); return; }
-  if(player.credits<price)return;
-  player.credits-=price;
+  if(player.credits<price||player.crystals<crystalCost){showToast('Recursos insuficientes para esta compra.','text-amber-300');return;}
+  player.credits-=price;player.crystals-=crystalCost;
   if (uniquePurchase) player.purchasedUniqueItems.push(item.id);
  player.inventory ||= {weapons:[],armors:[],potions:[]};
  if(item.kind==='weapon')player.inventory.weapons.push({id:item.id,name:item.name,desc:item.desc,bonus:item.bonus});
@@ -1874,7 +1879,8 @@ function fireWeapon() {
             .filter(item=>item.aimDistance<125)
             .sort((a,b)=>a.aimDistance-b.aimDistance)[0]?.enemy || null;
         const shotAngle=target?Math.atan2(target.y-sy,target.x-sx):angle;
-        bullets.push({x:sx,y:sy,vx:Math.cos(shotAngle)*520,vy:Math.sin(shotAngle)*520,radius:7,damage,color:'#67e8f9',shotStyle:'electric',fromPlayer:true,homing:!!target,targetRef:target,pierceRemaining:0,hitTargets:[],life:2.8});
+        bullets.push({x:sx,y:sy,vx:Math.cos(shotAngle)*520,vy:Math.sin(shotAngle)*520,radius:9,damage,color:'#67e8f9',shotStyle:'lightning',fromPlayer:true,homing:!!target,targetRef:target,pierceRemaining:0,hitTargets:[],life:2.8});
+        weaponBeams.push({x1:sx,y1:sy,x2:sx+Math.cos(shotAngle)*95,y2:sy+Math.sin(shotAngle)*95,color:'#22d3ee',life:.2,maxLife:.2,width:5,lightning:true});
         spawnParticles(sx,sy,'#67e8f9',7,90);
         return;
     }
@@ -1911,6 +1917,7 @@ function triggerExplosion(x, y, radius, damage, color) {
 function damageEnemy(en, dmg) {
     en.hp -= dmg;
     if (en.type === 'FINAL_BOSS' && en.hp > 0) finalBossHp = en.hp;
+    if (en.type === 'ULTIMATE_BOSS' && en.hp > 0) ultimateBossHp = en.hp;
     addFloatingText(en.x, en.y - en.radius, `-${dmg}`, '#ffaa00');
     spawnParticles(en.x, en.y, en.color, 5, 90);
 
@@ -1919,12 +1926,15 @@ function damageEnemy(en, dmg) {
         spawnParticles(en.x, en.y, en.color, 20, 180);
         game.kills++;
         unlockIndexEntry((en.type === 'BOSS' || en.type === 'FINAL_BOSS') ? 'boss' : 'enemy', en.name || en.type);
-        gainXP(en.xpReward);
+        const rewardDifficulty = planetDifficulty({requiredLevel:Math.max(1,en.level||game.currentPlanet?.requiredLevel||1)});
+        const rewardMultiplier = 1 + (rewardDifficulty-1)*1.35;
+        gainXP(Math.round((en.xpReward||0)*rewardMultiplier));
 
-        // Dropar créditos e cristais
-        pickups.push({ x: en.x - 10, y: en.y, type: 'CREDIT', value: en.creditReward });
-        if (Math.random() < 0.45 || en.type === 'BOSS') {
-            pickups.push({ x: en.x + 12, y: en.y, type: 'CRYSTAL', value: en.type === 'BOSS' ? 3 : 1 });
+        // Recompensas aumentam junto com o nível/dificuldade do inimigo.
+        const creditReward = Math.round((en.creditReward||0)*rewardMultiplier);
+        pickups.push({ x: en.x - 10, y: en.y, type: 'CREDIT', value: creditReward });
+        if (Math.random() < Math.min(.9,.35+rewardDifficulty*.08) || en.type === 'BOSS' || en.type === 'FINAL_BOSS' || en.type === 'ULTIMATE_BOSS') {
+            pickups.push({ x: en.x + 12, y: en.y, type: 'CRYSTAL', value: Math.max(1,Math.round((en.type==='BOSS'?3:1)*rewardMultiplier)) });
         }
 
         // Derrotar o chefe final conclui a campanha.
@@ -3208,6 +3218,8 @@ function drawBullets() {
             ctx.beginPath(); ctx.arc(b.x, b.y, b.radius * pulse, 0, Math.PI * 2); ctx.fill();
             ctx.beginPath(); ctx.arc(b.x, b.y, b.radius * .42, 0, Math.PI * 2);
             ctx.fillStyle = '#ffffff'; ctx.fill();
+        } else if (b.fromPlayer && b.shotStyle === 'lightning') {
+            const a=Math.atan2(b.vy,b.vx),len=58;ctx.translate(b.x,b.y);ctx.rotate(a);ctx.lineCap='round';ctx.strokeStyle='#67e8f9';ctx.lineWidth=5;ctx.shadowColor='#22d3ee';ctx.shadowBlur=22;ctx.beginPath();ctx.moveTo(-len,0);for(let k=1;k<=7;k++)ctx.lineTo(-len+k*len/7,(Math.random()-.5)*18);ctx.lineTo(10,0);ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(-len,0);ctx.lineTo(10,0);ctx.stroke();ctx.fillStyle='#cffafe';ctx.beginPath();ctx.arc(8,0,5,0,Math.PI*2);ctx.fill();
         } else if (b.fromPlayer && b.shotStyle === 'bolt') {
             ctx.translate(b.x, b.y); ctx.rotate(Math.atan2(b.vy, b.vx));
             ctx.fillRect(-b.radius * 1.8, -b.radius * 0.55, b.radius * 3.6, b.radius * 1.1);
@@ -3658,7 +3670,6 @@ function getInventoryEntries(){
  player.inventory.weapons ||= [];player.inventory.armors ||= [];player.inventory.potions ||= [];
  const entries=[];
  player.inventory.weapons.forEach((item,index)=>entries.push({item,kind:'weapon',index,group:'weapons',icon:'🔫'}));
- (player.relics||[]).forEach((name,index)=>entries.push({item:{id:'relic-'+index,name,desc:'Relíquia recuperada após derrotar um chefe.',kind:'artifact'},kind:'artifact',index,group:'relics',icon:'💠'}));
  player.inventory.armors.forEach((item,index)=>entries.push({item,kind:'armor',index,group:'armors',icon:'🛡️'}));
  player.inventory.potions.forEach((item,index)=>entries.push({item,kind:item.kind||'potion',index,group:'potions',icon:item.kind==='healPotion'?'🧰':item.kind==='powerPotion'?'⚡':'🧪'}));
  return entries;
