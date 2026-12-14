@@ -1059,7 +1059,8 @@ function spawnFinalBossIfUnlocked() {
     const fieldLevel = asteroidFieldRequiredLevel();
     const fieldDifficulty = planetDifficulty({requiredLevel: fieldLevel});
     const fieldMaxHp = Math.round(6000 * fieldDifficulty);
-    if (!Number.isFinite(finalBossHp) || finalBossHp <= 0) finalBossHp = fieldMaxHp;
+    // Atualiza salvamentos antigos que ainda guardavam o HP padrão de 6.000.
+    if (!Number.isFinite(finalBossHp) || finalBossHp <= 0 || finalBossHp === 6000) finalBossHp = fieldMaxHp;
     enemies.push({
         x: ASTEROID_FIELD.x, y: ASTEROID_FIELD.y, vx: 0, vy: 0, angle: 0,
         radius: 112, level: fieldLevel, hp: finalBossHp, maxHp: fieldMaxHp,
