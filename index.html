@@ -3844,6 +3844,7 @@ function dropInventorySelection(){
 document.querySelectorAll('.inventory-tab').forEach(b=>b.addEventListener('click',()=>setInventoryTab(b.dataset.invTab)));
 document.getElementById('btnCloseInventory').addEventListener('click',toggleInventory);
 document.getElementById('btnInventoryUse').addEventListener('click',useInventorySelection);
+document.querySelectorAll('.hotbar-assign').forEach(b=>b.addEventListener('click',()=>assignHotbar(Number(b.dataset.hotbar))));
 document.getElementById('btnInventoryDrop').addEventListener('click',dropInventorySelection);
 document.getElementById('btnInventoryInfo').addEventListener('click',()=>{if(inventorySelection)showToast(inventorySelection.item.name+' selecionado.','text-cyan-300');});
 
