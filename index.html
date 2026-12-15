@@ -3787,7 +3787,7 @@ function renderInventory(){
  document.getElementById('inventoryDetailName').textContent=item.name||'Item';
  document.getElementById('inventoryDetailType').textContent=({weapon:'ARMA',armor:'ARMADURA',artifact:'ARTEFATO',healPotion:'POÇÃO DE CURA',powerPotion:'POÇÃO DE PODER',maxHpPotion:'POÇÃO VITAL',fireRatePotion:'POÇÃO DE VELOCIDADE'})[selected.kind]||'ITEM';
  document.getElementById('inventoryDetailIcon').textContent=selected.icon;
- document.getElementById('inventoryDetailStats').textContent=selected.kind==='weapon'?'Bônus de dano: '+(item.bonus||0)+'\nTipo: Equipamento':selected.kind==='armor'?'Bônus de proteção: '+(item.bonus||0)+'\nTipo: Equipamento':selected.kind==='artifact'?'Categoria: Relíquia\nValor de venda: 250 créditos':'Quantidade: 1\nTipo: Consumível';
+ document.getElementById('inventoryDetailStats').textContent=selected.kind==='weapon'?'Bônus de dano: '+(item.bonus||0)+'\nCusto do disparo: 10 de energia\\nTipo: Equipamento':selected.kind==='armor'?'Bônus de proteção: '+(item.bonus||0)+'\nTipo: Equipamento':selected.kind==='artifact'?'Categoria: Relíquia\nValor de venda: 250 créditos':'Quantidade: 1\nTipo: Consumível';
  document.getElementById('inventoryDetailDescription').textContent=item.desc||'Item coletado durante sua jornada.';
  use.disabled=selected.kind==='artifact';
  use.textContent=selected.kind==='weapon'||selected.kind==='armor'?'⇄　EQUIPAR':selected.kind==='artifact'?'ARTEFATO DE COLEÇÃO':'⚙　USAR';
