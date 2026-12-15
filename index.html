@@ -987,6 +987,7 @@ const player = {
     shipUpgrades: {},
     shipLastCombat: 0,
     shipHeatCapacity: 100,
+    shipHeat: 0,
     energy: 100,
     maxEnergy: 100,
     credits: 60,
@@ -1848,7 +1849,7 @@ function buyMarketItem(item) {
  if(item.kind==='ship')player.shipSkin=item.color;
  if(item.kind==='shipModel')player.shipModel=item.model;
  if(item.kind==='alien')player.alienSkin=item.color;
- if(item.kind==='shipUpgrade') player.purchasedUniqueItems.push(item.id);
+ // A melhoria já foi marcada como aquisição única no início da compra.
  if(['weapon','armor','ship','shipModel'].includes(item.kind)) unlockIndexEntry(item.kind === 'ship' || item.kind === 'shipModel' ? 'ship' : item.kind, item.id);
  if(['healPotion','powerPotion','maxHpPotion','fireRatePotion'].includes(item.kind)) unlockIndexEntry('potion', item.id);
  if(item.kind==='alien') unlockIndexEntry('skin', item.id);
@@ -1866,6 +1867,7 @@ function releaseNovaCharge() {
     const charge = Math.max(0, Math.min(2.5, player.novaChargeTime || 0));
     player.novaChargeTime = 0;
     if (charge <= 0) return;
+    if(game.mode==='SPACE' && (player.shipHeat||0)>=(player.shipHeatCapacity||100)){showToast('Canhões superaquecidos! Aguarde o resfriamento.','text-amber-300');return;}
     if (player.energy < 10) {
         showToast('Energia insuficiente para disparar o Emissor Nova.', 'text-amber-400');
         return;
@@ -1875,6 +1877,7 @@ function releaseNovaCharge() {
     const effectiveCharge = Math.min(charge, Math.max(0, (player.energy - 10) / 8));
     const energyCost = 10 + Math.round(effectiveCharge * 8);
     player.energy -= energyCost;
+    if(game.mode==='SPACE')player.shipHeat=(player.shipHeat||0)+20;
     const forceBonus=(player.upgrades.damage-1)*.25+(player.upgrades.damage2-1)*.18+(player.upgrades.damage3-1)*.30+(player.upgrades.damage4-1)*.40;
     const mult = (1 + forceBonus + player.weaponBonus) *
         (player.powerBuffTimer > 0 ? player.powerBuffMultiplier : 1);
@@ -1903,14 +1906,16 @@ function releaseNovaCharge() {
 
 function fireWeapon() {
     if(player.fireCooldown>0)return;
+    if(game.mode==='SPACE' && (player.shipHeat||0)>=(player.shipHeatCapacity||100)){showToast('Canhões superaquecidos! Aguarde o resfriamento.','text-amber-300');return;}
     if(player.energy<10){showToast('Energia insuficiente! O disparo custa 10 ⚡.','text-amber-400');return;}
     player.energy-=10;
+    if(game.mode==='SPACE')player.shipHeat=(player.shipHeat||0)+12;
     const shipStats=game.mode==='SPACE'?(player.shipUpgrades||{}):{};
     const forceBonus=(player.upgrades.damage-1)*.25+(player.upgrades.damage2-1)*.18+(player.upgrades.damage3-1)*.30+(player.upgrades.damage4-1)*.40;
     const mult=(1+forceBonus+player.weaponBonus+(shipStats.damage||0))*(player.powerBuffTimer>0?player.powerBuffMultiplier:1);
     const damage=Math.round(22*mult),wx=mouse.x+game.camera.x-width/2,wy=mouse.y+game.camera.y-height/2;
     const angle=Math.atan2(wy-player.y,wx-player.x);player.angle=angle;
-    const id=player.equippedWeaponItem?.id||'',visual=getWeaponVisual(),rate=(player.fireRateBuffTimer>0?player.fireRateMultiplier:1)*(1+(shipStats.fireRate||0)),projectileMult=1+(shipStats.projectileSpeed||0);
+    const id=player.equippedWeaponItem?.id||'',visual=getWeaponVisual(),rate=(player.fireRateBuffTimer>0?player.fireRateMultiplier:1)*(1+(shipStats.fireRate||0)/1.92),projectileMult=1+(shipStats.projectileSpeed||0);
     const sx=player.x+Math.cos(angle)*25,sy=player.y+Math.sin(angle)*25;sfx.shootPlasma();
     if(id==='weapon-helix'){
         player.fireCooldown=.12/rate;const ex=player.x+Math.cos(angle)*760,ey=player.y+Math.sin(angle)*760;
@@ -2024,7 +2029,7 @@ function damagePlayer(dmg, damageType='general') {
     let shipReduction=0;
     if(inShip){const su=player.shipUpgrades||{};shipReduction=(su.allResistance||0)+(damageType==='explosion'||damageType==='impact'?(su.impactResistance||0):0)+(damageType==='energy'||damageType==='laser'?(su.energyResistance||0):0);}
     const incomingDamage=Math.max(1,Math.round(dmg*(1-resistanceReduction)*(1-Math.min(.75,shipReduction)))-(inShip?0:player.armorBonus));
-    if(inShip) player.shipHp=Math.max(0,(player.shipHp??player.maxShipHp??160)-incomingDamage);
+    if(inShip){player.shipHp=Math.max(0,(player.shipHp??player.maxShipHp??160)-incomingDamage);player.shipLastCombat=3;}
     else player.hp = Math.max(0, player.hp - incomingDamage);
     player.invuln = 0.65;
     game.shake = 7;
@@ -2048,7 +2053,10 @@ function update(dt) {
 
     // Cooldowns e regeneração natural
     if (player.fireCooldown > 0) player.fireCooldown -= dt;
-    if(game.mode==='SPACE' && player.shipUpgrades?.hullFlat && (player.shipLastCombat||0)<=0){player.shipHp=Math.min(player.maxShipHp||160,(player.shipHp||0)+5*dt);}
+    if(game.mode==='SPACE'){
+      player.shipHeat=Math.max(0,(player.shipHeat||0)-22*dt);
+      if(player.shipUpgrades?.hullFlat && (player.shipLastCombat||0)<=0) player.shipHp=Math.min(player.maxShipHp||160,(player.shipHp||0)+5*dt);
+    }
     if((player.shipLastCombat||0)>0)player.shipLastCombat=Math.max(0,player.shipLastCombat-dt);
     if (player.dashCooldown > 0) player.dashCooldown -= dt;
     if (player.dashActive > 0) player.dashActive -= dt;
