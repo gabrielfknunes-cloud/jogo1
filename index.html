@@ -957,7 +957,7 @@ const game = {
     paused: false,
     mode: 'SPACE', // 'SPACE' ou 'PLANET'
     currentPlanet: null,
-    worldRadius: 110000,
+    worldRadius: 250000,
     planetWorldSize: 1600,
     camera: { x: 0, y: 0 },
     shake: 0,
@@ -2056,7 +2056,6 @@ function update(dt) {
     const speedMult = 1 + (player.upgrades.speed - 1) * 0.12;
     const dashMult = player.dashActive > 0 ? 2.4 : 1.0;
     let targetSpeed = (baseSpeed + (player.speedBonus || 0)) * speedMult * dashMult;
-    if(game.mode==='SPACE'&&Math.hypot(player.x-SUN_SECTOR.x,player.y-SUN_SECTOR.y)<SUN_SECTOR.hazardRadius&&!hasSolarArmor())targetSpeed*=.14;
 
     if (game.mode === 'SPACE') {
         // Inércia suave no espaço
