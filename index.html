@@ -134,6 +134,8 @@
   }
   #gameHUD > div:first-child > div:nth-child(2) > div:nth-child(2) { display: none !important; }
   #btnHeal { display: none !important; }
+  #playerHotbar { bottom: max(8px, env(safe-area-inset-bottom)); gap:4px !important; }
+  #playerHotbar .hotbar-slot { min-width:48px !important; min-height:42px !important; padding:4px !important; font-size:9px !important; }
   #radarPanel {
     position: absolute; top: 49px; right: 5px; z-index: 70;
     padding: 3px !important; border-radius: 8px !important;
@@ -406,6 +408,7 @@
     <!-- HUD DO JOGO (VISÍVEL DURANTE A GAMEPLAY) -->
     <div id="gameHUD" class="hidden pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-3 sm:p-4">
         
+    <div id="playerHotbar" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-[80] flex gap-2 pointer-events-auto" aria-label="Hotbar de três itens"></div>
         <!-- BARRA SUPERIOR: STATUS RPG, RECURSOS E LOCALIZAÇÃO -->
         <div class="flex flex-wrap items-start justify-between gap-2">
             
@@ -471,7 +474,7 @@
                 <!-- Botões de Ação Rápida -->
                 <div class="flex items-center gap-2">
                     <button id="btnHeal" class="btn-sci glass-panel px-3 py-1.5 rounded-lg text-xs font-sci font-bold text-emerald-300 border-emerald-400/50 hover:bg-emerald-950/50">
-                        💉 CURAR [H]
+                        💉 USAR POÇÃO [H]
                     </button>
                 </div>
             </div>
@@ -664,6 +667,7 @@
         <div id="inventoryDetailDescription" class="inventory-detail-description"></div>
         <div class="inventory-actions">
           <button id="btnInventoryUse" class="inventory-equip-btn" disabled>⇄　EQUIPAR / USAR</button>
+          <div class="grid grid-cols-3 gap-2"><button class="inventory-secondary hotbar-assign" data-hotbar="0">HOTBAR 1</button><button class="inventory-secondary hotbar-assign" data-hotbar="1">HOTBAR 2</button><button class="inventory-secondary hotbar-assign" data-hotbar="2">HOTBAR 3</button></div>
           <div class="grid grid-cols-2 gap-2"><button id="btnInventoryDrop" class="inventory-secondary" disabled>▤　SOLTAR</button><button id="btnInventoryInfo" class="inventory-secondary" disabled>⚙　DETALHES</button></div>
         </div>
       </aside>
@@ -994,7 +998,7 @@ const player = {
     credits: 60,
     crystals: 3,
     artifacts: 0,
-    relics: [], inventory: { weapons: [], armors: [], potions: [] }, purchasedUniqueItems: [], equippedArmor: null, equippedWeaponItem: null,
+    relics: [], hotbar: [null,null,null], inventory: { weapons: [], armors: [], potions: [] }, purchasedUniqueItems: [], equippedArmor: null, equippedWeaponItem: null,
     codexUnlocked: {}, speedBonus: 0, maxHpBuffTimer: 0, maxHpBuffAmount: 0,
     fireRateBuffTimer: 0, fireRateMultiplier: 1,
     powerBuffTimer: 0,
@@ -1268,27 +1272,7 @@ function buyUpgrade(key) {
     }
 }
 
-function healPlayer() {
-    if (game.mode !== 'PLANET' || !game.currentPlanet || !(game.currentPlanet.market || game.currentPlanet.civilization)) {
-        showToast('A recuperação de vida só está disponível em planetas com mercado!', 'text-amber-300');
-        return;
-    }
-    if (player.hp >= player.maxHp) {
-        showToast('Integridade já está no máximo!', 'text-cyan-300');
-        return;
-    }
-    if (player.crystals <= 0) {
-        showToast('Sem Cristais de Plasma para regeneração!', 'text-rose-400');
-        return;
-    }
-    player.crystals--;
-    const amount = Math.round(player.maxHp * 0.45);
-    player.hp = Math.min(player.maxHp, player.hp + amount);
-    sfx.heal();
-    addFloatingText(player.x, player.y - 25, `+${amount} HP`, '#00ff88');
-    showToast('Regenerador Biológico ativado!', 'text-emerald-300');
-    updateHUD();
-}
+function healPlayer(){const item=getHotbarItem(activeHotbarIndex);if(!item||!['healPotion','powerPotion','maxHpPotion','fireRatePotion'].includes(item.kind)){showToast('Selecione uma poção na hotbar para usar.','text-amber-300');return false;}return useHotbarSlot(activeHotbarIndex);}
 
 function gainXP(amount) {
     player.xp += amount;
@@ -1637,10 +1621,10 @@ const MARKET_ITEMS = [
  {id:'skin-violet',category:'VISUAIS',name:'Skin Cósmica Violeta',desc:'Aparência violeta para ZIYX.',price:900,kind:'alien',color:'#c084fc'},
  {id:'skin-ice',category:'VISUAIS',name:'Skin Criogênica',desc:'Aparência azul-gelo para ZIYX.',price:1260,kind:'alien',color:'#7dd3fc'},
  {id:'armor-plates',category:'GERAL',name:'Placas de Armadura',desc:'Reduz dano recebido permanentemente.',price:780,kind:'armor',bonus:3},
- {id:'potion-heal',category:'GERAL',name:'Poção de Vida',desc:'Recupera 55 pontos de vida.',price:90,kind:'healPotion'},
- {id:'potion-power',category:'FLUIDOS',name:'Fluido Berserker V-9',desc:'Aumenta o dano em 50% por 45 segundos.',price:130,kind:'powerPotion'},
- {id:'potion-maxhp',category:'FLUIDOS',name:'Soro Vital Ômega',desc:'Aumenta a vida máxima em 40 por 60 segundos.',price:190,kind:'maxHpPotion'},
- {id:'potion-fire',category:'FLUIDOS',name:'Catalisador de Íons',desc:'Aumenta a velocidade de disparo por 45 segundos.',price:170,kind:'fireRatePotion'},
+ {id:'potion-heal',category:'GERAL',name:'Poção de Vida',desc:'Recupera 120 pontos de vida.',price:90,kind:'healPotion'},
+ {id:'potion-power',category:'FLUIDOS',name:'Fluido Berserker V-9',desc:'Aumenta o dano em 100% por 75 segundos.',price:130,kind:'powerPotion'},
+ {id:'potion-maxhp',category:'FLUIDOS',name:'Soro Vital Ômega',desc:'Aumenta a vida máxima em 100 por 100 segundos.',price:190,kind:'maxHpPotion'},
+ {id:'potion-fire',category:'FLUIDOS',name:'Catalisador de Íons',desc:'Aumenta a velocidade de disparo em 120% por 75 segundos.',price:170,kind:'fireRatePotion'},
  {id:'armor-void',category:'ARMADURAS',name:'Couraça Nebular Aegis',desc:'Reduz o dano recebido.',price:1290,kind:'armor',bonus:6},
  {id:'armor-titan',category:'ARMADURAS',name:'Exoesqueleto Titã K-4',desc:'Proteção reforçada.',price:2040,kind:'armor',bonus:10},
  {id:'armor-obsidian',category:'ARMADURAS',name:'Couraça Obsidiana X-9',desc:'Blindagem pesada de liga vulcânica.',price:3200,kind:'armor',bonus:14},
@@ -1834,10 +1818,7 @@ function buyMarketItem(item) {
  if(item.kind==='weapon')player.inventory.weapons.push({id:item.id,name:item.name,desc:item.desc,bonus:item.bonus});
  if(item.kind==='armor')player.inventory.armors.push({id:item.id,name:item.name,desc:item.desc,bonus:item.bonus});
  if(['healPotion','powerPotion','maxHpPotion','fireRatePotion'].includes(item.kind))player.inventory.potions.push({id:item.id,name:item.name,desc:item.desc,kind:item.kind});
- if(item.kind==='healPotion')player.hp=Math.min(player.maxHp,player.hp+55);
- if(item.kind==='powerPotion'){player.powerBuffTimer=45;player.powerBuffMultiplier=1.5;}
- if(item.kind==='maxHpPotion'){player.maxHp+=40;player.hp=Math.min(player.maxHp,player.hp+40);player.maxHpBuffTimer=60;player.maxHpBuffAmount=40;}
- if(item.kind==='fireRatePotion'){player.fireRateBuffTimer=45;player.fireRateMultiplier=1.7;}
+ /* Poções são consumidas somente ao serem usadas. */
  if(item.kind==='engine'){player.speedBonus=(player.speedBonus||0)+item.bonus;}
  if(item.kind==='shipUpgrade'){
    player.shipUpgrades ||= {};
@@ -1971,10 +1952,11 @@ function triggerExplosion(x, y, radius, damage, color) {
     });
 }
 
-function damageEnemy(en, dmg) {
+function damageEnemy(en, dmg, source='player') {
     if(game.mode==='SPACE' && player.shipUpgrades?.heavyDamage && (en.type==='CRUISER'||en.type==='HEAVY'||en.radius>=55)) dmg=Math.round(dmg*(1+player.shipUpgrades.heavyDamage));
     if(game.mode==='SPACE' && player.shipUpgrades?.thermal && Math.random()<.12) dmg=Math.round(dmg*1.25);
     en.hp -= dmg;
+    en.lastDamageByPlayer=source==='player';
     if(game.mode==='SPACE' && player.shipUpgrades?.thermal){en.shipBurnTimer=Math.max(en.shipBurnTimer||0,3);en.shipBurnTick=en.shipBurnTick||0;}
     if (en.type === 'FINAL_BOSS' && en.hp > 0) finalBossHp = en.hp;
     if (en.type === 'ULTIMATE_BOSS' && en.hp > 0) ultimateBossHp = en.hp;
@@ -1988,7 +1970,7 @@ function damageEnemy(en, dmg) {
         unlockIndexEntry((en.type === 'BOSS' || en.type === 'FINAL_BOSS') ? 'boss' : 'enemy', en.name || en.type);
         const rewardDifficulty = planetDifficulty({requiredLevel:Math.max(1,en.level||game.currentPlanet?.requiredLevel||1)});
         const rewardMultiplier = 1 + (rewardDifficulty-1)*1.35;
-        gainXP(Math.round((en.xpReward||0)*rewardMultiplier));
+        if(en.lastDamageByPlayer)gainXP(Math.round((en.xpReward||0)*rewardMultiplier));
 
         // Recompensas aumentam junto com o nível/dificuldade do inimigo.
         const creditReward = Math.round((en.creditReward||0)*rewardMultiplier);
@@ -2428,7 +2410,7 @@ function update(dt) {
                 if (d < minD) {
                     // O choque do asteroide também causa dano ao inimigo.
                     if ((en.asteroidHitCooldown || 0) <= 0) {
-                        damageEnemy(en, 18);
+                        damageEnemy(en,18,'asteroid');
                         en.asteroidHitCooldown = 0.7;
                     }
                     const push = (minD - d) * 0.55;
@@ -3455,8 +3437,12 @@ function updateHUD() {
 
     document.getElementById('hudCredits').textContent = player.credits;
     document.getElementById('hudCrystals').textContent = player.crystals;
-    const healButton = document.getElementById('btnHeal');
-    healButton.classList.toggle('hidden', !(game.mode === 'PLANET' && game.currentPlanet && (game.currentPlanet.market || game.currentPlanet.civilization)));
+    updateHotbarUI();
+    const healButton=document.getElementById('btnHeal'), activeHotbarItem=getHotbarItem(activeHotbarIndex);
+    const isMarket=game.mode==='PLANET'&&game.currentPlanet&&(game.currentPlanet.market||game.currentPlanet.civilization);
+    const hasPotion=!!activeHotbarItem&&['healPotion','powerPotion','maxHpPotion','fireRatePotion'].includes(activeHotbarItem.kind);
+    healButton.classList.toggle('hidden',!(isMarket&&hasPotion));
+    healButton.textContent=hasPotion?'🧪 USAR '+(activeHotbarItem.name||'POÇÃO').toUpperCase()+' [H]':'🧪 USAR POÇÃO [H]';
 
     // Barra de Dash
     const dashBar = document.getElementById('dashBar');
@@ -3741,6 +3727,12 @@ function returnToStartScreen() {
 // INVENTÁRIO: painel com seleção, equipamento, uso e descarte.
 let inventorySelection=null;
 let inventoryActiveTab='inventory';
+let activeHotbarIndex=0;
+function getHotbarItem(i){const slot=player.hotbar?.[i];if(!slot)return null;return (player.inventory?.[slot.group||'potions']||[]).find(x=>x.id===slot.id)||null;}
+function updateHotbarUI(){const bar=document.getElementById('playerHotbar');if(!bar)return;player.hotbar||=[null,null,null];bar.innerHTML='';for(let i=0;i<3;i++){const item=getHotbarItem(i),b=document.createElement('button');b.className='hotbar-slot glass-panel rounded-lg border '+(activeHotbarIndex===i?'border-cyan-300':'border-cyan-900')+' text-cyan-100 font-sci min-w-[76px] min-h-[54px] px-2 py-1';b.innerHTML='<span class="block text-[9px] text-cyan-400">'+(i+1)+'</span><span class="block text-xs">'+(item?'🧪':'＋')+'</span><span class="block text-[8px] max-w-[82px] truncate">'+(item?item.name:'VAZIO')+'</span>';b.addEventListener('click',()=>useHotbarSlot(i));bar.appendChild(b);}}
+function assignHotbar(i){const e=inventorySelection;if(!e||e.kind==='artifact'){showToast('Selecione um item válido.','text-amber-300');return;}player.hotbar||=[null,null,null];player.hotbar[i]={group:e.group,id:e.item.id};activeHotbarIndex=i;updateHotbarUI();renderInventory();updateHUD();showToast(e.item.name+' atribuído à hotbar '+(i+1)+'.','text-cyan-300');}
+function consumePotion(item,index){if(item.kind==='healPotion'){const amount=120;player.hp=Math.min(player.maxHp,player.hp+amount);addFloatingText(player.x,player.y-25,'+'+amount+' HP','#00ff88');}else if(item.kind==='powerPotion'){player.powerBuffTimer=75;player.powerBuffMultiplier=2;}else if(item.kind==='maxHpPotion'){player.maxHp+=100;player.hp=Math.min(player.maxHp,player.hp+100);player.maxHpBuffTimer=100;player.maxHpBuffAmount=100;}else if(item.kind==='fireRatePotion'){player.fireRateBuffTimer=75;player.fireRateMultiplier=2.2;}else return false;player.inventory.potions.splice(index,1);player.hotbar=(player.hotbar||[]).map(x=>x&&x.id===item.id?null:x);sfx.heal();showToast(item.name+' utilizado!','text-emerald-300');updateHUD();return true;}
+function useHotbarSlot(i){const slot=player.hotbar?.[i];if(!slot){activeHotbarIndex=i;updateHotbarUI();showToast('Espaço vazio na hotbar.','text-amber-300');return false;}const group=slot.group||'potions',items=player.inventory?.[group]||[],idx=items.findIndex(x=>x.id===slot.id);if(idx<0){player.hotbar[i]=null;updateHotbarUI();return false;}activeHotbarIndex=i;const item=items[idx];if(group==='potions')return consumePotion(item,idx);if(group==='weapons'){if(player.equippedWeaponItem)player.weaponBonus-=player.equippedWeaponItem.bonus||0;player.equippedWeaponItem=item;player.weaponBonus=(player.weaponBonus||0)+(item.bonus||0);}else if(group==='armors'){if(player.equippedArmor)player.armorBonus-=player.equippedArmor.bonus||0;player.equippedArmor=item;player.armorBonus=(player.armorBonus||0)+(item.bonus||0);}updateHotbarUI();showToast(item.name+' equipado!','text-cyan-300');return true;}
 function getInventoryEntries(){
  player.inventory ||= {weapons:[],armors:[],potions:[]};
  player.inventory.weapons ||= [];player.inventory.armors ||= [];player.inventory.potions ||= [];
@@ -3839,11 +3831,7 @@ function useInventorySelection(){
   showToast(item.name+' equipada!','text-emerald-300');
  }else if(entry.kind==='artifact'){showToast(item.name+' é um artefato de coleção.','text-purple-300');return;}
  else{
-  if(entry.kind==='healPotion')player.hp=Math.min(player.maxHp,player.hp+55);
-  if(entry.kind==='powerPotion'){player.powerBuffTimer=45;player.powerBuffMultiplier=1.5;}
-  if(entry.kind==='maxHpPotion'){player.maxHp+=40;player.hp=Math.min(player.maxHp,player.hp+40);player.maxHpBuffTimer=60;player.maxHpBuffAmount=40;}
-  if(entry.kind==='fireRatePotion'){player.fireRateBuffTimer=45;player.fireRateMultiplier=1.7;}
-  player.inventory.potions.splice(entry.index,1);showToast(item.name+' utilizado!','text-emerald-300');
+    consumePotion(item,entry.index);
  }
  inventorySelection=null;renderInventory();updateHUD();
 }
@@ -3885,8 +3873,9 @@ window.addEventListener('keydown', e => {
         return;
     }
 
-    // Troca de armas [1, 2, 3]
-    if (e.code === 'Digit1') selectWeapon(0);
+    // Atalhos da hotbar [1, 2, 3].
+    if (/^Digit[123]$/.test(e.code) && !e.repeat) { useHotbarSlot(Number(e.code.slice(-1))-1); return; }
+    if (e.code === 'KeyH' && !e.repeat) { healPlayer(); return; }
 
     // Interação contextual [E]
     if (e.code === 'KeyE' && !game.paused && activeInteractable) {
