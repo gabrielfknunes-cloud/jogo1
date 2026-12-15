@@ -3625,7 +3625,9 @@ function saveCampaign() {
         };
 
         const slots=getCampaignSlots();let chosen=getSelectedCampaign();
-        if(!chosen){const name=prompt('Nome para esta campanha:','Minha campanha');if(name===null)return false;chosen={id:'campaign-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name:name.trim()||'Minha campanha'};slots.push(chosen);}
+        const enteredName=prompt('Nome da campanha:',chosen?.name||'Minha campanha');if(enteredName===null)return false;
+        if(!chosen){chosen={id:'campaign-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name:'Minha campanha'};slots.push(chosen);}
+        if(enteredName.trim())chosen.name=enteredName.trim();
         const serialized=JSON.stringify(snapshot);chosen.snapshot=JSON.parse(serialized);chosen.savedAt=Date.now();
         if(!persistCampaignSlots(slots))throw new Error('Falha ao salvar a lista de campanhas.');
         selectCampaign(chosen.id);localStorage.setItem(key,serialized);localStorage.setItem(explicitKey,'true');return true;
