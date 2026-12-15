@@ -2360,10 +2360,10 @@ function update(dt) {
         const dist = Math.hypot(dx, dy);
         en.angle = Math.atan2(dy, dx);
 
-        const isBossEnemy = en.type === 'BOSS' || en.type === 'FINAL_BOSS';
-        const aggroRange = en.type === 'FINAL_BOSS' ? 1500 : (isBossEnemy ? 680 : 520);
+        const isBossEnemy = en.type === 'BOSS' || en.type === 'FINAL_BOSS' || en.type === 'ULTIMATE_BOSS';
+        const aggroRange = (en.type === 'FINAL_BOSS' || en.type === 'ULTIMATE_BOSS') ? 1800 : (isBossEnemy ? 680 : 520);
         if (dist < aggroRange) {
-            const stopDist = en.type === 'ALIEN_BEAST' ? 35 : (en.type === 'FINAL_BOSS' ? 330 : 190);
+            const stopDist = en.type === 'ALIEN_BEAST' ? 35 : ((en.type === 'FINAL_BOSS' || en.type === 'ULTIMATE_BOSS') ? 330 : 190);
             if (dist > stopDist) {
                 en.x += Math.cos(en.angle) * en.speed * dt;
                 en.y += Math.sin(en.angle) * en.speed * dt;
@@ -2377,8 +2377,8 @@ function update(dt) {
             // Disparo inimigo
             en.fireTimer -= dt;
             if (en.fireTimer <= 0 && en.type !== 'ALIEN_BEAST') {
-                en.fireTimer = en.type === 'FINAL_BOSS' ? 0.85 : (en.type === 'BOSS' ? 1.1 : 1.9);
-                const shots = en.type === 'FINAL_BOSS' ? [-0.55, -0.28, 0, 0.28, 0.55] : (en.type === 'BOSS' ? [-0.25, 0, 0.25] : [0]);
+                en.fireTimer = (en.type === 'FINAL_BOSS' || en.type === 'ULTIMATE_BOSS') ? 0.75 : (en.type === 'BOSS' ? 1.1 : 1.9);
+                const shots = (en.type === 'FINAL_BOSS' || en.type === 'ULTIMATE_BOSS') ? [-0.7,-0.42,-0.14,0.14,0.42,0.7] : (en.type === 'BOSS' ? [-0.25, 0, 0.25] : [0]);
                 shots.forEach(offset => {
                     const a = en.angle + offset;
                     bullets.push({
