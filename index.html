@@ -982,6 +982,11 @@ const player = {
     xpNext: 100,
     hp: 120,
     maxHp: 120,
+    shipHp: 160,
+    maxShipHp: 160,
+    shipUpgrades: {},
+    shipLastCombat: 0,
+    shipHeatCapacity: 100,
     energy: 100,
     maxEnergy: 100,
     credits: 60,
@@ -1645,6 +1650,18 @@ const MARKET_ITEMS = [
  {id:'engine-quantum',category:'MOTORES',name:'Motor Quântico Hyperion',desc:'Propulsão de elite para a nave (+85 velocidade).',price:1150,crystalCost:3,kind:'engine',bonus:85},
  {id:'engine-singularity',category:'MOTORES',name:'Propulsor de Singularidade',desc:'Aceleração extrema para viagens longas (+110 velocidade).',price:1850,crystalCost:5,kind:'engine',bonus:110},
  {id:'engine-overdrive',category:'MOTORES',name:'Núcleo Overdrive Ômega',desc:'Sistema máximo de propulsão (+140 velocidade).',price:2600,crystalCost:8,kind:'engine',bonus:140},
+ {id:'ship-damage-plasma',category:'MELHORIAS',name:'Núcleo de Plasma Instável',desc:'+20% de dano base nos disparos da nave.',price:1850,kind:'shipUpgrade',stat:'damage',value:.20},
+ {id:'ship-damage-uranium',category:'MELHORIAS',name:'Munição de Urânio Empobrecido',desc:'+35% de dano contra naves pesadas.',price:2200,kind:'shipUpgrade',stat:'heavyDamage',value:.35},
+ {id:'ship-damage-thermal',category:'MELHORIAS',name:'Amplificador de Feixe Térmico',desc:'+25% de dano crítico e queimadura de 5 de dano por segundo.',price:2450,kind:'shipUpgrade',stat:'thermal',value:1},
+ {id:'ship-cooler',category:'MELHORIAS',name:'Resfriador Criogênico',desc:'+30% de capacidade térmica antes de superaquecer.',price:1650,kind:'shipUpgrade',stat:'heatCapacity',value:.30},
+ {id:'ship-trigger',category:'MELHORIAS',name:'Gatilho de Pulso Quântico',desc:'+20% na velocidade dos disparos.',price:1900,kind:'shipUpgrade',stat:'projectileSpeed',value:.20},
+ {id:'ship-feed',category:'MELHORIAS',name:'Câmara de Alimentação Dupla',desc:'+2 disparos por segundo (reduz intervalo entre tiros).',price:2350,kind:'shipUpgrade',stat:'fireRate',value:2},
+ {id:'ship-nanobots',category:'MELHORIAS',name:'Nanobots de Reparo Autônomos',desc:'+100 de vida máxima para a nave e reparo de 5 HP/s fora de combate.',price:2600,kind:'shipUpgrade',stat:'hullFlat',value:100},
+ {id:'ship-titanium',category:'MELHORIAS',name:'Estrutura de Titânio Celular',desc:'+25% de vida máxima da nave.',price:2900,kind:'shipUpgrade',stat:'hullPercent',value:.25},
+ {id:'ship-bioresin',category:'MELHORIAS',name:'Gerador de Bio-Resina',desc:'+150 de vida ao casco da nave.',price:3200,kind:'shipUpgrade',stat:'hullFlat',value:150},
+ {id:'ship-carbon',category:'MELHORIAS',name:'Blindagem Reativa de Carbono',desc:'+25% de resistência contra explosões e impactos.',price:2150,kind:'shipUpgrade',stat:'impactResistance',value:.25},
+ {id:'ship-polarized',category:'MELHORIAS',name:'Escudo Defletor Polarizado',desc:'+15% de redução em todo dano recebido pela nave.',price:2800,kind:'shipUpgrade',stat:'allResistance',value:.15},
+ {id:'ship-refractory',category:'MELHORIAS',name:'Revestimento Refratário',desc:'+30% de resistência contra armas de energia e lasers.',price:2450,kind:'shipUpgrade',stat:'energyResistance',value:.30},
  {id:'ship-leviathan',category:'NAVES',name:'Nave Leviatã Arclight',desc:'Modelo pesado de longo alcance.',price:3750,kind:'shipModel',model:'cruiser'},
  {id:'ship-wisp',category:'NAVES',name:'Nave Fantasma Wisp',desc:'Modelo leve e ágil.',price:3240,kind:'shipModel',model:'interceptor'}
 
@@ -1724,7 +1741,7 @@ function marketShopMatches(item, type) {
  if (type === 'ARMAS') return item.kind === 'weapon';
  if (type === 'ARMADURAS') return item.kind === 'armor';
  if (type === 'NAVES') return item.kind === 'ship' || item.kind === 'shipModel';
- if (type === 'MELHORIAS') return item.kind === 'engine';
+ if (type === 'MELHORIAS') return item.kind === 'engine' || item.kind === 'shipUpgrade';
  if (type === 'POCOES') return ['healPotion','powerPotion','maxHpPotion','fireRatePotion'].includes(item.kind);
  if (type === 'VISUAIS') return item.kind === 'alien';
  if (type === 'RELIQUIAS') return false;
@@ -1800,7 +1817,7 @@ function buyMarketItem(item) {
   const price=marketItemPrice(item);
   const crystalCost=item.crystalCost||0;
   player.purchasedUniqueItems ||= [];
-  const uniquePurchase = ['weapon','armor','ship','shipModel','alien'].includes(item.kind);
+  const uniquePurchase = ['weapon','armor','ship','shipModel','alien','shipUpgrade'].includes(item.kind);
   const alreadyOwned = player.purchasedUniqueItems.includes(item.id) ||
     (item.kind==='weapon' && (player.inventory?.weapons||[]).some(x=>x.id===item.id)) ||
     (item.kind==='armor' && (player.inventory?.armors||[]).some(x=>x.id===item.id)) ||
@@ -1820,9 +1837,18 @@ function buyMarketItem(item) {
  if(item.kind==='maxHpPotion'){player.maxHp+=40;player.hp=Math.min(player.maxHp,player.hp+40);player.maxHpBuffTimer=60;player.maxHpBuffAmount=40;}
  if(item.kind==='fireRatePotion'){player.fireRateBuffTimer=45;player.fireRateMultiplier=1.7;}
  if(item.kind==='engine'){player.speedBonus=(player.speedBonus||0)+item.bonus;}
+ if(item.kind==='shipUpgrade'){
+   player.shipUpgrades ||= {};
+   const stat=item.stat;
+   if(stat==='hullFlat'){player.maxShipHp=(player.maxShipHp||160)+item.value;player.shipHp=Math.min(player.maxShipHp,(player.shipHp||player.maxShipHp)+item.value);}
+   else if(stat==='hullPercent'){const oldMax=player.maxShipHp||160;player.maxShipHp=Math.round(oldMax*(1+item.value));player.shipHp=Math.min(player.maxShipHp,Math.round((player.shipHp||oldMax)*(1+item.value)));}
+   else if(stat==='heatCapacity'){player.shipHeatCapacity=(player.shipHeatCapacity||100)*(1+item.value);}
+   else player.shipUpgrades[stat]=(player.shipUpgrades[stat]||0)+item.value;
+ }
  if(item.kind==='ship')player.shipSkin=item.color;
  if(item.kind==='shipModel')player.shipModel=item.model;
  if(item.kind==='alien')player.alienSkin=item.color;
+ if(item.kind==='shipUpgrade') player.purchasedUniqueItems.push(item.id);
  if(['weapon','armor','ship','shipModel'].includes(item.kind)) unlockIndexEntry(item.kind === 'ship' || item.kind === 'shipModel' ? 'ship' : item.kind, item.id);
  if(['healPotion','powerPotion','maxHpPotion','fireRatePotion'].includes(item.kind)) unlockIndexEntry('potion', item.id);
  if(item.kind==='alien') unlockIndexEntry('skin', item.id);
@@ -1854,7 +1880,8 @@ function releaseNovaCharge() {
         (player.powerBuffTimer > 0 ? player.powerBuffMultiplier : 1);
     const baseDamage = Math.round(22 * mult);
     const forceMultiplier=1+(player.upgrades.damage-1)*.25+(player.upgrades.damage2-1)*.18+(player.upgrades.damage3-1)*.30+(player.upgrades.damage4-1)*.40+player.weaponBonus;
-    const damage = Math.round(baseDamage * forceMultiplier * (1 + effectiveCharge * .65));
+    const shipStats=game.mode==='SPACE'?(player.shipUpgrades||{}):{};
+    const damage = Math.round(baseDamage * forceMultiplier * (1 + effectiveCharge * .65) * (1+(shipStats.damage||0)));
     const wx = mouse.x + game.camera.x - width / 2;
     const wy = mouse.y + game.camera.y - height / 2;
     const angle = Math.atan2(wy - player.y, wx - player.x);
@@ -1867,7 +1894,7 @@ function releaseNovaCharge() {
         x:sx, y:sy, vx:Math.cos(angle)*470, vy:Math.sin(angle)*470,
         radius:shotRadius, damage, color:'#67e8f9', shotStyle:'nova-charge',
         fromPlayer:true, explosive:true, areaRadius:radius,
-        pierceRemaining:0, hitTargets:[], life:2.2
+        pierceRemaining:0, hitTargets:[], life:2.2, shipShot:game.mode==='SPACE', thermal:!!shipStats.thermal, heavyBonus:shipStats.heavyDamage||0, criticalBonus:shipStats.thermal?.25:0
     });
     player.fireCooldown = .7;
     sfx.shootPlasma();
@@ -1878,11 +1905,12 @@ function fireWeapon() {
     if(player.fireCooldown>0)return;
     if(player.energy<10){showToast('Energia insuficiente! O disparo custa 10 ⚡.','text-amber-400');return;}
     player.energy-=10;
+    const shipStats=game.mode==='SPACE'?(player.shipUpgrades||{}):{};
     const forceBonus=(player.upgrades.damage-1)*.25+(player.upgrades.damage2-1)*.18+(player.upgrades.damage3-1)*.30+(player.upgrades.damage4-1)*.40;
-    const mult=(1+forceBonus+player.weaponBonus)*(player.powerBuffTimer>0?player.powerBuffMultiplier:1);
+    const mult=(1+forceBonus+player.weaponBonus+(shipStats.damage||0))*(player.powerBuffTimer>0?player.powerBuffMultiplier:1);
     const damage=Math.round(22*mult),wx=mouse.x+game.camera.x-width/2,wy=mouse.y+game.camera.y-height/2;
     const angle=Math.atan2(wy-player.y,wx-player.x);player.angle=angle;
-    const id=player.equippedWeaponItem?.id||'',visual=getWeaponVisual(),rate=player.fireRateBuffTimer>0?player.fireRateMultiplier:1;
+    const id=player.equippedWeaponItem?.id||'',visual=getWeaponVisual(),rate=(player.fireRateBuffTimer>0?player.fireRateMultiplier:1)*(1+(shipStats.fireRate||0)),projectileMult=1+(shipStats.projectileSpeed||0);
     const sx=player.x+Math.cos(angle)*25,sy=player.y+Math.sin(angle)*25;sfx.shootPlasma();
     if(id==='weapon-helix'){
         player.fireCooldown=.12/rate;const ex=player.x+Math.cos(angle)*760,ey=player.y+Math.sin(angle)*760;
@@ -1893,7 +1921,7 @@ function fireWeapon() {
     player.fireCooldown=(id==='weapon-rift'?.72:.52)/rate;
     if(id==='weapon-rift'){
         const targets=enemies.filter(en=>en.hp>0).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y)).slice(0,2);
-        for(let k=0;k<2;k++){const target=targets[k]||targets[0],ang=target?Math.atan2(target.y-player.y,target.x-player.x):angle+(k?-.13:.13);bullets.push({x:sx,y:sy,vx:Math.cos(ang)*430,vy:Math.sin(ang)*430,radius:7,damage,color:'#e879f9',shotStyle:'electric',fromPlayer:true,homing:true,targetRef:target||null,pierceRemaining:0,hitTargets:[],life:2.4});}return;
+        for(let k=0;k<2;k++){const target=targets[k]||targets[0],ang=target?Math.atan2(target.y-player.y,target.x-player.x):angle+(k?-.13:.13);bullets.push({x:sx,y:sy,vx:Math.cos(ang)*430*projectileMult,vy:Math.sin(ang)*430*projectileMult,radius:7,damage,color:'#e879f9',shotStyle:'electric',fromPlayer:true,homing:true,targetRef:target||null,pierceRemaining:0,hitTargets:[],life:2.4});}return;
     }
     if(id==='weapon-pulse'){
         const aimX=wx, aimY=wy;
@@ -1902,12 +1930,12 @@ function fireWeapon() {
             .filter(item=>item.aimDistance<125)
             .sort((a,b)=>a.aimDistance-b.aimDistance)[0]?.enemy || null;
         const shotAngle=target?Math.atan2(target.y-sy,target.x-sx):angle;
-        bullets.push({x:sx,y:sy,vx:Math.cos(shotAngle)*520,vy:Math.sin(shotAngle)*520,radius:9,damage,color:'#67e8f9',shotStyle:'lightning',fromPlayer:true,homing:!!target,targetRef:target,pierceRemaining:0,hitTargets:[],life:2.8});
+        bullets.push({x:sx,y:sy,vx:Math.cos(shotAngle)*520*projectileMult,vy:Math.sin(shotAngle)*520*projectileMult,radius:9,damage,color:'#67e8f9',shotStyle:'lightning',fromPlayer:true,homing:!!target,targetRef:target,pierceRemaining:0,hitTargets:[],life:2.8});
         weaponBeams.push({x1:sx,y1:sy,x2:sx+Math.cos(shotAngle)*95,y2:sy+Math.sin(shotAngle)*95,color:'#22d3ee',life:.2,maxLife:.2,width:5,lightning:true});
         spawnParticles(sx,sy,'#67e8f9',7,90);
         return;
     }
-    bullets.push({x:sx,y:sy,vx:Math.cos(angle)*680,vy:Math.sin(angle)*680,radius:visual.shotRadius,damage,color:visual.shotColor,shotStyle:visual.shotStyle,fromPlayer:true,explosive:id==='weapon-nova',areaRadius:id==='weapon-nova'?145:0,pierceRemaining:id==='weapon-quantum'?1:0,hitTargets:[],life:1.5});
+    bullets.push({x:sx,y:sy,vx:Math.cos(angle)*680*projectileMult,vy:Math.sin(angle)*680*projectileMult,radius:visual.shotRadius,damage,color:visual.shotColor,shotStyle:visual.shotStyle,fromPlayer:true,shipShot:game.mode==='SPACE',thermal:!!shipStats.thermal,heavyBonus:shipStats.heavyDamage||0,criticalBonus:shipStats.thermal?.25:0,explosive:id==='weapon-nova',areaRadius:id==='weapon-nova'?145:0,pierceRemaining:id==='weapon-quantum'?1:0,hitTargets:[],life:1.5});
 }
 
 function spawnParticles(x, y, color, count = 12, speed = 150) {
@@ -1938,7 +1966,10 @@ function triggerExplosion(x, y, radius, damage, color) {
 }
 
 function damageEnemy(en, dmg) {
+    if(game.mode==='SPACE' && player.shipUpgrades?.heavyDamage && (en.type==='CRUISER'||en.type==='HEAVY'||en.radius>=55)) dmg=Math.round(dmg*(1+player.shipUpgrades.heavyDamage));
+    if(game.mode==='SPACE' && player.shipUpgrades?.thermal && Math.random()<.12) dmg=Math.round(dmg*1.25);
     en.hp -= dmg;
+    if(game.mode==='SPACE' && player.shipUpgrades?.thermal){en.shipBurnTimer=Math.max(en.shipBurnTimer||0,3);en.shipBurnTick=en.shipBurnTick||0;}
     if (en.type === 'FINAL_BOSS' && en.hp > 0) finalBossHp = en.hp;
     if (en.type === 'ULTIMATE_BOSS' && en.hp > 0) ultimateBossHp = en.hp;
     addFloatingText(en.x, en.y - en.radius, `-${dmg}`, '#ffaa00');
@@ -1982,22 +2013,26 @@ function damageEnemy(en, dmg) {
     }
 }
 
-function damagePlayer(dmg) {
-    if (player.infinityMode || player.invuln > 0 || player.dashActive > 0) { if(player.infinityMode) player.hp=player.maxHp; return; }
+function damagePlayer(dmg, damageType='general') {
+    const inShip=game.mode==='SPACE';
+    if (player.infinityMode || player.invuln > 0 || player.dashActive > 0) { if(player.infinityMode){if(inShip)player.shipHp=player.maxShipHp||160;else player.hp=player.maxHp;} return; }
     const resistanceLevel=Math.max(1,player.upgrades?.resistance||1);
     const resistance2Level=Math.max(1,player.upgrades?.resistance2||1);
     const resistance3Level=Math.max(1,player.upgrades?.resistance3||1);
     const resistance4Level=Math.max(1,player.upgrades?.resistance4||1);
     const resistanceReduction=Math.min(.55,(resistanceLevel-1)*.04+(resistance2Level-1)*.05+(resistance3Level-1)*.07+(resistance4Level-1)*.09);
-    const incomingDamage=Math.max(1,Math.round(dmg*(1-resistanceReduction))-player.armorBonus);
-    player.hp = Math.max(0, player.hp - incomingDamage);
+    let shipReduction=0;
+    if(inShip){const su=player.shipUpgrades||{};shipReduction=(su.allResistance||0)+(damageType==='explosion'||damageType==='impact'?(su.impactResistance||0):0)+(damageType==='energy'||damageType==='laser'?(su.energyResistance||0):0);}
+    const incomingDamage=Math.max(1,Math.round(dmg*(1-resistanceReduction)*(1-Math.min(.75,shipReduction)))-(inShip?0:player.armorBonus));
+    if(inShip) player.shipHp=Math.max(0,(player.shipHp??player.maxShipHp??160)-incomingDamage);
+    else player.hp = Math.max(0, player.hp - incomingDamage);
     player.invuln = 0.65;
     game.shake = 7;
     sfx.hit();
     addFloatingText(player.x, player.y - 25, `-${dmg} HP`, '#ff2a5f');
     spawnParticles(player.x, player.y, '#ff2a5f', 10, 120);
 
-    if (player.hp <= 0) {
+    if ((inShip?player.shipHp:player.hp) <= 0) {
         endGame(false);
     }
 }
@@ -2005,13 +2040,16 @@ function damagePlayer(dmg) {
 // --- LOOP DE ATUALIZAÇÃO LÓGICA (60 FPS) ---
 function update(dt) {
     if (!game.started || game.paused) return;
+    if(game.mode==='SPACE' && enemies.length){enemies.forEach(en=>{if((en.shipBurnTimer||0)>0){en.shipBurnTimer-=dt;en.shipBurnTick=(en.shipBurnTick||0)-dt;while(en.shipBurnTick<=0&&en.shipBurnTimer>0){en.hp-=5;en.shipBurnTick+=1;} }});}
     if(player.richMode) player.credits=999999999;
-    if(player.infinityMode) player.hp=player.maxHp;
+    if(player.infinityMode){player.hp=player.maxHp;if(game.mode==='SPACE')player.shipHp=player.maxShipHp||160;}
     if(player.energyMystic) player.energy=player.maxEnergy;
     if(player.infiniteCrystals) player.crystals=999999999;
 
     // Cooldowns e regeneração natural
     if (player.fireCooldown > 0) player.fireCooldown -= dt;
+    if(game.mode==='SPACE' && player.shipUpgrades?.hullFlat && (player.shipLastCombat||0)<=0){player.shipHp=Math.min(player.maxShipHp||160,(player.shipHp||0)+5*dt);}
+    if((player.shipLastCombat||0)>0)player.shipLastCombat=Math.max(0,player.shipLastCombat-dt);
     if (player.dashCooldown > 0) player.dashCooldown -= dt;
     if (player.dashActive > 0) player.dashActive -= dt;
     const turboHeld = !!(keys['ShiftLeft'] || keys['ShiftRight']);
@@ -3395,8 +3433,10 @@ function updateHUD() {
         : `${game.currentPlanet.name}`;
     document.getElementById('hudLevel').textContent = `NÍVEL ${player.level} • EXPLORADOR ZIYX`;
 
-    document.getElementById('hudHpText').textContent = `${Math.ceil(player.hp)} / ${player.maxHp}`;
-    document.getElementById('hudHpBar').style.width = `${(player.hp / player.maxHp) * 100}%`;
+    const shownHp=game.mode==='SPACE'?(player.shipHp??player.maxShipHp??160):player.hp;
+    const shownMaxHp=game.mode==='SPACE'?(player.maxShipHp||160):player.maxHp;
+    document.getElementById('hudHpText').textContent = `${Math.ceil(shownHp)} / ${shownMaxHp}`;
+    document.getElementById('hudHpBar').style.width = `${Math.max(0,Math.min(100,(shownHp / shownMaxHp) * 100))}%`;
 
     document.getElementById('hudEnergyText').textContent = `${Math.floor(player.energy)} / ${player.maxEnergy}`;
     document.getElementById('hudEnergyBar').style.width = `${(player.energy / player.maxEnergy) * 100}%`;
